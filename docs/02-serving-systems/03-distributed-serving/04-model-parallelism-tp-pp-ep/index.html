@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="model-parallelism-tp-pp-ep" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Distributed Serving</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:model-parallelism-tp-pp-ep">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Distributed Serving</a>
+        </nav>
         <h1>Model Parallelism: TP, PP, EP</h1>
         <p class="hero-summary">이번 챕터는 &quot;모델을 여러 장비에 찢어 놓는다&quot;는 한 문장을 세 갈래로 분해한다. vLLM 문서는 tensor parallelism, pipeline parallelism, expert parallelism을 서로 다른 분산 추론 축으로 다룬다 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 보조 근거 | 수업 개요 : TP, PP, EP를 분산 추론 병렬화 축으로 두는 기준선.&lt;br 장면 1 : 세 방식이 같은 병렬화가 아니라 다른 분할 위치라는 설명의 출발점.&lt;br 장면 2 : TP를 레이어 내부 shard와 동기화 문제로 설명한 부분의 기준선.&lt;br 장면 3 : PP를 stage 분할로 설명한 부분의 기준선.&lt;br 장면 4 : expert parallel이 독립 축이라는 설명의 기준선. expert skew, queue 편차, tail 진단 순서는 이 기준선 위의 수업용 해석.&lt;br 대안과 비교 : TP/PP/EP 행의 근거." aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>수업 개요 : TP, PP, EP를 분산 추론 병렬화 축으로 두는 기준선.&lt;br 장면 1 : 세 방식이 같은 병렬화가 아니라 다른 분할 위치라는 설명의 출발점.&lt;br 장면 2 : TP를 레이어 내부 shard와 동기화 문제로 설명한 부분의 기준선.&lt;br 장면 3 : PP를 stage 분할로 설명한 부분의 기준선.&lt;br 장면 4 : expert parallel이 독립 축이라는 설명의 기준선. expert skew, queue 편차, tail 진단 순서는 이 기준선 위의 수업용 해석.&lt;br 대안과 비교 : TP/PP/EP 행의 근거.</em></span></a></sup>. 이 수업에서는 그 사실을 기준선으로 삼아, TP는 레이어 안쪽 collective, PP는 stage 사이 bubble, EP는 expert 쏠림과 분산 불균형이 먼저 병목이 되는 방식이라고 정리한다.</p>
       </div>
@@ -173,6 +178,7 @@ $$</div>
       <a class="pager-link" href="../03-scheduling-and-admission-control/"><span>이전</span><strong>Scheduling and Admission Control</strong></a>
       <a class="pager-link" href="../05-rack-scale-hardware-and-networking/"><span>다음</span><strong>Rack-Scale Hardware and Networking</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/03-distributed-serving/02-moe-serving-and-expert-parallelism/">MoE Serving and Expert Parallelism</a></li><li><a href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/">Scheduling and Admission Control</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/03-distributed-serving/05-rack-scale-hardware-and-networking/">Rack-Scale Hardware and Networking</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/08-vllm-tensorrt-llm-neuron-comparison/">vLLM, TensorRT-LLM, Neuron 비교</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/09-server-npu-serving/">서버급 NPU 서빙: Neuron과 Ascend</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -185,7 +191,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

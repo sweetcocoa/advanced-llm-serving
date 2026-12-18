@@ -10,8 +10,8 @@ visuals:
   formulas: 7
   mermaid: 3
   external_images: 0
-updated_at: "2026-08-14"
-source_count: 9
+updated_at: "2026-12-18"
+source_count: 11
 ---
 
 # 수렴으로 보는 반복 정제: Diffusion LLM과 Recurrent-Depth Transformer
@@ -194,12 +194,12 @@ LoopMDM은 training마다 loop count $S\sim U\{1,\ldots,S_{max}\}$를 샘플링�
 **교수자:** R-MDM은 *Recursive Scaling in Masked Diffusion Models*, arXiv:2606.18022가 제안한 구조입니다 [S6]. 논문은 parameter count와 denoising step 외에 recursive depth를 세 번째 scaling axis로 둡니다. $K$개 layer로 된 denoising Transformer block $f_\theta$를 같은 diffusion step에서 $L$번 공유 적용합니다.
 
 $$
-h^{(0)}=E(x_t,t),\qquad
-h^{(\ell)}=f_\theta\bigl(\operatorname{Norm}(h^{(\ell-1)}+v^{(\ell)}),t\bigr),\qquad
-p_\theta(x_0\mid x_t)=D(h^{(L)})
+h^{(0)}=\operatorname{Norm}(E_\theta(x_t)+P_\theta(x_t)),\qquad
+h^{(\ell)}=f_\theta\bigl(\operatorname{Norm}(h^{(\ell-1)}+v^{(\ell)})\bigr),\qquad
+\hat y^{(\ell)}=W_\theta\operatorname{Norm}(h^{(\ell)})
 $$
 
-$v^{(\ell)}$는 현재 recursive step을 알려 주는 embedding입니다. 같은 block이 반복되더라도 각 loop가 계산 과정의 어디인지 구분할 수 있게 합니다 [S6].
+$E_\theta$와 $P_\theta$는 token embedding과 위치 encoding이며, $v^{(\ell)}$는 현재 recursive step을 알려 주는 embedding입니다. 같은 block이 반복되더라도 각 loop가 계산 과정의 어디인지 구분할 수 있게 합니다. 공유 LM head는 매 loop에서 logits $\hat y^{(\ell)}$를 생성하고, 논문은 모든 loop의 masked cross-entropy를 평균하는 deep supervision을 사용합니다. [S6]
 
 **학습자:** LoopMDM과 이름만 다른 구현입니까?
 
@@ -216,16 +216,16 @@ $v^{(\ell)}$는 현재 recursive step을 알려 주는 embedding입니다. 같�
 R-MDM은 $L$회의 recursion을 쓴 모델이 종종 약 $L$배 parameter를 가진 non-recursive baseline과 비슷한 성능을 낸다고 보고했습니다. 또한 recursive refinement가 일부 denoising step을 대체할 수 있음을 보였습니다 [S6]. 그러나 주된 증거가 Sudoku와 Countdown 같은 structured task에 집중되어 있으므로 범용 instruction-following LLM까지 그대로 일반화하면 안 됩니다.
 
 ### Part 8. 두 반복축은 경쟁하면서도 협력한다
-**학습자:** 그러면 latency budget이 32회 forward pass라면 $T=32,R=1$과 $T=8,R=4$ 중 무엇이 낫습니까?
+**학습자:** 그러면 공유 block 실행 예산이 32회라면 $T=32,R=1$과 $T=8,R=4$ 중 무엇이 낫습니까?
 
-**교수자:** 모델과 task에 따라 다릅니다. 결정에는 최소 네 가지 곡선이 필요합니다.
+**교수자:** 모델과 task에 따라 다릅니다. 공유 block 실행 수가 같아도 매 denoising step에 별도의 prelude, coda와 sampler 비용이 들 수 있습니다. 결정에는 최소 네 가지 곡선이 필요합니다.
 
 - fixed $R$에서 $T$를 늘릴 때의 quality curve
 - fixed $T$에서 $R$을 늘릴 때의 quality curve
 - 각 $(T,R)$에서 실제 kernel latency와 memory traffic
 - step별 mask ratio 또는 uncertainty에 따른 marginal gain
 
-초기 denoising step에는 mask가 많아 전역 구조를 잡아야 하므로 더 깊은 recurrence가 유리할 수 있습니다. 반대로 clean state에 가까운 후반에는 적은 loop로도 충분할 수 있습니다. LoopMDM은 denoising timestep에 따라 looping의 효과가 균일하지 않으며 adaptive loop allocation이 compute efficiency를 높일 수 있다고 보고합니다 [S5]. R-MDM도 recurrence와 denoising step 사이의 대체 가능성을 실험하지만 완전한 교환 가능성을 주장하지는 않습니다 [S6].
+추가 loop가 유용한 시기는 모델에 따라 다릅니다. LoopMDM 실험에서는 충분한 context와 아직 복원되지 않은 위치가 공존하는 중간 timestep에서 NLL 이득이 가장 컸고, 초기와 후기에는 상대적으로 작았습니다. 적응형 loop allocation도 중간 timestep에 더 많은 반복을 배정했습니다. [S5] R-MDM 역시 recurrence와 denoising step 사이의 대체 가능성을 실험하지만 완전한 교환 가능성을 주장하지는 않습니다. [S6]
 
 **학습자:** 최적 scheduler는 매 step에서 `한 번 더 denoise할지, 한 번 더 loop할지` 선택해야 합니까?
 
@@ -237,6 +237,14 @@ a^*=\arg\max_{a\in\{\text{outer step},\text{inner loop},\text{freeze}\}}
 $$
 
 실제 serving에서는 정답 품질 $Q$를 online으로 알 수 없으므로 uncertainty, state delta, logit stability, mask count 같은 proxy를 사용합니다. proxy가 calibration되지 않았다면 adaptive compute가 오히려 tail latency와 품질 분산을 키울 수 있습니다.
+
+**학습자:** 내부 loop가 안정된 뒤에는 여러 token을 동시에 확정해도 되나요?
+
+**교수자:** R-MDM의 분석은 모델의 위치별 주변분포가 실제 조건부 분포에서 벗어나는 fidelity error와, 여러 위치를 독립적으로 뽑을 때 남는 dependence error를 분리합니다. 전자는 같은 상태에서 추가 loop로 줄일 수 있지만 후자는 정확한 주변분포를 알아도 남을 수 있습니다. 여러 유효한 완성이 있는 과제에서는 더 작은 commit set이 유리한 구간도 관찰됐습니다. [S6]
+
+2026년 11월의 dLoop는 기존 diffusion LLM의 32개 층 중 6개 공유 중간층을 반복해 같은 부분 마스킹 상태를 먼저 정제합니다. 저자들은 추가 loop가 하나인 step을 단순히 1회가 아니라 38/32회 전체 forward 상당으로 계산했습니다. 여러 수학·코딩 평가에서 품질과 이렇게 보정한 tokens-per-forward의 경쟁력을 보였지만, 이 층 수 기반 비용은 실제 지연 측정을 대체하지 않습니다. [S10]
+
+Fixed-Point Masked Generative Modeling(CoFRe)은 또 다른 선택지입니다. denoiser 일부를 고정점 solver로 계산하고 인접한 denoising step 사이의 표현 일관성을 학습합니다. 이전 solver의 결과를 그대로 캐시한다는 뜻은 아닙니다. 변경되지 않은 위치, 계속 mask인 위치, 새로 드러난 위치를 구분해 다음 solver의 초기 상태로 활용합니다. 초기화 재사용과 정확한 KV 재사용은 별개이며, solver의 수렴과 생성 품질도 별도로 평가해야 합니다. [S11]
 
 ### Part 9. 비슷하지만 동일하지 않은 이유
 **교수자:** 이제 공통점과 경계를 한 표에 놓겠습니다.
@@ -310,7 +318,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 외부 반복 중심 | $T=32$, $R_t=1$ | token state를 자주 갱신하고 commitment를 세밀하게 조절 | 각 transition의 계산 깊이가 부족해 전역 제약을 놓칠 수 있음 |
 | 내부 반복 중심 | $T=8$, $R_t=4$ | 같은 mask pattern에서 masked-position 상호작용을 깊게 계산 | 거친 outer schedule로 잘못된 token을 일찍 확정할 수 있음 |
-| 적응형 2D | 초기 $R_t$를 크게, 후반은 작게 두고 상태에 따라 outer/inner 선택 | 어려운 구간에 compute 집중 | request별 실행 경로가 달라져 batching과 tail latency 관리가 어려움 |
+| 적응형 2D | 상태에 따라 $R_t$를 조절하고 outer/inner 선택 | 어려운 구간에 compute 집중 | request별 실행 경로가 달라져 batching과 tail latency 관리가 어려움 |
 
 **학습자:** 평균 품질이 가장 좋은 정책 하나를 골라 전체 traffic에 적용하면 되지 않습니까?
 
@@ -327,7 +335,7 @@ flowchart LR
 - LoopMDM은 diffusion denoiser의 early-middle layer를 선택적으로 반복하고, R-MDM은 recursive depth를 parameter와 denoising step에 이은 세 번째 scaling axis로 다룬다 [S5][S6].
 - 결합 모델의 계산 공간은 `denoising step x recurrent depth`의 2차원이며 두 축은 비용상 비슷해 보여도 의미상 교환 가능하지 않다.
 - serving은 mutable token/latent state, freeze와 commit, KV sharing, convergence-based exit, 2D compute SLO를 다뤄야 한다.
-- 2026년 8월 현재 이 분야는 강한 연구 결과가 축적되는 단계지만 범용 production serving의 표준 계약은 아직 정착되지 않았다.
+- dLoop와 CoFRe는 각각 확정 전 latent 정제와 denoising step 사이 solver 초기화 재사용을 연구한다. 2026년 12월 현재 이 성과를 범용 production serving의 표준 계약으로 일반화하기는 이르다 [S10][S11].
 
 ## 복습 체크리스트
 - 공통 상태 전이식의 각 항을 두 계열에 각각 대응할 수 있는가?
@@ -360,3 +368,5 @@ flowchart LR
 | [S7] | Deep Equilibrium Models | Bai, Kolter, Koltun | 2019-09-03 | [https://arxiv.org/abs/1909.01377](https://arxiv.org/abs/1909.01377) | weight-tied 반복을 fixed point와 수렴 관점에서 해석하는 기준 |
 | [S8] | Diffusion Forcing: Next-token Prediction Meets Full-Sequence Diffusion | Chen et al. | 2024-07-01 | [https://arxiv.org/abs/2407.01392](https://arxiv.org/abs/2407.01392) | token별 서로 다른 noise/refinement time과 causal diffusion forcing |
 | [S9] | Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models | Arriola et al. | 2025-03-12 | [https://arxiv.org/abs/2503.09573](https://arxiv.org/abs/2503.09573) | block freeze, variable-length generation, KV caching 비교 |
+| [S10] | dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement | Li et al. | 2026-11-19 | [https://arxiv.org/abs/2611.26275](https://arxiv.org/abs/2611.26275) | pre-commitment latent refinement와 loop 비용 보정 |
+| [S11] | Fixed-Point Masked Generative Modeling | Miele et al. | 2026-05-29 | [https://arxiv.org/abs/2605.31215](https://arxiv.org/abs/2605.31215) | denoiser 내부 fixed-point solver와 cross-step warm start |

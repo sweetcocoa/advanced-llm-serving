@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="quantization-basics" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Optimization and Accelerators</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:quantization-basics">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Optimization and Accelerators</a>
+        </nav>
         <h1>Quantization Basics</h1>
         <p class="hero-summary">이번 챕터는 &quot;몇 비트가 더 작으냐&quot;보다 &quot;어떤 형식이 실제 서빙 경로를 끝까지 통과하느냐&quot;를 먼저 묻는다. 근거도 둘로 나눠서 본다. 메모리 예산과 품질 위험은 [식 1], [식 2], 그리고 양자화 오차를 시각화한 <sup class="citation-ref"><a href="#source-i1" title="Quantization error block diagram | 참고 이미지 | 이미지 근거 | 이미지 출처와 사용 맥락" aria-label="[I1] Quantization error block diagram 출처로 이동" data-citation-role="이미지 근거">[I1]<span class="citation-popover" role="tooltip"><strong>[I1] Quantization error block diagram</strong><span>이미지 근거</span><span>참고 이미지</span><em>이미지 출처와 사용 맥락</em></span></a></sup>로 설명하고, backend 호환성은 서버 엔진 문맥의 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | 서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용</em></span></a></sup>, offload의 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | execution provider와 offload/fallback 경로 설명" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>execution provider와 offload/fallback 경로 설명</em></span></a></sup>, compile 산출물의 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | compile 산출물과 배포 단계 설명" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>compile 산출물과 배포 단계 설명</em></span></a></sup>, device target의 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | device target과 NPU 실행 모드 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>device target과 NPU 실행 모드 설명</em></span></a></sup>로 설명한다. 이 분리를 지키면 &quot;INT4가 더 작으니 무조건 더 좋다&quot; 같은 단정이 왜 위험한지 보인다.</p>
       </div>
@@ -168,6 +173,7 @@ $$</div>
       <a class="pager-link" href="../../03-distributed-serving/05-rack-scale-hardware-and-networking/"><span>이전</span><strong>Rack-Scale Hardware and Networking</strong></a>
       <a class="pager-link" href="../02-gpu-vs-npu-mental-model/"><span>다음</span><strong>GPU vs NPU Mental Model</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/">Memory, Bandwidth, Latency</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/">GPU vs NPU Mental Model</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/">NPU-Friendly Quantization</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -180,7 +186,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

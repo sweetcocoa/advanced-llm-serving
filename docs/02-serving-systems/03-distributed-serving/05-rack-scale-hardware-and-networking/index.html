@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="rack-scale-hardware-and-networking" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Distributed Serving</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:rack-scale-hardware-and-networking">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Distributed Serving</a>
+        </nav>
         <h1>Rack-Scale Hardware and Networking</h1>
         <p class="hero-summary">이 챕터는 LLM serving을 한 서버에서 돌아가는 엔진 이 아니라 rack, GPU fabric, network, memory hierarchy, power/cooling 이 함께 만드는 시스템으로 다시 본다. 2026년 상반기의 중요한 신호는 분명하다. vLLM의 disaggregated prefilling은 prefill 인스턴스와 decode 인스턴스 사이에서 KV cache를 옮기는 구조를 공식 기능으로 다루고 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefilling (experimental) | vLLM project | 핵심 근거 | prefill/decode 인스턴스와 KV cache transfer 구조의 직접 근거" aria-label="[S1] Disaggregated Prefilling (experimental) 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefilling (experimental)</strong><span>핵심 근거</span><span>vLLM project</span><em>prefill/decode 인스턴스와 KV cache transfer 구조의 직접 근거</em></span></a></sup>, NVIDIA NIXL은 분산 inference에서 point to point data transfer를 별도 라이브러리 문제로 끌어올렸다 <sup class="citation-ref"><a href="#source-s2" title="Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library | NVIDIA Developer Blog | 핵심 근거 | NIXL, RDMA, point to point transfer를 KV 이동 병목과 연결" aria-label="[S2] Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library</strong><span>핵심 근거</span><span>NVIDIA Developer Blog</span><em>NIXL, RDMA, point to point transfer를 KV 이동 병목과 연결</em></span></a></sup>. 동시에 GB300 NVL72 같은 rack scale 시스템은 72개 GPU, NVLink switch, liquid cooling, rack 단위 scheduling을 전면에 둔다 <sup class="citation-ref"><a href="#source-s3" title="System Hardware &amp; Components: NVIDIA NVL72 AI Factory | NVIDIA Enterprise Reference Architecture | 핵심 근거 | GB300 NVL72 rack의 NVLink switch tray와 72 GPU L1 domain 설명" aria-label="[S3] System Hardware &amp; Components: NVIDIA NVL72 AI Factory 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] System Hardware &amp; Components: NVIDIA NVL72 AI Factory</strong><span>핵심 근거</span><span>NVIDIA Enterprise Reference Architecture</span><em>GB300 NVL72 rack의 NVLink switch tray와 72 GPU L1 domain 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="NVIDIA GB300 NVL72 | NVIDIA | 보조 근거 | liquid cooled rack scale architecture, reasoning inference, per MW 성능 맥락" aria-label="[S4] NVIDIA GB300 NVL72 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NVIDIA GB300 NVL72</strong><span>보조 근거</span><span>NVIDIA</span><em>liquid cooled rack scale architecture, reasoning inference, per MW 성능 맥락</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="How NVIDIA Dynamo 1.0 Powers Multi Node Inference at Production Scale | NVIDIA Developer Blog | 핵심 근거 | disaggregated serving과 wide expert parallel 조합이 production scale inference 이슈로 올라온 근거" aria-label="[S5] How NVIDIA Dynamo 1.0 Powers Multi Node Inference at Production Scale 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] How NVIDIA Dynamo 1.0 Powers Multi Node Inference at Production Scale</strong><span>핵심 근거</span><span>NVIDIA Developer Blog</span><em>disaggregated serving과 wide expert parallel 조합이 production scale inference 이슈로 올라온 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Running AI Workloads on Rack Scale Supercomputers | NVIDIA Developer Blog | 핵심 근거 | topology aware scheduling, NVLink domain/partition, scheduler abstraction 보강" aria-label="[S6] Running AI Workloads on Rack Scale Supercomputers 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Running AI Workloads on Rack Scale Supercomputers</strong><span>핵심 근거</span><span>NVIDIA Developer Blog</span><em>topology aware scheduling, NVLink domain/partition, scheduler abstraction 보강</em></span></a></sup>. 따라서 LLM serving을 제대로 이해하려면 어떤 커널이 빠른가 옆에 어떤 fabric 안에 배치됐는가 를 함께 물어야 한다.</p>
       </div>
@@ -144,6 +149,7 @@ $$</div>
       <a class="pager-link" href="../04-model-parallelism-tp-pp-ep/"><span>이전</span><strong>Model Parallelism: TP, PP, EP</strong></a>
       <a class="pager-link" href="../../04-optimization-and-accelerators/01-quantization-basics/"><span>다음</span><strong>Quantization Basics</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/">LLM Inference Metrics</a></li><li><a href="../../../02-serving-systems/03-distributed-serving/04-model-parallelism-tp-pp-ep/">Model Parallelism: TP, PP, EP</a></li><li><a href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/">Scheduling and Admission Control</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/09-server-npu-serving/">서버급 NPU 서빙: Neuron과 Ascend</a><span>장치 간 연결과 collective</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -156,7 +162,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

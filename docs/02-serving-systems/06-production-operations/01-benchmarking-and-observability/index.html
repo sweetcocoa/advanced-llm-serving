@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="benchmarking-and-observability" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Production Operations</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:benchmarking-and-observability">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Production Operations</a>
+        </nav>
         <h1>Benchmarking and Observability</h1>
         <p class="hero-summary">이 챕터의 출발점은 단순하다. 좋은 benchmark는 현실을 일부러 깎아 내리고, 좋은 observability는 현실의 흔들림을 일부러 남긴다. 그래서 둘 다 숫자를 다루지만 같은 표로 합치면 곧바로 오판이 생긴다. 하나는 &quot;같은 조건에서 무엇이 더 낫나&quot;를 묻고, 다른 하나는 &quot;지금 어디가 무너지는가&quot;를 묻는다. 이 챕터가 다루는 tradeoff는 바로 그 사이, 즉 측정 단순성과 운영 현실 반영의 긴장이다.</p>
       </div>
@@ -160,6 +165,7 @@ $$</div>
       <a class="pager-link" href="../../05-runtime-and-compiler/09-server-npu-serving/"><span>이전</span><strong>서버급 NPU 서빙: Neuron과 Ascend</strong></a>
       <a class="pager-link" href="../02-profiling-debugging-and-bottlenecks/"><span>다음</span><strong>Profiling, Debugging, and Bottlenecks</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/">LLM Inference Metrics</a></li><li><a href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/">Scheduling and Admission Control</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/06-production-operations/02-profiling-debugging-and-bottlenecks/">Profiling, Debugging, and Bottlenecks</a></li><li><a href="../../../03-system-design/02-frontier-and-evaluation/01-2026-trend-watch/">2026 Trend Watch</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/">어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</a><span>백엔드 성능 비교</span></li><li><a href="../../../03-system-design/02-frontier-and-evaluation/02-iterative-model-evaluation-and-adoption/">반복 생성 모델의 평가와 도입 판단</a><span>품질과 goodput 평가</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -172,7 +178,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

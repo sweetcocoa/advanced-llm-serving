@@ -10,8 +10,8 @@ visuals:
   formulas: 4
   mermaid: 1
   local_images: 0
-updated_at: "2026-08-14"
-source_count: 3
+updated_at: "2026-12-18"
+source_count: 5
 ---
 
 # MoE Architecture and Conditional Computation
@@ -44,7 +44,7 @@ $$
 y_i = \sum_{e \in \operatorname{TopK}(g(h_i), k)} p_{i,e} f_e(h_i)
 $$
 
-$g$는 router logits, $p_{i,e}$는 선택 expert에 정규화된 gate weight, $f_e$는 expert FFN이다. 모든 expert를 계산한 뒤 일부 출력을 고르는 것이 아니라 선택된 expert만 실행하는 것이 sparse MoE의 계산 계약이다 [S1][S2].
+$g$는 router의 선택 점수, $p_{i,e}$는 선택된 expert의 출력에 곱하는 gate weight, $f_e$는 expert FFN이다. 정규화 범위는 모델마다 다르다. 예를 들어 Switch는 전체 expert에 softmax를 적용한 뒤 선택된 단일 expert의 확률을 출력에 곱한다 [S3]. 모든 expert를 계산한 뒤 일부 출력을 고르는 것이 아니라 선택된 expert만 실행하는 것이 sparse MoE의 계산 계약이다 [S1][S2].
 
 **학습자:** Attention도 token마다 다른 위치를 고르는데 무엇이 다른가요?
 
@@ -84,7 +84,7 @@ Top-k가 2라면 한 token은 두 expert 출력을 gate weight로 합친다. GSh
 | 항목 | GShard top-2 | Switch top-1 |
 | --- | --- | --- |
 | token당 expert | 최대 2개 | 1개 |
-| 출력 | 두 expert 출력의 가중 결합 | 선택 expert 출력 |
+| 출력 | 두 expert 출력의 가중 결합 | 선택 expert 출력 × router gate weight |
 | 구조적 장점 | 복수 expert 표현 혼합 | routing과 실행 경로 단순화 |
 | 함께 볼 조건 | 두 경로의 capacity와 gate weight | 단일 경로 집중과 overflow |
 | 근거 | [S2] | [S3] |
@@ -104,7 +104,7 @@ $B$는 routing group의 token 수, $k$는 top-k, $E$는 expert 수, $\alpha$는 
 
 **학습자:** Capacity를 넘은 token은 runtime이 알아서 처리하면 되지 않나요?
 
-**교수자:** 그 처리가 모델의 함수에 영향을 줍니다. 초과 token을 drop하고 residual만 남길지, 차선 expert로 보낼지, 더 큰 capacity로 패딩할지에 따라 forward 결과가 달라진다 [S2][S3]. Routing group과 overflow 규칙은 모델 정의에 포함되어야 합니다.
+**교수자:** 초과 token을 drop하고 residual만 남길지, 차선 expert로 보낼지에 따라 모델의 함수가 달라집니다. 반면 선택된 token을 모두 계산하면서 buffer만 더 크게 할당한다면 padding 자체가 모델 출력의 변화를 뜻하지는 않습니다. Capacity와 overflow가 있는 모델에서는 routing group과 처리 규칙을 확인해야 합니다. [S2][S3]
 
 ### Part 5. Load balancing은 expert collapse를 막는다
 Task loss만 최적화하면 router가 소수 expert를 반복 선택할 수 있다. 그러면 나머지 expert는 충분한 token을 받지 못하고 conditional capacity도 활용되지 않는다. 초기 Sparsely-Gated MoE부터 importance와 load의 균형을 위한 보조 손실을 사용했고 [S1], GShard와 Switch Transformer도 expert 사용을 분산시키는 목적을 유지한다 [S2][S3].
@@ -116,6 +116,12 @@ $$
 **학습자:** 그러면 추론에서도 모든 expert가 같은 수의 token을 받나요?
 
 **교수자:** 아닙니다. 보조 손실은 균형을 유도할 뿐 강제하지 않는다. 실제 prompt 분포가 달라지면 hot expert가 생길 수 있고, 지나치게 강한 균형 제약은 유용한 specialization을 방해할 수도 있습니다.
+
+**학습자:** 균형을 잡기 위해 반드시 보조 손실을 더해야 하나요?
+
+**교수자:** DeepSeek-V3의 주요 균형 방법은 expert별 bias를 이전 부하에 따라 조정해 top-k 선택에 반영하되, 출력 결합 weight는 bias를 더하기 전 affinity에서 구합니다. 다만 sequence 안의 극단적 불균형을 예방하는 작은 보조 손실도 함께 사용했습니다. 따라서 auxiliary-loss-free routing이라는 이름을 전체 학습에 균형 손실이 전혀 없다는 뜻으로 읽으면 안 됩니다. [S4]
+
+Kimi K3의 Stable LatentMoE는 routed expert 896개 중 16개를 활성화하며, latent 공간에서 expert 계산을 수행하고 정규화와 Quantile Balancing 등을 사용합니다. KDA는 attention의 시퀀스 계산을, LatentMoE는 FFN의 조건부 채널 계산을 바꿉니다. 두 개선의 효과를 분리하려면 동일 조건의 ablation을 봐야 합니다. [S5]
 
 ### Part 6. Serving contract를 명시한다
 Runtime이 같은 모델을 재현하려면 weight만으로 부족하다.
@@ -159,3 +165,5 @@ Runtime이 같은 모델을 재현하려면 weight만으로 부족하다.
 | [S1] | Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer | Google Research / arXiv | 2017-01-23 | https://arxiv.org/abs/1701.06538 | conditional computation, sparse gating, load-balancing objective의 출발점 |
 | [S2] | GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding | Google Research / arXiv | 2020-06-29 | https://arxiv.org/abs/2006.16668 | top-2 gating, expert capacity와 distributed MoE 구조 |
 | [S3] | Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity | Google Research / JMLR | 2022-01-01 | https://arxiv.org/abs/2101.03961 | top-1 routing, capacity와 overflow 처리 단순화 |
+| [S4] | DeepSeek-V3 Technical Report §2.1.2 | DeepSeek-AI | 2024-12-27 | https://arxiv.org/html/2412.19437 | bias 기반 load balancing과 보완적 sequence-wise loss |
+| [S5] | Kimi K3: Open Frontier Intelligence §2.3 | Kimi Team | 2026-07-27 | https://arxiv.org/abs/2607.24653 | Stable LatentMoE, expert granularity와 Quantile Balancing |

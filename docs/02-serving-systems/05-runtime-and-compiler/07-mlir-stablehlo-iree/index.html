@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="mlir-stablehlo-iree" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Runtime and Compiler</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:mlir-stablehlo-iree">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Runtime and Compiler</a>
+        </nav>
         <h1>MLIR, StableHLO, IREE</h1>
         <p class="hero-summary">같은 matmul + elementwise tail 블록도 어디까지를 StableHLO 같은 높은 수준의 의미 공간에 남기고, 어디서 MLIR lower dialect와 target specific 단계로 내릴지에 따라 IREE runtime이 보게 되는 dispatch 경계와 최종 artifact 구성이 달라질 수 있다 [합성: S1,S2,S3]. 이 챕터는 그 판단 기준을 먼저 세운다.</p>
       </div>
@@ -171,6 +176,7 @@ $$</div>
       <a class="pager-link" href="../06-openvino-npu/"><span>이전</span><strong>OpenVINO NPU</strong></a>
       <a class="pager-link" href="../08-vllm-tensorrt-llm-neuron-comparison/"><span>다음</span><strong>vLLM, TensorRT-LLM, Neuron 비교</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/01-onnx-graph-and-lowering/">ONNX Graph and Lowering</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/02-runtime-and-execution-provider/">Runtime and Execution Provider</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -183,7 +189,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

@@ -10,21 +10,21 @@ visuals:
   formulas: 4
   mermaid: 3
   external_images: 1
-updated_at: "2026-08-14"
-source_count: 23
+updated_at: "2026-12-18"
+source_count: 28
 ---
 
 # 반복 생성 모델의 서빙과 런타임
 
 ## 수업 개요
-2026년 8월 14일 현재 diffusion LLM과 looped language model은 더 이상 모델 코드 한 파일로만 실행되는 연구 대상은 아닙니다. DiffusionGemma는 vLLM의 Model Runner V2와 `ModelState`를 통해 native batched serving 경로에 들어왔고, vLLM 본체에는 fixed-length canvas와 denoising step을 표현하는 일반 `DiffusionConfig` 및 dLLM serving metric도 추가됐습니다. SGLang은 LLaDA2.0/2.1 block-diffusion 계열과 전용 scheduler, dynamic batching, CUDA graph, radix cache를 mainline에서 확장하고 있으며, LMDeploy는 SDAR를 지원 목록에 올리고 block length와 denoising 설정을 노출합니다. 반면 TensorRT-LLM의 공식 모델 표에서 text dLLM 지원은 확인되지 않습니다. 그 문서의 diffusion 지원은 image/video generation beta이므로 text generation과 구분해야 합니다. [S1][S2][S3][S18][S19][S20][S21][S22][S23]
+2026년 12월 18일 현재 vLLM의 text dLLM 지원은 DiffusionGemma에서 Nemotron Labs Diffusion으로 넓어졌습니다. 공통 `DiffusionConfig`와 모델별 sampler가 결합되며, 같은 Nemotron checkpoint도 masked block diffusion과 AR 모드를 구분해 실행할 수 있습니다. SGLang은 LLaDA2.x에서 SDAR, LLaDA2.2의 block routing과 편집 경로, DiffusionGemma 등으로 범위를 넓히며 streaming·cancellation·cache correctness를 강화하고 있습니다. LMDeploy의 SDAR 지원과 TensorRT-LLM의 visual diffusion beta는 서로 다른 범위입니다. [S1][S18][S20][S21][S22][S23][S24]
 
 이 챕터의 목표는 논문 속 tokens/s 순위를 만드는 것이 아닙니다. 먼저 `지금 설치해 API server로 쓸 수 있는 엔진 기능`, `저자 코드로 재현할 수 있는 연구 프로토타입`, `논문에서 검증됐지만 범용 엔진에 릴리스되지 않은 제안`을 분리합니다. 그다음 diffusion serving의 반복 prefill/decode, approximate cache, rollback과 looped model serving의 variable depth, boundary stage, depth batching을 같은 runtime 관점에서 비교합니다.
 
 이 강의에서 성능 수치는 특별한 언급이 없어도 모두 해당 저자의 모델, GPU, batch, sequence length, decoding policy에서 측정한 결과입니다. 서로 다른 논문의 최고 수치를 같은 표에서 제품 성능처럼 직접 비교하지 않습니다.
 
 ## 학습 목표
-- 2026-08-12 기준 DiffusionGemma의 vLLM native 지원과 Ouro의 제한된 vLLM 실행을 구분할 수 있다. [S1][S4][S5]
+- DiffusionGemma와 Nemotron Labs Diffusion의 vLLM native 지원과 Ouro의 제한된 vLLM 실행을 구분할 수 있다. [S1][S4][S5][S24]
 - Model Runner V2의 `ModelState`가 비표준 생성 상태를 엔진 안에 넣는 방식을 설명할 수 있다. [S2][S3]
 - vLLM의 `DiffusionConfig`와 diffusion metric이 모델별 통합을 대신하는 것이 아니라 공통 runtime contract를 제공한다는 점을 설명할 수 있다. [S18][S19]
 - vLLM, SGLang, LMDeploy, TensorRT-LLM의 text dLLM 지원 범위와 성숙도를 공식 자료에 근거해 구분할 수 있다. [S20][S21][S22][S23]
@@ -43,9 +43,9 @@ source_count: 23
 
 ## 먼저 보는 지원 상태 지도
 
-| 분류 | 2026-08-14 상태 | 포함 항목 | 이 강의에서 쓰는 의미 |
+| 분류 | 2026-12-18 상태 | 포함 항목 | 이 강의에서 쓰는 의미 |
 | --- | --- | --- | --- |
-| 릴리스된 엔진 지원 | 공식 모델 목록과 mainline 실행 경로가 존재 | vLLM DiffusionGemma [S1][S4], SGLang LLaDA2.0/2.1 [S20][S21], LMDeploy SDAR [S22] | 엔진마다 지원 모델과 최적화 범위가 다르므로 `dLLM 지원` 한 칸으로 합치지 않음 |
+| 릴리스된 엔진 지원 | 공식 모델 목록과 mainline 실행 경로가 존재 | vLLM DiffusionGemma 및 Nemotron Labs Diffusion [S1][S4][S24], SGLang LLaDA2.x [S20][S21], LMDeploy SDAR [S22] | 엔진마다 지원 모델과 최적화 범위가 다르므로 `dLLM 지원` 한 칸으로 합치지 않음 |
 | 제한된 엔진 실행 | 공개 모델 카드가 vLLM 실행법을 제공하지만 모델 고유 기능 일부가 빠짐 | Ouro fixed-depth vLLM inference, adaptive exit 미지원 [S5][S6] | 모델을 serve할 수는 있으나 연구 모델의 계산 적응성을 온전히 보존하지 못함 |
 | 공개 연구 구현 | 저자 repository에서 설치·실험·benchmark 가능 | Fast-dLLM, dKV-Cache, Sparse-dLLM, dInfer, Sangam, Archer [S7][S8][S9][S10][S11][S13][S14] | 재현과 통합의 출발점이며 범용 production SLA를 보장하는 release는 아님 |
 | 논문 구현/제안 | 논문에서 end-to-end 평가됐지만 일반 엔진 release로 확인되지 않음 | Ouro/Huginn continuous depth batching [S16] | 설계와 측정 결과는 있으나 운영 채택 전 자체 통합·검증이 필요 |
@@ -72,7 +72,7 @@ $$
 
 **학습자:** diffusion은 한 step에 여러 token을 갱신하니 decode만 더 넓어지는 것으로 보면 안 됩니까?
 
-**교수자:** 그 설명으로는 부족합니다. masked diffusion은 response canvas의 여러 위치가 서로 양방향으로 영향을 줍니다. 한 위치를 확정하거나 다시 mask로 돌리면 다른 위치의 representation도 달라질 수 있습니다. exact한 의미에서는 response 전체의 K/V가 다시 계산 대상입니다. cache 기반 가속은 이 전체 재계산 중 일부를 `충분히 안정적이다`라고 보고 재사용하는 근사입니다. [S7][S9]
+**교수자:** 그 설명으로는 부족합니다. 전역 bidirectional masked diffusion은 response canvas의 여러 위치가 서로 양방향으로 영향을 줍니다. 한 위치를 확정하거나 다시 mask로 돌리면 다른 위치의 representation도 달라질 수 있습니다. exact한 의미에서는 response 전체의 K/V가 다시 계산 대상입니다. cache 기반 가속은 이 전체 재계산 중 일부를 `충분히 안정적이다`라고 보고 재사용하는 근사입니다. block-causal attention에서는 이미 확정된 이전 block에 대한 exact KV reuse와 현재 mutable block의 반복 계산을 구분해야 합니다. [S7][S9][S13]
 
 **학습자:** looped model은 diffusion과 같은 문제가 생깁니까?
 
@@ -111,7 +111,11 @@ DiffusionGemma의 model state는 backbone을 두 모드로 운용합니다. enco
 
 **학습자:** 그렇다면 8월의 `DiffusionConfig` 추가는 DiffusionGemma 전용 코드와 무엇이 다릅니까?
 
-**교수자:** `DiffusionConfig`는 모델 이름이 아니라 canvas 길이와 최대 denoising iteration이라는 공통 scheduling 값을 표현합니다. vLLM은 이 canvas를 speculative-decoding data path의 draft token과 scheduled token 의미를 빌려 처리합니다 [S18]. 온라인 benchmark 쪽에도 diffusion decoding metric을 가져오는 경로가 생겼으므로 AR의 tokens/s만 보지 않고 denoising 동작을 별도로 관측할 수 있습니다 [S19]. 다만 이 두 기반 기능이 새로운 dLLM의 `ModelState`와 sampler 구현을 대신하지는 않습니다.
+**교수자:** `DiffusionConfig`는 모델 이름이 아니라 canvas 길이와 최대 denoising iteration이라는 공통 scheduling 값을 표현합니다. vLLM은 이 canvas를 speculative-decoding data path의 draft token과 scheduled token 의미를 빌려 처리합니다 [S18]. 온라인 benchmark 쪽에도 diffusion decoding metric을 가져오는 경로가 생겼으므로 AR의 tokens/s만 보지 않고 denoising 동작을 별도로 관측할 수 있습니다 [S19]. 다만 이 두 기반 기능이 새로운 dLLM의 `ModelState`와 sampler 구현을 대신하지는 않습니다. 현재 `DiffusionConfig.model_options`는 모델별 schema로 검증되므로 Nemotron의 selection policy를 다른 sampler에 그대로 넣을 수 없습니다. [S18]
+
+**학습자:** diffusion canvas를 결정 문제에도 쓸 수 있나요?
+
+**교수자:** vLLM 0.35.0의 structured reads 예제는 고정 텍스트를 `diffusion_seed_canvas`와 `diffusion_pinned`로 지정하고, 선택지 위치만 denoise한 뒤 `diffusion_read_only`로 해당 위치의 logprobs를 얻습니다. 이는 일반 AR JSON grammar의 token별 제약과 다른 모델별 실행 계약입니다. 예제는 causal prefill과 bidirectional denoising이 한 batch에 섞이므로 FlashInfer 강제 지정이 거부된다고 명시합니다. [S28]
 
 **학습자:** 그러면 AR과 성능 특성도 같다고 봐도 됩니까?
 
@@ -120,24 +124,28 @@ DiffusionGemma의 model state는 backbone을 두 모드로 운용합니다. enco
 ### 장면 3. 엔진 이름보다 모델과 실행 기능을 함께 확인한다
 **학습자:** 이제 네 엔진 모두 diffusion을 지원한다고 요약해도 됩니까?
 
-**교수자:** 그렇게 쓰면 가장 중요한 차이가 사라집니다. 2026년 8월 14일의 공식 자료를 기준으로 상태는 다음과 같습니다.
+**교수자:** 그렇게 쓰면 가장 중요한 차이가 사라집니다. 2026년 12월 18일의 공식 자료를 기준으로 상태는 다음과 같습니다.
 
 | 엔진 | 확인된 text dLLM 범위 | runtime 기능을 읽는 법 | 현재 판단 |
 | --- | --- | --- | --- |
-| vLLM | DiffusionGemma native path [S1][S4] | `DiffusionConfig`, `ModelState`, diffusion metric은 공통 계약이지만 모델별 구현은 별도 [S3][S18][S19] | 공식 native 지원 |
-| SGLang | LLaDA2.0/2.1 계열 [S20][S21] | block diffusion, dynamic batching, CUDA graph, dLLM scheduler, radix cache 항목을 각각 확인 | mainline 구현과 최적화가 계속 확장되는 상태 |
+| vLLM | DiffusionGemma 및 Nemotron Labs Diffusion [S1][S4][S24] | 공통 설정과 모델별 구현을 구분; Nemotron은 AR mode도 선택 가능 [S18][S24] | 공식 native 지원 |
+| SGLang | LLaDA2.x, SDAR, DiffusionGemma 등 [S20][S21] | LLM runtime dispatch, cache correctness, overlap scheduling, graph, 모델별 알고리즘을 구분 | 모델별 release와 기능 조합 검증 필요 |
 | LMDeploy | SDAR [S22] | 지원 목록뿐 아니라 `dllm_block_length`, denoising step, unmasking strategy 설정을 함께 확인 | 공식 목록에 포함된 text dLLM 경로 |
 | TensorRT-LLM | 공식 표에서 text dLLM 미확인 [S23] | visual generation의 diffusion beta는 image/video 모델 경로 | text dLLM 지원으로 분류하지 않음 |
 
+**학습자:** Nemotron Labs Diffusion은 같은 checkpoint로 AR과 diffusion을 비교할 수 있나요?
+
+**교수자:** vLLM 공식 모델 표에서는 기본 masked block diffusion의 canvas 길이와 confidence threshold 등을 `--diffusion-config`에서 조정하고, `--hf-overrides '{"ar_mode": true}'`로 AR 경로를 선택할 수 있다고 설명합니다. 같은 checkpoint라도 생성 정책과 품질이 달라질 수 있으므로 두 모드의 품질, step 수, stable-final latency를 함께 비교해야 합니다. [S24]
+
 **학습자:** SGLang에 roadmap이 있으면 아직 실행되지 않는다는 뜻 아닙니까?
 
-**교수자:** roadmap 제목만 보고 판단하면 안 됩니다. architecture tracker에는 `LLaDA2MoeModelLM`과 LLaDA2.0/2.1 checkpoint가 올라와 있고, dLLM roadmap은 완료된 mainline 작업과 남은 작업을 함께 추적합니다. 따라서 `지원 모델이 있다`와 `모든 production 기능이 완성됐다`를 분리해야 합니다. dynamic batching이나 CUDA graph가 들어와도 overlap scheduling, broader model coverage, metric 같은 항목은 별도 성숙도를 가집니다. [S20][S21]
+**교수자:** roadmap 제목만 보고 판단하면 안 됩니다. 새 roadmap은 LLaDA2.2 block routing, insertion/deletion decoding 및 Ascend 경로, SDAR 등을 추적하고 release note에는 DiffusionGemma도 등장합니다. streaming, cancellation, cache correctness와 Dream, Nemotron Labs Diffusion 등의 항목은 계획과 실제 release를 구분해서 봐야 합니다. [S20][S21]
 
 **학습자:** LMDeploy는 지원 목록에 SDAR 한 줄만 있으면 충분합니까?
 
 **교수자:** 최소한 실제 설정 표면도 확인해야 합니다. LMDeploy는 block length, denoising step, confidence threshold와 unmasking strategy를 엔진 설정으로 노출합니다. 이는 text dLLM semantics를 runtime이 알고 있다는 근거입니다. 그렇다고 다른 diffusion checkpoint까지 자동 호환된다는 뜻은 아닙니다. [S22]
 
-**교수자:** 마지막으로 부재의 증거는 조심해서 씁니다. TensorRT-LLM에 text dLLM이 `절대 없다`고 단정하지 않고, `2026-08-14 공식 supported-model 표에서 확인하지 못했다`고 기록합니다. 같은 표에 있는 diffusion beta는 FLUX, Wan, LTX 같은 image/video generation 모델을 가리킵니다. 지원표가 바뀌면 이 판정도 다시 확인해야 합니다. [S23]
+**교수자:** 마지막으로 부재의 증거는 조심해서 씁니다. TensorRT-LLM에 text dLLM이 `절대 없다`고 단정하지 않고, `2026-12-18 공식 supported-model 표에서 확인하지 못했다`고 기록합니다. 같은 표에 있는 diffusion beta는 FLUX, Wan, LTX 같은 image/video generation 모델을 가리킵니다. 지원표가 바뀌면 이 판정도 다시 확인해야 합니다. [S23]
 
 ### 장면 4. Ouro의 vLLM 지원은 모델을 돌리지만 adaptive exit를 보존하지 않는다
 **교수자:** Ouro는 같은 block을 반복하며 token별 learned exit distribution으로 계산 깊이를 조절하는 LoopLM입니다. 저자들은 1.4B와 2.6B 모델을 공개했고, 7.7T token pretraining과 latent iterative computation을 보고했습니다. [S6]
@@ -215,7 +223,7 @@ flowchart LR
 
 **학습자:** 기존 chunked prefill scheduler를 그대로 쓰면 되지 않습니까?
 
-**교수자:** bidirectional attention 때문에 dLLM refresh prefill을 임의의 작은 chunk로 쪼개면서 같은 semantics를 유지하기 어렵습니다. Sangam은 dLLM decode가 token 하나가 아니라 block 크기의 작업이고, refresh prefill이 반복되며, prefill을 indivisible job으로 다뤄야 한다고 봅니다. 단순 decode 우선 정책은 큰 prefill을 계속 굶길 수 있고, 큰 prefill 즉시 입장은 진행 중인 decode를 오래 멈출 수 있습니다. [S13]
+**교수자:** 전역 bidirectional attention을 쓰는 cached dLLM의 refresh prefill은 임의의 작은 chunk로 쪼개면서 같은 semantics를 유지하기 어렵습니다. 반면 block-causal 모델은 이전 block의 KV를 exact하게 재사용할 수 있어 별도로 다뤄야 합니다. Sangam은 dLLM decode가 token 하나가 아니라 block 크기의 작업이고, refresh prefill이 반복되며, prefill을 indivisible job으로 다뤄야 한다고 봅니다. 단순 decode 우선 정책은 큰 prefill을 계속 굶길 수 있고, 큰 prefill 즉시 입장은 진행 중인 decode를 오래 멈출 수 있습니다. [S13]
 
 **학습자:** deficit token-budget은 이 충돌을 어떻게 풉니까?
 
@@ -230,7 +238,7 @@ $$
 
 **학습자:** prefill/decode를 완전히 분리하면 더 단순하지 않습니까?
 
-**교수자:** interference는 줄지만 resource partitioning 문제가 생깁니다. Sangam의 hybrid 전략은 prefill worker가 부족할 때 일부 prefill을 decode worker로 overflow하고, 같은 deficit scheduler로 decode를 보호합니다. 저자 실험에서 decode-heavy LLaDA-8B ShareGPT workload의 colocated execution은 hybrid보다 mean latency를 9-20% 줄였고, prefill-heavy Dream-7B arXiv workload의 hybrid execution은 colocated보다 8-20% 줄였습니다. 두 결과는 workload에 따라 답이 바뀐다는 증거이며, 모든 배포에서의 보편적 우열이 아닙니다. [S13]
+**교수자:** interference는 줄지만 resource partitioning 문제가 생깁니다. Sangam의 hybrid 전략은 prefill worker가 부족할 때 일부 prefill을 decode worker로 overflow하고, 같은 deficit scheduler로 decode를 보호합니다. 12월 3일 개정판(v2)은 LLaDA-8B와 Dream-7B의 decode-heavy workload에서 dLLM-Serve scheduling 대비 p99 latency 19% 감소, 고부하에서 eager overflow 대비 deficit-protected conditional disaggregation의 p99 27-35% 감소를 보고합니다. block-causal LLaDA2.0-mini에서는 chunked stall-free batching과 평균적으로 4% 이내의 p99 end-to-end latency를 얻었습니다. 모두 저자 실험 조건의 결과입니다. [S13]
 
 ### 장면 9. Archer는 rollback 가능한 부분을 cache 밖에 둔다
 **교수자:** diffusion의 rollback은 먼저 확정한 token도 다시 바꿀 수 있다는 장점입니다. 그런데 response K/V를 오래 cache하면 이미 바뀐 hypothesis에서 만든 state를 재사용하게 됩니다. cache가 빠를수록 revision semantics를 약하게 만들 수 있습니다. [S14]
@@ -352,7 +360,7 @@ Ouro/Huginn은 fixed-depth vLLM path로 먼저 correctness baseline을 만들 �
 - vLLM의 일반 `DiffusionConfig`는 canvas와 step의 공통 contract다. 임의의 dLLM checkpoint에 대한 자동 호환 계층은 아니다. [S18]
 - SGLang은 LLaDA2.x 지원과 dLLM 최적화를 mainline에서 확장 중이지만, roadmap의 모든 항목이 완료됐다고 읽으면 안 된다. [S20][S21]
 - LMDeploy의 SDAR 지원은 text dLLM 경로지만 다른 diffusion 모델의 자동 호환을 보장하지 않는다. [S22]
-- TensorRT-LLM의 image/video diffusion beta를 text dLLM 지원으로 인용하면 안 된다. 2026-08-14 공식 모델 표에서는 text dLLM을 확인하지 못했다. [S23]
+- TensorRT-LLM의 image/video diffusion beta를 text dLLM 지원으로 인용하면 안 된다. 2026-12-18 공식 모델 표에서는 text dLLM을 확인하지 못했다. [S23]
 - Ouro를 vLLM으로 실행할 수 있다는 사실과 adaptive exit가 지원된다는 주장은 다르다. model card는 후자를 명시적으로 제한한다. [S5]
 - Fast-dLLM repository는 vLLM support를 TODO로 둔다. 이름에 `LLM`과 `cache`가 있어도 vLLM feature가 아니다. [S8]
 - dInfer가 vLLM backend를 사용한다는 사실은 dInfer의 기능이 vLLM upstream에 들어갔다는 뜻이 아니다. [S11]
@@ -360,6 +368,20 @@ Ouro/Huginn은 fixed-depth vLLM path로 먼저 correctness baseline을 만들 �
 - Sangam의 prefill은 요청당 한 번뿐인 prompt prefill이 아니라 cache refresh로 반복되는 prefill을 포함한다. [S13]
 - Archer는 response cache를 재사용하는 방법이 아니라, mutable response는 갱신하고 prompt cache만 bounded reuse하는 방법이다. [S14]
 - CDB의 1.5-1.9배는 논문 workload의 저자 보고다. 범용 vLLM release 성능으로 인용하면 안 된다. [S16]
+
+### 장면 보강. 12월 연구는 scheduler의 실행 경계도 바꾼다
+
+**학습자:** online scheduler가 출력 토큰 수나 denoising step 수를 예측하면 충분합니까?
+
+**교수자:** block마다 필요한 step 수와 각 step의 실제 비용이 다릅니다. Denoising Surface 논문은 block 위치와 내부 step이라는 두 축으로 workload를 표현하고, prompt 기반 predictor로 실행 비용을 추정해 shortest-job-first scheduling에 사용합니다. 저자 조건에서 latency 개선을 보고했지만 범용 엔진의 기본 scheduler라는 뜻은 아닙니다. 운영에서는 block별 step 분포와 실행 비용, 긴 요청의 대기 시간까지 확인해야 합니다. [S25]
+
+**학습자:** 매 denoising step마다 host scheduler가 개입해야 할까요?
+
+**교수자:** 12월 14일 공개된 ChronoServe는 block 전환을 GPU 내부로 옮깁니다. 미리 확보한 KV page와 GPU state table을 이용해 여러 step을 이어 실행하고, prompt와 denoising block을 공통 CUDA graph로 batch합니다. 논문은 여섯 모델에서 LMDeploy/vLLM 대비 peak throughput 개선을 보고하지만, 배포 전에는 cancellation 응답 시간과 page 반환, graph 밖 상태의 정합성을 별도로 검증해야 합니다. [S26]
+
+**학습자:** 전역 bidirectional 모델의 refresh/reuse 간섭은요?
+
+**교수자:** dLLMSlice는 refresh를 layer 단위로 나눠 완료된 layer를 재계산하지 않고 SM을 refresh와 reuse 사이에 재할당합니다. 저자 실험은 LLaDA-8B/Dream-7B에서 SLO별 capacity 개선을 보였지만 장문 요약에서는 tail latency가 늘기도 했습니다. 이는 approximate KV 자체를 exact하게 만든 것이 아니라 scheduling이 추가 근사를 도입하지 않은 사례입니다. 두 12월 논문 모두 연구 근거로 분류하고 범용 엔진 릴리스로 간주하지 않습니다. [S27]
 
 ## 사례로 다시 보기
 
@@ -376,8 +398,8 @@ Fast-dLLM이나 dKV-Cache의 standalone generation에서 speedup을 재현했다
 fixed-depth vLLM baseline은 correctness와 최대 depth 비용을 재는 데 유용하다. 실제 traffic에서 exit depth 분산이 크다면 CDB의 boundary/loop queue가 잠재적 이득을 만든다. 그러나 scheduler patch를 운영할 팀이 없고 upstream release가 필요하다면 adaptive-depth 배포를 미루는 것도 합리적인 결정이다. [S5][S15][S16][S17]
 
 ## 핵심 정리
-- 2026-08-14 기준 DiffusionGemma는 MRV2 `ModelState`와 diffusion sampler를 이용하는 vLLM native 지원 사례이며, vLLM은 canvas/step 설정과 diffusion benchmark metric도 공통 계층에 노출한다. [S1][S2][S3][S4][S18][S19]
-- 같은 날짜 기준 SGLang은 LLaDA2.0/2.1 block diffusion 경로와 여러 최적화를 확장 중이고, LMDeploy는 SDAR를 지원한다. TensorRT-LLM의 공식 표에서는 text dLLM 지원을 확인하지 못했다. [S20][S21][S22][S23]
+- DiffusionGemma는 MRV2 `ModelState`와 diffusion sampler를 이용하는 vLLM native 지원 사례이며, vLLM은 canvas/step 설정과 diffusion benchmark metric도 공통 계층에 노출한다. [S1][S2][S3][S4][S18][S19]
+- 12월 기준 vLLM은 Nemotron Labs Diffusion도 지원하고 SGLang은 모델과 runtime 기능을 확장한다. LMDeploy는 SDAR를 지원하며 TensorRT-LLM 공식 표에서는 text dLLM 지원을 확인하지 못했다. [S20][S21][S22][S23][S24]
 - Ouro는 vLLM으로 실행할 수 있지만 공식 model card상 adaptive exit가 지원되지 않아 fixed-depth 호환 경로로 봐야 한다. [S5]
 - Fast-dLLM, dKV-Cache, Sparse-dLLM은 bidirectional denoising의 재계산을 줄이는 서로 다른 approximate cache 전략이며 standalone 저자 구현의 benchmark 조건을 보존해 읽어야 한다. [S7][S8][S9][S10]
 - dInfer는 여러 dLLM과 algorithm component를 조합하는 공개 연구 inference framework이며 pinned vLLM/SGLang backend를 사용한다. [S11][S12]
@@ -400,7 +422,7 @@ fixed-depth vLLM baseline은 correctness와 최대 depth 비용을 재는 데 �
 ## 대안과 비교
 | 선택지 | 현재 분류 | 적합한 목적 | 핵심 제약 |
 | --- | --- | --- | --- |
-| vLLM DiffusionGemma [S1][S4] | 릴리스된 native engine support | DiffusionGemma batched/API serving | 다른 dLLM으로 자동 일반화되지 않음 |
+| vLLM DiffusionGemma / Nemotron Labs Diffusion [S1][S4][S24] | 릴리스된 native engine support | 모델별 diffusion serving 및 Nemotron AR 비교 | 다른 dLLM으로 자동 일반화되지 않음 |
 | SGLang LLaDA2.x [S20][S21] | mainline text dLLM support | LLaDA2 block-diffusion serving과 scheduler 최적화 | 기능별 완료 상태와 checkpoint 범위를 확인해야 함 |
 | LMDeploy SDAR [S22] | supported-model 목록에 포함 | SDAR serving과 dLLM decoding 설정 실험 | SDAR 밖의 모델로 자동 일반화되지 않음 |
 | TensorRT-LLM [S23] | text dLLM 공식 지원 미확인 | NVIDIA runtime의 다른 지원 모델 검토 | visual diffusion beta와 혼동 금지 |
@@ -412,6 +434,8 @@ fixed-depth vLLM baseline은 correctness와 최대 depth 비용을 재는 데 �
 | Sangam [S13] | 공개 research serving prototype | repeated prefill/decode multi-request scheduling | workload별 colocated/hybrid 답이 달라짐 |
 | Archer [S14] | 최신 공개 연구 구현 | rollback-compatible prompt reuse | bounded staleness와 radius tuning |
 | CDB [S16] | 논문 구현, 범용 release 미확인 | Ouro/Huginn adaptive-depth serving | custom loop-level scheduler 통합 필요 |
+| ChronoServe [S26] | 논문 구현 | block-diffusion GPU multi-step scheduling | KV page/state, cancellation 검증 |
+| dLLMSlice [S27] | 논문 구현 | cached dLLM refresh/reuse 간섭 제어 | SM 배치 및 tail latency 검증 |
 
 ## 참고 이미지
 ![vLLM 안에서 DiffusionGemma가 사용하는 실행 stack](https://vllm-project.github.io/assets/figures/2026-06-10-diffusion-gemma/stack.svg)
@@ -425,7 +449,7 @@ fixed-depth vLLM baseline은 correctness와 최대 depth 비용을 재는 데 �
 | [S2] | Model Runner V2 Design Document | vLLM project | 2026-08-12 (accessed) | [https://docs.vllm.ai/en/stable/design/model_runner_v2/](https://docs.vllm.ai/en/stable/design/model_runner_v2/) | persistent state와 per-step input 분리, async execution 설계 |
 | [S3] | vLLM DiffusionGemma API Reference | vLLM project | 2026-08-12 (accessed) | [https://docs.vllm.ai/en/latest/api/vllm/model_executor/models/diffusion_gemma/](https://docs.vllm.ai/en/latest/api/vllm/model_executor/models/diffusion_gemma/) | DiffusionGemmaModelState, request buffers, encoder/decoder mode, sampler 구현 |
 | [S4] | DiffusionGemma vLLM Recipe | vLLM project | 2026-08-12 (accessed) | [https://github.com/vllm-project/recipes/blob/main/models/Google/diffusiongemma-26B-A4B-it.yaml](https://github.com/vllm-project/recipes/blob/main/models/Google/diffusiongemma-26B-A4B-it.yaml) | 실제 vLLM offline inference 설정과 배포 진입점 |
-| [S5] | Ouro-2.6B Model Card | ByteDance | 2026-08-12 (accessed) | [https://huggingface.co/ByteDance/Ouro-2.6B](https://huggingface.co/ByteDance/Ouro-2.6B) | vLLM 사용법과 adaptive exit 미지원 제한 |
+| [S5] | Ouro-2.6B Model Card | ByteDance | 2026-12-18 (accessed) | [https://huggingface.co/ByteDance/Ouro-2.6B](https://huggingface.co/ByteDance/Ouro-2.6B) | vLLM 사용법과 adaptive exit 미지원 제한 |
 | [S6] | Scaling Latent Reasoning via Looped Language Models | Zhu et al. | 2025-10-29 | [https://arxiv.org/abs/2510.25741](https://arxiv.org/abs/2510.25741) | Ouro 구조, learned depth allocation, 모델 규모와 학습 설정 |
 | [S7] | Fast-dLLM: Training-free Acceleration of Diffusion LLM by Enabling KV Cache and Parallel Decoding | Wu et al. | 2025-05-28 | [https://arxiv.org/abs/2505.22618](https://arxiv.org/abs/2505.22618) | prefix cache와 confidence-aware parallel decoding 원리 |
 | [S8] | Fast-dLLM Official Repository | NVIDIA Research | 2026-08-12 (accessed) | [https://github.com/NVlabs/Fast-dLLM](https://github.com/NVlabs/Fast-dLLM) | 공개 구현 범위, 실행법, vLLM support TODO 확인 |
@@ -433,14 +457,19 @@ fixed-depth vLLM baseline은 correctness와 최대 depth 비용을 재는 데 �
 | [S10] | Sparse-dLLM: Accelerating Diffusion LLMs with Dynamic Cache Eviction | Song et al. | 2025-08-04 | [https://arxiv.org/abs/2508.02558](https://arxiv.org/abs/2508.02558) | bidirectional sparse cache eviction과 저자 benchmark 조건 |
 | [S11] | dInfer Official Repository | inclusionAI | 2026-08-12 (accessed) | [https://github.com/inclusionAI/dInfer](https://github.com/inclusionAI/dInfer) | v0.2 지원 모델, backend version pin, 실행·평가 경로와 제한 |
 | [S12] | dInfer: An Efficient Inference Framework for Diffusion Language Models | Ma et al. | 2025-10-09 | [https://arxiv.org/abs/2510.08666](https://arxiv.org/abs/2510.08666) | framework 구성 요소와 저자 보고 H800 benchmark |
-| [S13] | Sangam: Efficiently Serving Diffusion LLMs with the AR Stack | Kedia et al. | 2026-07-05 | [https://arxiv.org/abs/2607.04206](https://arxiv.org/abs/2607.04206) | repeated prefill/decode, deficit scheduler, colocated/hybrid 결과 |
+| [S13] | Sangam: Efficiently Serving Diffusion LLMs with the AR Stack | Kedia et al. | 2026-07-05, v2 2026-12-03 | [https://arxiv.org/abs/2607.04206v2](https://arxiv.org/abs/2607.04206v2) | repeated prefill/decode, deficit scheduler, block-causal 비교와 p99 결과 |
 | [S14] | Archer: Adaptive Reuse of Cached Hidden States for Efficient Rollback in Diffusion Language Models | He et al. | 2026-08-08 | [https://arxiv.org/abs/2608.08086](https://arxiv.org/abs/2608.08086) | rollback-compatible prompt cache boundary와 저자 보고 성능 |
 | [S15] | Recurrent Pretraining and Huginn Inference Code | SEAL Research Group | 2026-08-12 (accessed) | [https://github.com/seal-rg/recurrent-pretraining](https://github.com/seal-rg/recurrent-pretraining) | Huginn 공식 코드와 vLLM fast inference 지원 범위 |
 | [S16] | Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching | Schwethelm et al. | 2026-08-10 | [https://arxiv.org/abs/2608.09444](https://arxiv.org/abs/2608.09444) | Ouro/Huginn CDB 설계, 경계 queue, 저자 보고 throughput/latency |
 | [S17] | Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach | Geiping et al. | 2025-02-07 | [https://arxiv.org/abs/2502.05171](https://arxiv.org/abs/2502.05171) | Huginn 구조, KV sharing과 최소 vLLM inference 구현 |
-| [S18] | vLLM DiffusionConfig API | vLLM project | 2026-08-14 (accessed) | [https://docs.vllm.ai/en/latest/api/vllm/config/diffusion/](https://docs.vllm.ai/en/latest/api/vllm/config/diffusion/) | dLLM fixed-length canvas, denoising step과 speculative data path 재사용의 공통 runtime contract |
+| [S18] | vLLM DiffusionConfig API | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/v0.35.0/api/vllm/config/diffusion/](https://docs.vllm.ai/en/v0.35.0/api/vllm/config/diffusion/) | dLLM fixed-length canvas, denoising step과 speculative data path 재사용의 공통 runtime contract |
 | [S19] | vLLM Online Serving Benchmark API | vLLM project | 2026-08-14 (accessed) | [https://docs.vllm.ai/en/latest/api/vllm/benchmarks/serve/](https://docs.vllm.ai/en/latest/api/vllm/benchmarks/serve/) | diffusion decoding metric 수집과 serving benchmark 관측 경로 |
-| [S20] | Diffusion LLMs 2026 S1 Roadmap | SGLang project | 2026-08-14 (accessed) | [https://github.com/sgl-project/sglang/issues/14199](https://github.com/sgl-project/sglang/issues/14199) | block diffusion, dynamic batching, CUDA graph, scheduler, radix cache의 구현 상태 추적 |
-| [S21] | Tracking SGLang Supported Architectures | SGLang project | 2026-08-14 (accessed) | [https://github.com/sgl-project/sglang/issues/18458](https://github.com/sgl-project/sglang/issues/18458) | LLaDA2.0/2.1 checkpoint와 `LLaDA2MoeModelLM` 지원 확인 |
-| [S22] | LMDeploy Official Repository | InternLM project | 2026-08-14 (accessed) | [https://github.com/InternLM/lmdeploy](https://github.com/InternLM/lmdeploy) | SDAR 지원 목록과 dLLM block/denoising 설정 확인 |
-| [S23] | TensorRT-LLM Supported Models | NVIDIA | 2026-08-14 (accessed) | [https://nvidia.github.io/TensorRT-LLM/models/supported-models.html](https://nvidia.github.io/TensorRT-LLM/models/supported-models.html) | text dLLM 공식 지원 미확인 및 image/video diffusion beta와의 구분 |
+| [S20] | SGLang dLLM Serving Roadmap | SGLang project | 2026-12-18 (accessed) | [https://github.com/sgl-project/sglang/issues/39499](https://github.com/sgl-project/sglang/issues/39499) | 모델별 decoding, runtime dispatch, cache·streaming·cancellation의 구현과 계획 구분 |
+| [S21] | SGLang Release Notes | SGLang project | 2026-12-18 (accessed) | [https://github.com/sgl-project/sglang/releases](https://github.com/sgl-project/sglang/releases) | DiffusionGemma 등 릴리스별 모델 및 기능 확인 |
+| [S22] | LMDeploy Official Repository | InternLM project | 2026-12-18 (accessed) | [https://github.com/InternLM/lmdeploy](https://github.com/InternLM/lmdeploy) | SDAR 지원 목록과 dLLM block/denoising 설정 확인 |
+| [S23] | TensorRT-LLM Supported Models | NVIDIA | 2026-12-18 (accessed) | [https://nvidia.github.io/TensorRT-LLM/models/supported-models.html](https://nvidia.github.io/TensorRT-LLM/models/supported-models.html) | text dLLM 공식 지원 미확인 및 image/video diffusion beta와의 구분 |
+| [S24] | vLLM Supported Models | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/v0.35.0/models/supported_models/](https://docs.vllm.ai/en/v0.35.0/models/supported_models/) | Nemotron Labs Diffusion의 AR mode 및 모델별 설정 |
+| [S25] | Denoising Surface: Modeling and Predicting Inference Cost for Diffusion LLM Serving | Zheng et al. | 2026-10 | [https://arxiv.org/abs/2610.00499](https://arxiv.org/abs/2610.00499) | block-step workload surface와 비용 예측 기반 scheduling 연구 |
+| [S26] | ChronoServe: High-Throughput Serving for Block-Diffusion Large Language Models | Sui et al. | 2026-12-14 | [https://arxiv.org/abs/2612.21600](https://arxiv.org/abs/2612.21600) | GPU 내부 block 전환, multi-step 실행과 KV page/state 관리 |
+| [S27] | dLLMSlice: Elastic SM Partitioning and Layer-Preemptible Refresh for Diffusion LLM Serving | Moghadampanah et al. | 2026-12-08 | [https://arxiv.org/abs/2612.13541](https://arxiv.org/abs/2612.13541) | layer 단위 refresh preemption, SM 재할당과 SLO tradeoff |
+| [S28] | Structured reads on DiffusionGemma | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/v0.35.0/examples/features/structured_diffusion/](https://docs.vllm.ai/en/v0.35.0/examples/features/structured_diffusion/) | 고정 canvas, read-only 실행과 attention backend 제약 |

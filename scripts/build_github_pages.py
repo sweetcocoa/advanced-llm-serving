@@ -10,6 +10,7 @@ import re
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
+from knowledge_map import build_graph
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +18,7 @@ COURSE_ROOT = REPO_ROOT / "study" / "llm-serving-npu-roadmap"
 DOCS_ROOT = REPO_ROOT / "docs"
 STATIC_ROOT = REPO_ROOT / "site" / "static"
 LEGACY_ROUTES_PATH = COURSE_ROOT / "legacy-routes.json"
-ASSET_VERSION = "20260814"
+ASSET_VERSION = "20261218"
 NUMBERED_DIR = re.compile(r"^\d{2}-")
 PUBLIC_MODULE_DIR = re.compile(r"^(0[1-9]|[1-9]\d)-")
 CITATION_REF = re.compile(r"\[(S|I)(\d+)\]")
@@ -55,6 +56,7 @@ class Chapter:
     output_dir: Path
     source_path: str
     quiz_path: str | None
+    prerequisites: list[str] = field(default_factory=list)
     toc: list[Heading] = field(default_factory=list)
     content_html: str = ""
     quiz_html: str = ""
@@ -195,13 +197,6 @@ def section_summary(markdown_text: str, heading: str) -> str:
         if collecting:
             buffer.append(line)
     return first_paragraph("\n".join(buffer))
-
-
-def truncate_text(text: str, limit: int = 220) -> str:
-    normalized = re.sub(r"\s+", " ", text).strip()
-    if len(normalized) <= limit:
-        return normalized
-    return normalized[: limit - 1].rstrip() + "…"
 
 
 def render_plain_inline(text: str) -> str:
@@ -601,7 +596,7 @@ def render_quiz(markdown_text: str) -> str:
 
 
 def nav_markup(modules: list[Module], current_slug: str | None, page_dir: Path) -> str:
-    items = []
+    items = [f'<a class="top-nav-link" href="{root_prefix(page_dir)}">지식 지도</a>']
     for module in modules:
         href = rel_href(page_dir, module.output_dir)
         active = " is-active" if current_slug == module.slug else ""
@@ -621,64 +616,6 @@ def toc_markup(headings: list[Heading]) -> str:
             f'<a class="toc-link{indent}" href="#{heading.anchor}">{render_plain_inline(heading.title)}</a>'
         )
     return "".join(items)
-
-
-def chapter_cards_markup(chapters: list[Chapter], page_dir: Path) -> str:
-    cards = []
-    for chapter in chapters:
-        href = rel_href(page_dir, chapter.output_dir)
-        display_summary = truncate_text(chapter.summary, limit=220)
-        cards.append(
-            "<a class=\"chapter-card\" data-search-card "
-            f'data-search-text="{html.escape((chapter.title + " " + chapter.summary + " " + chapter.section_title + " " + chapter.module_title).lower())}" '
-            f'data-progress-id="{html.escape(chapter.progress_id)}" href="{href}">'
-            f"<span class=\"chapter-module\">{html.escape(chapter.section_title)}</span>"
-            f"<h3>{html.escape(chapter.title)}</h3>"
-            f"<p>{render_plain_inline(display_summary)}</p>"
-            "<div class=\"chapter-card-meta\">"
-            f"<span>{html.escape(chapter.reading_time or '읽기 시간 미정')}</span>"
-            f"<span>{html.escape(chapter.updated_at or '날짜 미정')}</span>"
-            "<span class=\"chapter-progress-state\">미완료</span>"
-            "</div></a>"
-        )
-    return "".join(cards)
-
-
-def section_cards_markup(sections: list[Section], page_dir: Path) -> str:
-    cards = []
-    for section in sections:
-        href = rel_href(page_dir, section.output_dir)
-        cards.append(
-            "<a class=\"module-card section-card\" data-search-card "
-            f'data-search-text="{html.escape((section.title + " " + section.summary + " " + section.module_title).lower())}" '
-            f'href="{href}">'
-            f"<span class=\"module-index\">{html.escape(section.slug.split('-', 1)[0])}</span>"
-            f"<h3>{html.escape(section.title)}</h3>"
-            f"<p>{render_plain_inline(section.summary)}</p>"
-            "<div class=\"module-card-meta\">"
-            f"<span>{len(section.chapters)} chapters</span>"
-            "</div></a>"
-        )
-    return "".join(cards)
-
-
-def module_cards_markup(modules: list[Module], page_dir: Path) -> str:
-    cards = []
-    for module in modules:
-        href = rel_href(page_dir, module.output_dir)
-        cards.append(
-            "<a class=\"module-card\" data-search-card "
-            f'data-search-text="{html.escape((module.title + " " + module.summary).lower())}" '
-            f'href="{href}">'
-            f"<span class=\"module-index\">{html.escape(module.slug.split('-', 1)[0])}</span>"
-            f"<h3>{html.escape(module.title)}</h3>"
-            f"<p>{render_plain_inline(module.summary)}</p>"
-            "<div class=\"module-card-meta\">"
-            f"<span>{len(module.sections)} sections</span>"
-            f"<span>{len(module.chapters)} chapters</span>"
-            "</div></a>"
-        )
-    return "".join(cards)
 
 
 def page_shell(
@@ -711,13 +648,14 @@ def page_shell(
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{assets}/style.css?v={ASSET_VERSION}">
+  <link rel="stylesheet" href="{assets}/knowledge-map.css?v={ASSET_VERSION}">
 </head>
 <body class="{body_class}" data-page-kind="{page_kind}" data-page-id="{html.escape(page_id)}" data-root-prefix="{root}">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="{root}">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
     <nav class="top-nav">{navigation}</nav>
     <div class="search-shell">
@@ -857,6 +795,7 @@ def load_modules() -> tuple[str, str, list[Module]]:
                     output_dir=section.output_dir / chapter_dir.name,
                     source_path=str(chapter_dir.relative_to(REPO_ROOT)).replace(os.sep, "/"),
                     quiz_path=str(quiz_path.relative_to(REPO_ROOT)).replace(os.sep, "/") if quiz_path.exists() else None,
+                    prerequisites=list(metadata.get("prerequisites", [])),
                 )
                 section.chapters.append(chapter)
             module.sections.append(section)
@@ -869,71 +808,67 @@ def load_modules() -> tuple[str, str, list[Module]]:
     return course_title, course_summary, modules
 
 
+def knowledge_map_markup(scope: str, modules: list[Module], page_dir: Path) -> str:
+    fallback = []
+    for module in modules:
+        sections = []
+        for section in module.sections:
+            chapters = "".join(
+                f'<li><a href="{rel_href(page_dir, chapter.output_dir)}">{html.escape(chapter.title)}</a></li>'
+                for chapter in section.chapters
+            )
+            sections.append(f'<li><a href="{rel_href(page_dir, section.output_dir)}">{html.escape(section.title)}</a><ul>{chapters}</ul></li>')
+        fallback.append(f'<li><a href="{rel_href(page_dir, module.output_dir)}">{html.escape(module.title)}</a><ul>{"".join(sections)}</ul></li>')
+    return f"""
+    <section class="knowledge-workspace" data-knowledge-map data-scope="{html.escape(scope)}">
+      <div class="map-toolbar">
+        <div class="map-heading"><h1>지식 지도</h1><span data-map-progress></span></div>
+        <div class="map-view-switch" role="group" aria-label="지도 보기">
+          <button type="button" data-map-view="mindmap" aria-pressed="true">마인드맵</button>
+          <button type="button" data-map-view="tree" aria-pressed="false">테크트리</button>
+        </div>
+        <label class="map-scope-label">범위 <select data-map-scope aria-label="학습 범위"></select></label>
+      </div>
+      <div class="map-subbar">
+        <nav class="map-breadcrumb" data-map-breadcrumb aria-label="지도의 위치"></nav>
+        <div class="map-legend">
+          <span><i class="map-line"></i><span data-map-primary-legend>분류</span></span>
+          <span><i class="map-line prerequisite"></i>선수 학습</span>
+          <span><i class="map-line related"></i>연관 개념</span>
+        </div>
+      </div>
+      <div class="map-body">
+        <div class="map-viewport" data-map-viewport tabindex="0" aria-label="학습 지식 그래프">
+          <div class="map-world" data-map-world></div>
+        </div>
+        <aside class="map-inspector" data-map-inspector aria-label="선택한 학습 주제" aria-live="polite"></aside>
+      </div>
+      <div class="map-bottom">
+        <div class="map-domain-key"><span class="model">모델 이론</span><span class="serving">서빙 시스템</span><span class="design">종합 설계</span></div>
+        <div class="map-zoom" role="group" aria-label="지도 확대 축소">
+          <button type="button" data-map-zoom="out" aria-label="축소">−</button>
+          <output data-map-scale>100%</output>
+          <button type="button" data-map-zoom="in" aria-label="확대">+</button>
+          <button type="button" data-map-zoom="fit">맞춤</button>
+        </div>
+      </div>
+      <div data-map-fallback class="map-fallback"><h2>전체 학습 목차</h2><ul>{"".join(fallback)}</ul></div>
+    </section>
+    """
+
+
 def render_home_page(course_title: str, course_summary: str, modules: list[Module]) -> str:
-    all_chapters = [chapter for module in modules for chapter in module.chapters]
-    latest_update = max((chapter.updated_at for chapter in all_chapters if chapter.updated_at), default="-")
-    hero = f"""
-    <section class="hero hero-home">
-      <div class="hero-copy">
-        <p class="eyebrow">Static Learning Roadmap</p>
-        <h1>{html.escape(course_title)}</h1>
-        <p class="hero-summary">{render_plain_inline(course_summary)}</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>{len(modules)}</strong><span>tracks</span></div>
-        <div class="stat-card"><strong>{len(all_chapters)}</strong><span>chapters</span></div>
-        <div class="stat-card"><strong>{html.escape(latest_update)}</strong><span>latest update</span></div>
-      </div>
-    </section>
-    """
-    main = f"""
-    <section class="content-panel surface">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Roadmap</p>
-          <h2>트랙별 학습 흐름</h2>
-        </div>
-        <input type="search" placeholder="이 페이지에서 카드 필터" aria-label="카드 필터" data-card-filter>
-      </div>
-      <div class="module-grid" data-card-container>
-        {module_cards_markup(modules, DOCS_ROOT)}
-      </div>
-    </section>
-    <section class="content-panel surface">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">All Chapters</p>
-          <h2>바로 시작할 수 있는 챕터</h2>
-        </div>
-      </div>
-      <div class="chapter-grid" data-card-container>
-        {chapter_cards_markup(all_chapters, DOCS_ROOT)}
-      </div>
-    </section>
-    """
-    sidebar = """
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">How To Use</p>
-      <h3>읽는 흐름</h3>
-      <ol>
-        <li>모듈 개요를 먼저 읽는다.</li>
-        <li>각 챕터의 본문과 퀴즈를 본다.</li>
-        <li>완료 버튼으로 개인 진행률을 저장한다.</li>
-      </ol>
-    </div>
-    """
     return page_shell(
         page_title=course_title,
         description=course_summary,
-        body_class="page-home",
+        body_class="page-home page-map",
         modules=modules,
         page_dir=DOCS_ROOT,
         current_module_slug=None,
         page_kind="home",
         page_id="home",
-        hero=hero,
-        main_content=main,
-        sidebar=sidebar,
+        hero="",
+        main_content=knowledge_map_markup("root", modules, DOCS_ROOT),
     )
 
 
@@ -1016,113 +951,69 @@ def write_legacy_redirects() -> None:
 def render_module_page(module: Module, modules: list[Module]) -> str:
     renderer = MarkdownRenderer()
     body_html, _ = renderer.render(module.readme_body)
-    hero = f"""
-    <section class="hero">
-      <div class="hero-copy">
-      <p class="eyebrow">Track</p>
-        <h1>{html.escape(module.title)}</h1>
-        <p class="hero-summary">{render_plain_inline(module.summary)}</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>{len(module.sections)}</strong><span>sections</span></div>
-        <div class="stat-card"><strong>{len(module.chapters)}</strong><span>chapters</span></div>
-      </div>
-    </section>
-    """
-    main = f"""
-    <article class="content-panel surface prose">
-      {body_html}
-    </article>
-    <section class="content-panel surface">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Sections</p>
-          <h2>{html.escape(module.title)} 안의 세부 영역</h2>
-        </div>
-        <input type="search" placeholder="섹션 필터" aria-label="섹션 필터" data-card-filter>
-      </div>
-      <div class="module-grid section-grid" data-card-container>
-        {section_cards_markup(module.sections, module.output_dir)}
-      </div>
-    </section>
-    """
-    sidebar = """
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">Progress</p>
-      <h3>진행 방식</h3>
-      <p>챕터 페이지의 완료 버튼은 브라우저 로컬 저장소에 기록됩니다.</p>
-    </div>
-    """
+    main = knowledge_map_markup(f"track:{module.slug}", modules, module.output_dir)
+    main += f'<details class="map-overview"><summary>트랙 학습 개요</summary><article class="prose">{body_html}</article></details>'
     return page_shell(
         page_title=f"{module.title} | LLM Models + Serving Systems",
         description=module.summary,
-        body_class="page-module",
+        body_class="page-module page-map",
         modules=modules,
         page_dir=module.output_dir,
         current_module_slug=module.slug,
         page_kind="module",
         page_id=module.slug,
-        hero=hero,
+        hero="",
         main_content=main,
-        sidebar=sidebar,
     )
 
 
 def render_section_page(section: Section, modules: list[Module]) -> str:
     renderer = MarkdownRenderer()
     body_html, _ = renderer.render(section.readme_body)
-    hero = f"""
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">{html.escape(section.module_title)}</p>
-        <h1>{html.escape(section.title)}</h1>
-        <p class="hero-summary">{render_plain_inline(section.summary)}</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>{len(section.chapters)}</strong><span>chapters</span></div>
-      </div>
-    </section>
-    """
-    main = f"""
-    <article class="content-panel surface prose">
-      {body_html}
-    </article>
-    <section class="content-panel surface">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Chapters</p>
-          <h2>{html.escape(section.title)} 안의 학습 단위</h2>
-        </div>
-        <input type="search" placeholder="챕터 필터" aria-label="챕터 필터" data-card-filter>
-      </div>
-      <div class="chapter-grid" data-card-container>
-        {chapter_cards_markup(section.chapters, section.output_dir)}
-      </div>
-    </section>
-    """
-    sidebar = """
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">Progress</p>
-      <h3>진행 방식</h3>
-      <p>챕터 페이지의 완료 버튼은 브라우저 로컬 저장소에 기록됩니다.</p>
-    </div>
-    """
+    main = knowledge_map_markup(f"section:{section.module_slug}/{section.slug}", modules, section.output_dir)
+    main += f'<details class="map-overview"><summary>섹션 학습 개요</summary><article class="prose">{body_html}</article></details>'
     return page_shell(
         page_title=f"{section.title} | {section.module_title}",
         description=section.summary,
-        body_class="page-section",
+        body_class="page-section page-map",
         modules=modules,
         page_dir=section.output_dir,
         current_module_slug=section.module_slug,
         page_kind="section",
         page_id=f"{section.module_slug}/{section.slug}",
-        hero=hero,
+        hero="",
         main_content=main,
-        sidebar=sidebar,
     )
 
 
-def render_chapter_page(chapter: Chapter, modules: list[Module]) -> str:
+def chapter_connections(chapter: Chapter, graph: dict) -> str:
+    node_id = f"chapter:{chapter.progress_id}"
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    groups = {"선수 학습": [], "이어지는 학습": [], "연관 개념": []}
+    for edge in graph["edges"]:
+        source, target = edge["source"], edge["target"]
+        if edge["kind"] == "requires" and target == node_id:
+            groups["선수 학습"].append((source, ""))
+        elif edge["kind"] == "requires" and source == node_id:
+            groups["이어지는 학습"].append((target, ""))
+        elif edge["kind"] == "related" and node_id in (source, target):
+            groups["연관 개념"].append((target if source == node_id else source, edge["label"]))
+    root = root_prefix(chapter.output_dir)
+    blocks = []
+    for title, items in groups.items():
+        links = "".join(
+            f'<li><a href="{root}{html.escape(nodes[other]["href"])}">{html.escape(nodes[other]["title"])}</a>'
+            + (f'<span>{html.escape(label)}</span>' if label else "") + "</li>"
+            for other, label in items
+        )
+        if title == "선수 학습":
+            links += "".join(f"<li>{html.escape(item)} <span>외부 기초 지식</span></li>" for item in nodes[node_id]["externalPrerequisites"])
+        if links:
+            blocks.append(f'<div><h3>{title}</h3><ul>{links}</ul></div>')
+    return f'<section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid">{"".join(blocks)}</div></section>'
+
+
+def render_chapter_page(chapter: Chapter, modules: list[Module], graph: dict) -> str:
     readme_text = (chapter.source_dir / "README.md").read_text(encoding="utf-8")
     _, body = parse_frontmatter(readme_text)
     renderer = MarkdownRenderer(parse_citations(body))
@@ -1151,7 +1042,11 @@ def render_chapter_page(chapter: Chapter, modules: list[Module]) -> str:
     hero = f"""
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">{html.escape(chapter.module_title)} / {html.escape(chapter.section_title)}</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="{root_prefix(chapter.output_dir)}?node=chapter:{html.escape(chapter.progress_id)}">지식 지도</a>
+          <a href="../../">{html.escape(chapter.module_title)}</a>
+          <a href="../">{html.escape(chapter.section_title)}</a>
+        </nav>
         <h1>{html.escape(chapter.title)}</h1>
         <p class="hero-summary">{summary_html}</p>
       </div>
@@ -1181,6 +1076,7 @@ def render_chapter_page(chapter: Chapter, modules: list[Module]) -> str:
       {prev_link}
       {next_link}
     </nav>
+    {chapter_connections(chapter, graph)}
     """
     sidebar = f"""
     <div class="sidebar-panel surface">
@@ -1219,6 +1115,8 @@ def build_site() -> None:
     write_text(DOCS_ROOT / ".nojekyll", "")
 
     course_title, course_summary, modules = load_modules()
+    graph = build_graph(modules, DOCS_ROOT, COURSE_ROOT / "related-chapters.json")
+    write_text(DOCS_ROOT / "knowledge-map.json", json.dumps(graph, ensure_ascii=False, indent=2) + "\n")
 
     flat_chapters = [chapter for module in modules for chapter in module.chapters]
     for index, chapter in enumerate(flat_chapters):
@@ -1241,7 +1139,7 @@ def build_site() -> None:
             write_text(section.output_dir / "index.html", render_section_page(section, modules))
             for chapter in section.chapters:
                 copy_chapter_assets(chapter)
-                write_text(chapter.output_dir / "index.html", render_chapter_page(chapter, modules))
+                write_text(chapter.output_dir / "index.html", render_chapter_page(chapter, modules, graph))
     write_legacy_redirects()
 
 

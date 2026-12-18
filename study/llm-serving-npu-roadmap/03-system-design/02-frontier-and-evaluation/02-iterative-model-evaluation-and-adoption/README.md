@@ -10,8 +10,8 @@ visuals:
   formulas: 3
   mermaid: 3
   external_images: 0
-updated_at: "2026-08-14"
-source_count: 11
+updated_at: "2026-12-18"
+source_count: 15
 ---
 
 # 반복 생성 모델의 평가와 도입 판단
@@ -103,6 +103,8 @@ Adaptive-depth 연구는 trajectory, gate, readout의 실패를 분리해야 한
 - cache refresh와 rollback으로 다시 수행한 계산
 - measured device time과 utilization
 
+**교수자:** 특히 block diffusion에서는 전체 step 수를 같게 맞춰도 block별 cache 길이와 실행 비용이 다릅니다. Denoising Surface는 block-step 구조와 실행 비용을 분리해 추정하는 연구입니다. [S12] 실험 계약에는 block별 denoising step과 실제 device time, 대기 시간도 남겨야 scheduler 개선과 sampler 개선을 분리할 수 있습니다.
+
 Quality-constrained compute는 다음처럼 정의할 수 있습니다.
 
 $$
@@ -142,7 +144,7 @@ $$
 G_q=\frac{\#\{r:Q_r\ge q,\ L_r\le L_{\mathrm{SLO}}\}}{\Delta t}
 $$
 
-$G_q$는 품질 기준과 latency SLO를 모두 만족한 goodput입니다. 평균 FLOPs가 줄어도 early-exit error나 p99가 늘면 $G_q$는 낮아질 수 있습니다. dLLM에서도 repeated prefill과 decode가 간섭하므로 offline sampler speed와 online goodput은 다를 수 있습니다 [S8].
+$G_q$는 품질 기준과 latency SLO를 모두 만족한 goodput입니다. 평균 FLOPs가 줄어도 early-exit error나 p99가 늘면 $G_q$는 낮아질 수 있습니다. dLLM에서도 repeated prefill과 decode가 간섭하므로 offline sampler speed와 online goodput은 다를 수 있습니다 [S8]. ChronoServe는 GPU 내부의 block 전환으로 host scheduling을 줄이는 연구이고, dLLMSlice는 layer 단위 refresh preemption으로 GPU 자원 공유를 개선하는 연구입니다. [S14][S15] 둘 다 저자 workload의 결과이므로 같은 품질·arrival trace에서 cancellation latency, KV page 수명, SM utilization 및 tail latency를 별도로 비교합니다.
 
 ### Part 6. 채택은 기능표가 아니라 evidence ladder로 결정한다
 **교수자:** 모델과 runtime을 다음 단계로 나눠 기록하세요.
@@ -156,6 +158,10 @@ $G_q$는 품질 기준과 latency SLO를 모두 만족한 goodput입니다. 평�
 | 운영 검증 | 실제 trace에서 quality-constrained p99/goodput | production 채택 |
 
 2026년의 scale 결과는 diffusion pretraining이 큰 규모에서도 가능하다는 근거를 강화했습니다 [S10][S11]. LoopMDM은 diffusion과 recurrent depth를 결합한 architecture가 가능함을 보여 줍니다 [S9]. 하지만 이 근거들은 각각 scale과 architecture에 관한 것입니다. Production 채택에는 cancellation, batching, memory pressure, tail latency를 포함한 별도의 evidence가 필요합니다.
+
+**학습자:** 같은 checkpoint에서 AR과 diffusion을 선택할 수 있으면 무엇을 검증합니까?
+
+**교수자:** 12월 vLLM 공식 모델 표의 Nemotron Labs Diffusion은 masked block diffusion과 AR mode를 제공합니다. [S13] checkpoint를 고정한 비교가 가능하지만 sampler/step budget, commit 정책, output 품질은 동일하다고 가정하지 않습니다. 별도로 각 모드의 cancellation, stream 종료, cache cleanup을 staging에서 점검한 뒤 실제 trace로 goodput을 비교하세요.
 
 **학습자:** 그래서 최종 판정은 어떻게 씁니까?
 
@@ -216,7 +222,11 @@ flowchart TD
 | [S5] | Adaptive Depth in Looped Transformers | Popescu et al. | 2026-07-08 | [https://arxiv.org/abs/2607.20519](https://arxiv.org/abs/2607.20519) | trajectory, gate, readout 실패 분리 |
 | [S6] | Loop, Think, & Generalize | Kohli et al. | 2026-04-09, v2 2026-08-11 | [https://arxiv.org/abs/2604.07822](https://arxiv.org/abs/2604.07822) | depth generalization과 overthinking 평가 |
 | [S7] | Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching | Schwethelm et al. | 2026-08-10 | [https://arxiv.org/abs/2608.09444](https://arxiv.org/abs/2608.09444) | theoretical speedup과 realized serving gain 구분 |
-| [S8] | Sangam: Efficiently Serving Diffusion LLMs with the AR Stack | Kedia et al. | 2026-07-05 | [https://arxiv.org/abs/2607.04206](https://arxiv.org/abs/2607.04206) | repeated prefill/decode의 online interference |
+| [S8] | Sangam: Efficiently Serving Diffusion LLMs with the AR Stack | Kedia et al. | 2026-07-05, v2 2026-12-03 | [https://arxiv.org/abs/2607.04206v2](https://arxiv.org/abs/2607.04206v2) | repeated prefill/decode의 online interference |
 | [S9] | Looped Diffusion Language Models | Lee et al. | 2026-05-25 | [https://arxiv.org/abs/2605.26106](https://arxiv.org/abs/2605.26106) | 결합 architecture의 evidence level 판정 |
 | [S10] | Improved Large Language Diffusion Models | Nie et al. | 2026-06-24 | [https://arxiv.org/abs/2606.25331](https://arxiv.org/abs/2606.25331) | iLLaDA scale evidence 판정 |
 | [S11] | LLaDA MoE v2 | Zhu et al. | 2026-08-04 | [https://arxiv.org/abs/2608.03457](https://arxiv.org/abs/2608.03457) | sparse diffusion scale evidence 판정 |
+| [S12] | Denoising Surface: Modeling and Predicting Inference Cost for Diffusion LLM Serving | Zheng et al. | 2026-10 | [https://arxiv.org/abs/2610.00499](https://arxiv.org/abs/2610.00499) | block-step 비용과 scheduling 평가 |
+| [S13] | vLLM Supported Models | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/v0.35.0/models/supported_models/](https://docs.vllm.ai/en/v0.35.0/models/supported_models/) | Nemotron Labs Diffusion 및 동일 checkpoint AR mode |
+| [S14] | ChronoServe: High-Throughput Serving for Block-Diffusion Large Language Models | Sui et al. | 2026-12-14 | [https://arxiv.org/abs/2612.21600](https://arxiv.org/abs/2612.21600) | GPU block transition과 online capacity 평가 |
+| [S15] | dLLMSlice: Elastic SM Partitioning and Layer-Preemptible Refresh for Diffusion LLM Serving | Moghadampanah et al. | 2026-12-08 | [https://arxiv.org/abs/2612.13541](https://arxiv.org/abs/2612.13541) | SM 재배치 및 SLO·tail latency tradeoff |

@@ -10,8 +10,8 @@ visuals:
   formulas: 5
   mermaid: 0
   local_images: 0
-updated_at: "2026-11-23"
-source_count: 4
+updated_at: "2026-12-18"
+source_count: 6
 ---
 
 # 어텐션 헤드와 KV 표현: MHA, MQA, GQA, MLA
@@ -134,6 +134,14 @@ $$
 
 DeepSeek-V2의 $d_c=512$, $d_R=64$를 넣고 두 성분을 모두 BF16으로 저장한다고 가정하면 `512×2 + 64×2 = 1,152 B`다. 같은 저장 가정을 앞의 32층·8,192토큰 예제에 적용하면 288 MiB다. 이는 비교를 위해 층 수를 맞춘 산술 예이고, 실제 DeepSeek-V2 배포 메모리 수치와는 별도다. 이 예에서 MQA는 512 B로 더 작고, GQA는 4,096 B로 더 크다. MLA와 GQA의 순서는 비교하는 head 구성, latent 차원, 저장 dtype에 따라 결정된다. [S4]
 
+## 토큰과 층도 압축의 축이 된다
+
+**학습자:** MLA처럼 토큰당 벡터를 줄이는 것 외에 캐시를 줄일 수 있나요?
+
+**교수자:** DeepSeek-V4.1-Flash의 CSA2는 여러 토큰을 하나의 압축 항목으로 만들고, 여러 층이 main KV를 공유하며, FP4 캐시도 함께 사용합니다. 보고서의 global KV 890 B/token은 모델 전체의 global cache 수치이지 MLA 한 층의 BF16 수치와 바로 비교할 값이 아닙니다. 별도의 SWA KV, 저장 위치와 실행 중 버퍼도 고려해야 합니다. [S5]
+
+Native Compressed Attention(NCA)은 기존 모델을 짧게 추가 학습시켜 구간별로 중요한 토큰은 개별 anchor로 남기고 나머지는 요약하며, head마다 anchor 예산을 달리합니다. 저자들은 세 4B 모델의 평가에서 4~8배 압축으로 비슷한 평균 점수를 보고했습니다. 모든 입력의 손실 없는 압축을 뜻하지 않으며 static batching의 추정 처리량과 실제 서비스 처리량도 구분해야 합니다. [S6]
+
 ## 모델 설정에서 무엇을 확인할까
 
 긴 계약서의 앞부분을 읽는 서비스가 느릴 때는 먼저 요청당 몇 바이트가 쌓이는지 계산하자. 그다음 현재 쿼리가 저장된 후보 전체를 읽는지 일부만 고르는지 확인한다. 마지막으로 어떤 캐시가 실제 가속기 메모리에 올라가고 어떤 방식으로 읽히는지 살펴보면, 용량과 토큰 지연을 같은 이유로 설명하는 실수를 줄일 수 있다.
@@ -144,6 +152,7 @@ DeepSeek-V2의 $d_c=512$, $d_R=64$를 넣고 두 성분을 모두 BF16으로 저
 | KV latent 차원과 RoPE key 차원 | MLA의 토큰당 캐시 항목은 얼마나 큰가? |
 | Attention mask와 선택 규칙 | 저장된 항목 중 쿼리가 어떤 위치를 읽나? |
 | 캐시 dtype과 tensor parallel 배치 | 계산한 논리적 KV는 장치별로 얼마나 분할되거나 복제되나? |
+| 토큰 압축률, 층 간 공유, local/global 경로 | 토큰당 항목 수와 독립적으로 저장하는 층 수가 각각 얼마인가? |
 
 **교수자:** [DeepSeek-V3.2의 MLA와 DSA 사례](../02-long-context-sparse-attention/README.md)에서는 토큰별 cache 표현과 참조 위치 선택이 각각 비용을 바꿉니다. 토큰당 캐시 바이트와 쿼리당 읽은 항목 수를 각각 적어 보세요. 물리적 캐시와 실행 비용은 [KV Cache and PagedAttention](../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/README.md)에서 이어서 다룹니다.
 
@@ -155,3 +164,5 @@ DeepSeek-V2의 $d_c=512$, $d_R=64$를 넣고 두 성분을 모두 BF16으로 저
 | [S2] | Fast Transformer Decoding | Shazeer | 2019 | https://arxiv.org/abs/1911.02150 | MQA의 K/V 공유와 decode 메모리 대역폭 |
 | [S3] | GQA §2 | Ainslie et al. | 2023 | https://arxiv.org/html/2305.13245 | 그룹별 K/V 공유와 MHA 체크포인트 변환 절차 |
 | [S4] | DeepSeek-V2 §2.1, §3.1.2 | DeepSeek-AI | 2024 | https://arxiv.org/html/2405.04434 | MLA 공동 KV 압축, decoupled RoPE, projection 흡수와 실제 모델 차원 |
+| [S5] | DeepSeek-V4.1-Flash §2.3 | DeepSeek-AI | 2026-09-17 | https://arxiv.org/abs/2609.19969 | entry, sequence, layer 차원의 압축 및 global KV 수치 |
+| [S6] | Native Compressed Attention: Trainable Attention with Non-Uniform KV Compression | Fu | 2026-11-30 | https://arxiv.org/abs/2612.00550 | 토큰 및 head별 비균일 압축 |

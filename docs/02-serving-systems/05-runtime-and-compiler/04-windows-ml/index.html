@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="windows-ml" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Runtime and Compiler</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:windows-ml">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Runtime and Compiler</a>
+        </nav>
         <h1>Windows ML 2.x와 Execution Provider 배포</h1>
         <p class="hero-summary">Windows ML 2.x의 핵심은 NPU를 자동으로 골라 주는 단일 API가 아니다. 앱이 ONNX Runtime을 사용하면서 장치별 Execution Provider(EP)를 어떻게 발견하고, 설치하고, 등록하고, 업데이트할지를 Windows 차원에서 관리하는 경로다. ExecutionProviderCatalog 는 호환 EP를 동적으로 내려받아 시스템 전체에서 공유하고 Windows Update로 갱신할 수 있다. 앱이 EP 바이너리를 직접 포함하는 Bring Your Own EP(BYO EP)도 대안으로 남아 있다. <sup class="citation-ref"><a href="#source-s1" title="What is Windows ML? | Microsoft Learn | 핵심 근거 | Windows ML과 ONNX Runtime의 공식 구조" aria-label="[S1] What is Windows ML? 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] What is Windows ML?</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>Windows ML과 ONNX Runtime의 공식 구조</em></span></a></sup> <sup class="citation-ref"><a href="#source-s2" title="Install Windows ML execution providers | Microsoft Learn | 핵심 근거 | ExecutionProviderCatalog , 동적 설치·등록·업데이트, 첫 실행 비용" aria-label="[S2] Install Windows ML execution providers 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Install Windows ML execution providers</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>ExecutionProviderCatalog , 동적 설치·등록·업데이트, 첫 실행 비용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="Windows ML EPs vs. bring your own | Microsoft Learn | 보조 근거 | catalog, BYO EP, 혼합 전략의 공식 비교" aria-label="[S4] Windows ML EPs vs. bring your own 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Windows ML EPs vs. bring your own</strong><span>보조 근거</span><span>Microsoft Learn</span><em>catalog, BYO EP, 혼합 전략의 공식 비교</em></span></a></sup></p>
       </div>
@@ -142,6 +147,7 @@ $$</div>
       <a class="pager-link" href="../03-onnx-runtime-qnn/"><span>이전</span><strong>ONNX Runtime QNN</strong></a>
       <a class="pager-link" href="../05-ryzen-ai-oga/"><span>다음</span><strong>Ryzen AI OGA: NPU-only와 Hybrid 실행</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/02-runtime-and-execution-provider/">Runtime and Execution Provider</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/05-ryzen-ai-oga/">Ryzen AI OGA: NPU-only와 Hybrid 실행</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -154,7 +160,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

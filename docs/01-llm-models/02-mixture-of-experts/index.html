@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../assets/knowledge-map.css?v=20261218">
 </head>
-<body class="page-section" data-page-kind="section" data-page-id="01-llm-models/02-mixture-of-experts" data-root-prefix="../../">
+<body class="page-section page-map" data-page-kind="section" data-page-id="01-llm-models/02-mixture-of-experts" data-root-prefix="../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link is-active" href="../">LLM 모델 이론</a><a class="top-nav-link" href="../../02-serving-systems/">서빙 시스템 설계</a><a class="top-nav-link" href="../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../">지식 지도</a><a class="top-nav-link is-active" href="../">LLM 모델 이론</a><a class="top-nav-link" href="../../02-serving-systems/">서빙 시스템 설계</a><a class="top-nav-link" href="../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -26,52 +27,54 @@
   </header>
   <main class="page-frame">
 
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">LLM 모델 이론</p>
-        <h1>Mixture of Experts</h1>
-        <p class="hero-summary">MoE를 분산 배치 기법이 아니라 conditional computation 모델로 먼저 읽는다. router, top k, capacity, load balancing objective가 정의하는 모델 동작과 expert parallel serving을 분리한다.</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>1</strong><span>chapters</span></div>
-      </div>
-    </section>
-
     <div class="page-layout">
       <section class="page-main content-shell">
 
-    <article class="content-panel surface prose">
-      <h1 id="mixture-of-experts">Mixture of Experts</h1>
+    <section class="knowledge-workspace" data-knowledge-map data-scope="section:01-llm-models/02-mixture-of-experts">
+      <div class="map-toolbar">
+        <div class="map-heading"><h1>지식 지도</h1><span data-map-progress></span></div>
+        <div class="map-view-switch" role="group" aria-label="지도 보기">
+          <button type="button" data-map-view="mindmap" aria-pressed="true">마인드맵</button>
+          <button type="button" data-map-view="tree" aria-pressed="false">테크트리</button>
+        </div>
+        <label class="map-scope-label">범위 <select data-map-scope aria-label="학습 범위"></select></label>
+      </div>
+      <div class="map-subbar">
+        <nav class="map-breadcrumb" data-map-breadcrumb aria-label="지도의 위치"></nav>
+        <div class="map-legend">
+          <span><i class="map-line"></i><span data-map-primary-legend>분류</span></span>
+          <span><i class="map-line prerequisite"></i>선수 학습</span>
+          <span><i class="map-line related"></i>연관 개념</span>
+        </div>
+      </div>
+      <div class="map-body">
+        <div class="map-viewport" data-map-viewport tabindex="0" aria-label="학습 지식 그래프">
+          <div class="map-world" data-map-world></div>
+        </div>
+        <aside class="map-inspector" data-map-inspector aria-label="선택한 학습 주제" aria-live="polite"></aside>
+      </div>
+      <div class="map-bottom">
+        <div class="map-domain-key"><span class="model">모델 이론</span><span class="serving">서빙 시스템</span><span class="design">종합 설계</span></div>
+        <div class="map-zoom" role="group" aria-label="지도 확대 축소">
+          <button type="button" data-map-zoom="out" aria-label="축소">−</button>
+          <output data-map-scale>100%</output>
+          <button type="button" data-map-zoom="in" aria-label="확대">+</button>
+          <button type="button" data-map-zoom="fit">맞춤</button>
+        </div>
+      </div>
+      <div data-map-fallback class="map-fallback"><h2>전체 학습 목차</h2><ul><li><a href="../">LLM 모델 이론</a><ul><li><a href="../01-autoregressive-transformers/">Autoregressive Transformer</a><ul><li><a href="../01-autoregressive-transformers/01-transformer-and-autoregressive-lm/">Transformer와 Autoregressive Language Model</a></li><li><a href="../01-autoregressive-transformers/02-long-context-sparse-attention/">긴 문맥을 읽는 방식: DSA, Lightning Indexer, KPool</a></li><li><a href="../01-autoregressive-transformers/03-attention-heads-and-kv-representations/">어텐션 헤드와 KV 표현: MHA, MQA, GQA, MLA</a></li><li><a href="../01-autoregressive-transformers/04-linear-and-hybrid-attention/">Linear Attention과 Hybrid 모델: DeltaNet에서 Kimi Linear까지</a></li></ul></li><li><a href="./">Mixture of Experts</a><ul><li><a href="01-moe-architecture-and-conditional-computation/">MoE Architecture and Conditional Computation</a></li></ul></li><li><a href="../03-diffusion-and-recurrent-models/">Diffusion and Recurrent Models</a><ul><li><a href="../03-diffusion-and-recurrent-models/01-diffusion-llm-lineage-and-principles/">Diffusion LLM의 계보와 생성 원리</a></li><li><a href="../03-diffusion-and-recurrent-models/02-looped-transformers-and-recurrent-depth/">Looped Transformer와 Recurrent Depth</a></li><li><a href="../03-diffusion-and-recurrent-models/03-convergence-as-iterative-refinement/">수렴으로 보는 반복 정제: Diffusion LLM과 Recurrent-Depth Transformer</a></li><li><a href="../03-diffusion-and-recurrent-models/04-iterative-model-frontier/">반복 생성 모델의 2026 Frontier</a></li></ul></li></ul></li><li><a href="../../02-serving-systems/">서빙 시스템 설계</a><ul><li><a href="../../02-serving-systems/01-inference-foundations/">Inference Foundations</a><ul><li><a href="../../02-serving-systems/01-inference-foundations/01-transformer-inference/">Transformer Inference</a></li><li><a href="../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/">Memory, Bandwidth, Latency</a></li><li><a href="../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/">Prefill vs Decode</a></li><li><a href="../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/">LLM Inference Metrics</a></li><li><a href="../../02-serving-systems/01-inference-foundations/05-serving-stack-overview/">Serving Stack Overview</a></li></ul></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/">Cache, Batching, and Generation</a><ul><li><a href="../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/">KV Cache and PagedAttention</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/">Continuous Batching</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/03-prefix-caching/">Prefix Caching</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/04-speculative-decoding/">Speculative Decoding</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/05-structured-outputs-and-tool-calling/">Structured Outputs and Tool Calling</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/06-long-context-serving-and-kv-memory/">Long-Context Serving and KV Memory</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/07-iterative-generation-serving/">반복 생성 모델의 서빙과 런타임</a></li><li><a href="../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/">어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</a></li></ul></li><li><a href="../../02-serving-systems/03-distributed-serving/">Distributed Serving</a><ul><li><a href="../../02-serving-systems/03-distributed-serving/01-disaggregated-prefill-decode/">Disaggregated Prefill/Decode</a></li><li><a href="../../02-serving-systems/03-distributed-serving/02-moe-serving-and-expert-parallelism/">MoE Serving and Expert Parallelism</a></li><li><a href="../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/">Scheduling and Admission Control</a></li><li><a href="../../02-serving-systems/03-distributed-serving/04-model-parallelism-tp-pp-ep/">Model Parallelism: TP, PP, EP</a></li><li><a href="../../02-serving-systems/03-distributed-serving/05-rack-scale-hardware-and-networking/">Rack-Scale Hardware and Networking</a></li></ul></li><li><a href="../../02-serving-systems/04-optimization-and-accelerators/">Optimization and Accelerators</a><ul><li><a href="../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/">Quantization Basics</a></li><li><a href="../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/">GPU vs NPU Mental Model</a></li><li><a href="../../02-serving-systems/04-optimization-and-accelerators/03-npu-architecture-basics/">NPU Architecture Basics</a></li><li><a href="../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/">NPU-Friendly Quantization</a></li></ul></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/">Runtime and Compiler</a><ul><li><a href="../../02-serving-systems/05-runtime-and-compiler/01-onnx-graph-and-lowering/">ONNX Graph and Lowering</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/02-runtime-and-execution-provider/">Runtime and Execution Provider</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/03-onnx-runtime-qnn/">ONNX Runtime QNN</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/04-windows-ml/">Windows ML 2.x와 Execution Provider 배포</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/05-ryzen-ai-oga/">Ryzen AI OGA: NPU-only와 Hybrid 실행</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/06-openvino-npu/">OpenVINO NPU</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/07-mlir-stablehlo-iree/">MLIR, StableHLO, IREE</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/08-vllm-tensorrt-llm-neuron-comparison/">vLLM, TensorRT-LLM, Neuron 비교</a></li><li><a href="../../02-serving-systems/05-runtime-and-compiler/09-server-npu-serving/">서버급 NPU 서빙: Neuron과 Ascend</a></li></ul></li><li><a href="../../02-serving-systems/06-production-operations/">Production Operations</a><ul><li><a href="../../02-serving-systems/06-production-operations/01-benchmarking-and-observability/">Benchmarking and Observability</a></li><li><a href="../../02-serving-systems/06-production-operations/02-profiling-debugging-and-bottlenecks/">Profiling, Debugging, and Bottlenecks</a></li><li><a href="../../02-serving-systems/06-production-operations/03-vendor-case-studies-and-comparison/">Vendor Case Studies and Comparison</a></li></ul></li></ul></li><li><a href="../../03-system-design/">종합 시스템 설계</a><ul><li><a href="../../03-system-design/01-deployment-scenarios/">Deployment Scenarios</a><ul><li><a href="../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/">Cloud vs Edge Inference Tradeoffs</a></li><li><a href="../../03-system-design/01-deployment-scenarios/02-system-design-scenarios/">System Design Scenarios</a></li></ul></li><li><a href="../../03-system-design/02-frontier-and-evaluation/">Frontier and Evaluation</a><ul><li><a href="../../03-system-design/02-frontier-and-evaluation/01-2026-trend-watch/">2026 Trend Watch</a></li><li><a href="../../03-system-design/02-frontier-and-evaluation/02-iterative-model-evaluation-and-adoption/">반복 생성 모델의 평가와 도입 판단</a></li></ul></li></ul></li></ul></div>
+    </section>
+    <details class="map-overview"><summary>섹션 학습 개요</summary><article class="prose"><h1 id="mixture-of-experts">Mixture of Experts</h1>
 <p>MoE를 분산 배치 기법이 아니라 conditional computation 모델로 먼저 읽는다. router, top-k, capacity, load-balancing objective가 정의하는 모델 동작과 expert-parallel serving을 분리한다.</p>
 <h2 id="챕터-순서">챕터 순서</h2>
 <ul><li><a href="./01-moe-architecture-and-conditional-computation/">MoE Architecture and Conditional Computation</a>: sparse gating과 expert 선택이 모델 용량과 계산량을 어떻게 분리하는지 본다.</li></ul>
 <h2 id="경계">경계</h2>
-<p>All-to-all, expert placement, EPLB와 tail latency는 <code>02-serving-systems/03-distributed-serving</code>에서 다룬다.</p>
-    </article>
-    <section class="content-panel surface">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Chapters</p>
-          <h2>Mixture of Experts 안의 학습 단위</h2>
-        </div>
-        <input type="search" placeholder="챕터 필터" aria-label="챕터 필터" data-card-filter>
-      </div>
-      <div class="chapter-grid" data-card-container>
-        <a class="chapter-card" data-search-card data-search-text="moe architecture and conditional computation dense transformer의 ffn은 모든 token에 같은 파라미터를 적용한다. mixture of experts(moe)는 여러 ffn expert를 준비한 뒤 router가 token마다 일부 expert만 선택한다. 모델의 전체 용량은 늘리면서 한 token이 거치는 계산은 제한하는 conditional computation 이 핵심이다 [s1]. mixture of experts llm 모델 이론" data-progress-id="moe-architecture-and-conditional-computation" href="01-moe-architecture-and-conditional-computation/"><span class="chapter-module">Mixture of Experts</span><h3>MoE Architecture and Conditional Computation</h3><p>Dense Transformer의 FFN은 모든 token에 같은 파라미터를 적용한다. Mixture of Experts(MoE)는 여러 FFN expert를 준비한 뒤 router가 token마다 일부 expert만 선택한다. 모델의 전체 용량은 늘리면서 한 token이 거치는 계산은 제한하는 conditional computation 이 핵심이다 <sup class="citation-ref">[S1]</sup>.</p><div class="chapter-card-meta"><span>35-45 min</span><span>2026-08-14</span><span class="chapter-progress-state">미완료</span></div></a>
-      </div>
-    </section>
-
+<p>All-to-all, expert placement, EPLB와 tail latency는 <code>02-serving-systems/03-distributed-serving</code>에서 다룬다.</p></article></details>
       </section>
-      <aside class="page-sidebar">
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">Progress</p>
-      <h3>진행 방식</h3>
-      <p>챕터 페이지의 완료 버튼은 브라우저 로컬 저장소에 기록됩니다.</p>
-    </div>
-    </aside>
+
     </div>
   </main>
-  <script type="module" src="../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

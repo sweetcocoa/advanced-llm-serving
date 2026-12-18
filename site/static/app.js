@@ -1,3 +1,5 @@
+import { initKnowledgeMap } from "./knowledge-map.js?v=20261218";
+
 const PROGRESS_STORAGE_KEY = "advanced-llm-serving:progress:v1";
 
 function normalizePath(input) {
@@ -397,4 +399,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initTocSpy();
   enhanceAnswerKeyDetails();
   highlightCurrentNavLink();
+  initKnowledgeMap(readProgress);
 });

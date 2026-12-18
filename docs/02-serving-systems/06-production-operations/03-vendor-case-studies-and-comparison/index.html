@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="vendor-case-studies-and-comparison" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Production Operations</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:vendor-case-studies-and-comparison">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Production Operations</a>
+        </nav>
         <h1>Vendor Case Studies and Comparison</h1>
         <p class="hero-summary">이 챕터의 비교 대상은 칩 이름이 아니라 배포 경로다. 2026년의 NPU 문서는 대체로 공통 모델 계층 을 유지한 채, 그 아래에서 벤더별 compile artifact, runtime bundle, OS abstraction, infra object가 갈라지는 구조를 보여 준다. 그래서 비교도 성능표보다 첫 action , 그 다음에 생기는 object , 운영 중 확인할 hook 를 같은 축에 놓고 해야 한다. <sup class="citation-ref"><a href="#source-s1" title="Qualcomm AI Hub overview | Qualcomm AI Hub | 핵심 근거 | Qualcomm의 optimize/profile/deploy 흐름과 observability 연결을 설명할 때 사용" aria-label="[S1] Qualcomm AI Hub overview 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Qualcomm AI Hub overview</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>Qualcomm의 optimize/profile/deploy 흐름과 observability 연결을 설명할 때 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s3" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN EP, load logs, Qualcomm runtime 연결을 설명할 때 사용" aria-label="[S3] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN EP, load logs, Qualcomm runtime 연결을 설명할 때 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="Hybrid On Device GenAI workflow | AMD Ryzen AI docs | 핵심 근거 | Hybrid OGA folder, bundle, benchmark 흐름을 AMD 사례로 설명할 때 사용" aria-label="[S4] Hybrid On Device GenAI workflow 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Hybrid On Device GenAI workflow</strong><span>핵심 근거</span><span>AMD Ryzen AI docs</span><em>Hybrid OGA folder, bundle, benchmark 흐름을 AMD 사례로 설명할 때 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s5" title="NPU device | OpenVINO | 핵심 근거 | Intel OpenVINO NPU의 compiled model, cache, plugin properties를 설명할 때 사용" aria-label="[S5] NPU device 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel OpenVINO NPU의 compiled model, cache, plugin properties를 설명할 때 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s8" title="Windows ML overview | Microsoft Learn | 핵심 근거 | Windows ML의 bootstrapper, shared runtime, hardware detect 문맥을 설명할 때 사용" aria-label="[S8] Windows ML overview 출처로 이동" data-citation-role="핵심 근거">[S8]<span class="citation-popover" role="tooltip"><strong>[S8] Windows ML overview</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>Windows ML의 bootstrapper, shared runtime, hardware detect 문맥을 설명할 때 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s10" title="Cloud TPU inference | Google Cloud | 핵심 근거 | TPU inference serving 경로와 TPU VM 문맥을 설명할 때 사용" aria-label="[S10] Cloud TPU inference 출처로 이동" data-citation-role="핵심 근거">[S10]<span class="citation-popover" role="tooltip"><strong>[S10] Cloud TPU inference</strong><span>핵심 근거</span><span>Google Cloud</span><em>TPU inference serving 경로와 TPU VM 문맥을 설명할 때 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s18" title="TT Forge | Tenstorrent | 핵심 근거 | TT Forge와 TT MLIR lowering을 vendor specific compile path 사례로 설명할 때 사용" aria-label="[S18] TT Forge 출처로 이동" data-citation-role="핵심 근거">[S18]<span class="citation-popover" role="tooltip"><strong>[S18] TT Forge</strong><span>핵심 근거</span><span>Tenstorrent</span><em>TT Forge와 TT MLIR lowering을 vendor specific compile path 사례로 설명할 때 사용</em></span></a></sup></p>
       </div>
@@ -157,6 +162,7 @@ $$</div>
       <a class="pager-link" href="../02-profiling-debugging-and-bottlenecks/"><span>이전</span><strong>Profiling, Debugging, and Bottlenecks</strong></a>
       <a class="pager-link" href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/"><span>다음</span><strong>Cloud vs Edge Inference Tradeoffs</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/06-production-operations/02-profiling-debugging-and-bottlenecks/">Profiling, Debugging, and Bottlenecks</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/08-vllm-tensorrt-llm-neuron-comparison/">vLLM, TensorRT-LLM, Neuron 비교</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../03-system-design/02-frontier-and-evaluation/01-2026-trend-watch/">2026 Trend Watch</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -169,7 +175,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

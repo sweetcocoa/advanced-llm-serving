@@ -10,7 +10,7 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-08-14"
+updated_at: "2026-12-18"
 source_count: 3
 ---
 
@@ -20,7 +20,7 @@ source_count: 3
 
 Ryzen AI의 ONNX Runtime GenAI(OGA) 경로는 NPU-only와 hybrid를 별도 실행 모드로 제공한다. 이 구분을 일반적인 "GPU는 prefill, NPU는 decode" 직관으로 채우면 안 된다. Ryzen AI 1.7.1의 공식 모델 준비 문서는 hybrid artifact를 **NPU prefill phase + GPU token phase**로 명시한다. NPU-only artifact는 prefill과 decode를 모두 NPU에서 수행한다. [S1]
 
-현재 Ryzen AI 문서는 hybrid를 NPU와 iGPU의 동적 분할로, NPU-only를 NPU 전용 실행으로 설명한다. 또한 1.8은 OGA 버전과 모델 세트를 갱신했고 이전 릴리스 모델이 호환되지 않는다고 밝힌다. 따라서 장치 역할과 지원 범위는 추측이 아니라 선택한 Ryzen AI 버전, 실행 모드, 생성된 artifact를 기준으로 확인해야 한다. [S2] [S3]
+현재 Ryzen AI 문서는 hybrid를 NPU와 iGPU의 동적 분할로, NPU-only를 NPU 전용 실행으로 설명한다. 또한 1.9 문서는 OGA와 NPU 모델 세트를 갱신하며 이전 NPU artifact의 비호환을 명시한다. 따라서 장치 역할과 지원 범위는 추측이 아니라 선택한 Ryzen AI 버전, 실행 모드, 생성된 artifact를 기준으로 확인해야 한다. [S2] [S3]
 
 ## 학습 목표
 
@@ -95,7 +95,7 @@ $$
 
 **학습자:** Ryzen AI를 업데이트하면 이전 모델 폴더를 그대로 쓸 수 있나요?
 
-**교수자:** 확인 없이 쓰면 안 됩니다. 현재 1.8 문서는 OGA를 0.14.0으로 올렸고, 1.7.1은 0.11.2였으며, 새 hybrid/NPU 모델 세트가 이전 릴리스와 호환되지 않는다고 명시합니다. [S3]
+**교수자:** 확인 없이 쓰면 안 됩니다. 1.9 문서의 변경 사항은 OGA 0.14.0(1.8)에서 0.18.0(1.9)으로 갱신되었다고 밝히며 이전 NPU 모델은 호환되지 않는다고 명시합니다. 다만 같은 문서의 API 호환 절에는 여전히 0.14.0이 남아 있으므로 실제 installer, package와 모델 세트의 버전 조합을 확인해야 합니다. [S3]
 
 ```mermaid
 flowchart TD
@@ -132,7 +132,7 @@ flowchart TD
 - Ryzen AI 1.7.1 hybrid는 `GPU prefill -> NPU decode`가 아니다. 공식 모델 준비 경로는 `NPU prefill -> GPU token phase`다. [S1]
 - NPU-only는 hybrid에서 iGPU만 비활성화한 동일 artifact가 아니다. 생성 옵션과 최적화 형태가 다르다. [S1] [S3]
 - hybrid라는 이름만으로 TTFT, TPS, 에너지 우위를 단정할 수 없다. input/output 길이와 phase별 시간을 같이 측정해야 한다.
-- 최신 runtime이 이전 artifact를 자동으로 받아 줄 것이라 가정하면 안 된다. 1.8 문서는 이전 릴리스 모델과의 비호환을 명시한다. [S3]
+- 최신 runtime이 이전 artifact를 자동으로 받아 줄 것이라 가정하면 안 된다. 1.9 문서는 이전 NPU 모델의 비호환을 명시한다. [S3]
 - 공식 문서가 말하는 partition과 일반적인 GPU/NPU 직관이 다를 때는 artifact의 공식 계약이 우선이다.
 
 ## 핵심 정리
@@ -171,4 +171,4 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- |
 | [S1] | Preparing OGA Models (Ryzen AI 1.7.1) | AMD Ryzen AI docs | 2026-08-14 | [https://ryzenai.docs.amd.com/en/1.7.1/oga_model_prepare.html](https://ryzenai.docs.amd.com/en/1.7.1/oga_model_prepare.html) | hybrid artifact가 NPU prefill phase + GPU token phase임을 명시하는 공식 근거 |
 | [S2] | LLM Deployment Overview | AMD Ryzen AI docs | 2026-08-14 | [https://ryzenai.docs.amd.com/en/latest/llm/overview.html](https://ryzenai.docs.amd.com/en/latest/llm/overview.html) | 현재 NPU-only·hybrid·GPU 실행 모드의 공식 개요 |
-| [S3] | OnnxRuntime GenAI (OGA) Flow | AMD Ryzen AI docs | 2026-08-14 | [https://ryzenai.docs.amd.com/en/latest/hybrid_oga.html](https://ryzenai.docs.amd.com/en/latest/hybrid_oga.html) | 현재 OGA 버전, NPU 모델 유형, 이전 artifact 비호환성 |
+| [S3] | OnnxRuntime GenAI (OGA) Flow | AMD Ryzen AI docs | 2026-12-18 | [https://ryzenai.docs.amd.com/en/latest/hybrid_oga.html](https://ryzenai.docs.amd.com/en/latest/hybrid_oga.html) | 현재 OGA 버전, NPU 모델 유형, 이전 artifact 비호환성 |

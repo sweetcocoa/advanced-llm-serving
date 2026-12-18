@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="onnx-runtime-qnn" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Runtime and Compiler</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:onnx-runtime-qnn">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Runtime and Compiler</a>
+        </nav>
         <h1>ONNX Runtime QNN</h1>
         <p class="hero-summary">Snapdragon PC에서 QNNExecutionProvider 로그는 분명 보이는데, 첫 실행은 무겁고 반복 실행도 기대만큼 줄지 않는 경우가 있다. 이 챕터는 바로 그 장면을 읽는 법을 다룬다. QNN EP는 ONNX Runtime 안에서 ONNX graph의 일부를 Qualcomm QNN backend로 넘기는 execution provider다. 그래서 관심사는 &quot;NPU를 썼다&quot;가 아니라 &quot;어떤 subgraph가 QNN으로 갔고, 어떤 경계에서 CPU fallback과 복사가 남았는가&quot;가 된다. <sup class="citation-ref"><a href="#source-s1" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준" aria-label="[S1] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준</em></span></a></sup></p>
       </div>
@@ -181,6 +186,7 @@ $$</div>
       <a class="pager-link" href="../02-runtime-and-execution-provider/"><span>이전</span><strong>Runtime and Execution Provider</strong></a>
       <a class="pager-link" href="../04-windows-ml/"><span>다음</span><strong>Windows ML 2.x와 Execution Provider 배포</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/03-npu-architecture-basics/">NPU Architecture Basics</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/02-runtime-and-execution-provider/">Runtime and Execution Provider</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/">NPU-Friendly Quantization</a><span>양자화 그래프의 실행</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -193,7 +199,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

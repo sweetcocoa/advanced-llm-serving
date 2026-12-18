@@ -10,8 +10,8 @@ visuals:
   formulas: 1
   mermaid: 1
   local_images: 0
-updated_at: "2026-11-20"
-source_count: 6
+updated_at: "2026-12-18"
+source_count: 9
 ---
 
 # 긴 문맥을 읽는 방식: DSA, Lightning Indexer, KPool
@@ -48,7 +48,7 @@ $$
 
 **학습자:** KPool이 네 토큰을 하나로 묶으면 본 어텐션도 그 대표 벡터 하나만 보나요?
 
-**교수자:** GLM-5.3-Flash에서 묶는 것은 **선택용 indexer key**입니다. 공개 설정은 `index_kpool=4`, `index_topk=2048`입니다. Transformers 구현은 최대 512개 완료 그룹을 선택해 토큰 위치로 펼칩니다. 설정에 따라 아직 그룹이 완성되지 않은, 현재 쿼리가 볼 수 있는 꼬리 토큰도 별도로 포함합니다. 이 경로에서는 그룹 안의 토큰마다 본 어텐션에 들어갈 자격을 다시 순위화하지 않습니다. [S3][S4]
+**교수자:** GLM-5.3-Flash에서 묶는 것은 **선택용 indexer key**입니다. 공개 설정은 `index_kpool=4`, `index_topk=2048`, `index_kpool_always_select_tail=true`입니다. Transformers 구현은 최대 512개 완료 그룹을 선택해 토큰 위치로 펼칩니다. 현재 쿼리가 볼 수 있는 미완성 그룹의 꼬리 토큰은 예산 밖에서 최대 3개가 추가됩니다. 따라서 실제 선택 수는 최대 2,051개이며, 그룹 안의 토큰마다 본 어텐션에 들어갈 자격을 다시 순위화하지 않습니다. 고정 그룹 크기 4로 후보 수를 줄여도 전체 그룹을 점수화하는 prefill의 점근적 복잡도는 여전히 이차입니다. [S3][S4]
 
 ### CSA는 본 어텐션의 입력도 바꾼다
 
@@ -78,7 +78,21 @@ flowchart LR
 
 ## 심화 읽기: CSA2와 계층형 indexer
 
-DeepSeek-V4.1-Flash의 CSA2에서는 층 간 main KV 공유와 top-k 인덱스 재사용을 별도로 구성한다. 디코더의 계층형 indexer는 앞선 indexer가 만든 후보 집합을 활용해 이후 indexer가 점수화할 범위를 제한한다. KPool과 나란히 읽을 때는 **후보 한 개의 단위를 바꿨는지**, **다음 탐색의 후보 집합을 좁혔는지**, **이미 고른 인덱스를 재사용했는지**를 표시해 보자. [S6]
+**학습자:** CSA2에서 앞 층의 KV를 재사용한다면 어텐션 출력도 같은가요?
+
+**교수자:** 아닙니다. Full 층은 main KV와 indexer K를 만들고 새 top-k를 구합니다. Reindex 층은 그 KV와 indexer K를 공유하지만 새로운 indexer Q로 다시 선택합니다. Reuse 층은 직전 Full/Reindex의 선택 결과까지 공유합니다. 세 방식 모두 자신의 main Q와 local SWA KV로 어텐션을 수행합니다. CSA2는 V4 CSA의 겹치는 압축 구간도 없애고 main KV에서 indexer K를 투영합니다. [S6]
+
+디코더에서 첫 Full 층은 전체 causal 후보를 점수화하고, 블록별 최대 점수로 이후 Reindex 층의 후보 집합도 만듭니다. 고정 후보 예산이라면 이후 indexer의 쿼리당 점수화 비용은 문맥 길이와 무관하지만 첫 탐색은 여전히 전체 범위를 읽습니다. 따라서 CSA2의 계층형 선택 자체를 전체 prefill의 선형화로 해석하면 안 됩니다. [S6]
+
+### 2026년 12월: 첫 탐색부터 줄이는 방법
+
+**학습자:** 첫 indexer도 전체 후보를 읽지 않게 할 수 있나요?
+
+**교수자:** ZHA는 KV 위에 여러 수준의 key 요약 트리를 만들고, 위에서 아래로 선택 후보를 좁힙니다. LSA는 학습된 latent 공간에서 key를 계층적으로 묶어 쿼리가 전체 key 대신 클러스터를 점수화하게 합니다. ZHA의 subquadratic 주장은 트리 깊이와 선택 폭의 스케일링 조건을 전제로 하며 초장문 속도 예측과 실측을 구분해야 합니다. LSA가 보고한 10M 문맥의 속도 향상 역시 한 attention 층의 결과이지 전체 LLM 지연이 아닙니다. [S7][S8]
+
+고정 길이 그룹의 요약이 핵심 단어 하나를 가릴 수도 있습니다. 12월의 SCALE은 key 분산이 큰 구간은 더 잘게 나누고 균질한 구간은 합칩니다. 같은 그룹 수에서 평균 요약으로 후보를 좁힌 뒤 토큰 수준에서 정확히 재점수화하며, 저자 실험에서는 고정 블록보다 DSA의 top-2048 후보 recall이 0.32~2.37%p 높았습니다. 이 개선은 모든 질의의 정확한 top-k를 보장하지는 않습니다. [S9]
+
+KPool과 나란히 읽을 때는 후보 단위, 탐색 범위, 선택 결과 재사용, 본 어텐션의 저장 표현을 각각 표시해 보세요.
 
 이어 읽기: [Long-Context Serving and KV Memory](../../../02-serving-systems/02-cache-batching-and-generation/06-long-context-serving-and-kv-memory/README.md)에서 indexer, top-k, KV 조회, 본 어텐션을 따로 측정한다.
 
@@ -90,7 +104,10 @@ DeepSeek-V4.1-Flash의 CSA2에서는 층 간 main KV 공유와 top-k 인덱스 �
 | --- | --- | --- | --- | --- | --- |
 | [S1] | Longformer §3 | Beltagy et al. | 2020 | https://arxiv.org/abs/2004.05150 | local window와 global attention 패턴 |
 | [S2] | DeepSeek-V3.2 §2.1, §2.3 | DeepSeek-AI | 2025 | https://arxiv.org/html/2512.02556 | DSA의 점수식, MLA 연동, indexer와 core attention의 비용 |
-| [S3] | GLM-5.3-Flash config.json | Z.ai | 2026-11-20 확인 | https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/config.json | 공개 체크포인트의 그룹 크기, 선택 예산과 tail 설정 |
-| [S4] | GLM-5.3-Flash indexer 구현 | Hugging Face Transformers | 2026-11-20 확인 | https://github.com/huggingface/transformers/blob/main/src/transformers/models/glm5_next/modeling_glm5_next.py | 그룹 선택 예산, causal 범위, 토큰 위치 복원과 tail 처리 |
+| [S3] | GLM-5.3-Flash config.json | Z.ai | 2026-12-18 확인 | https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/config.json | 공개 체크포인트의 그룹 크기, 선택 예산과 tail 설정 |
+| [S4] | GLM-5.3-Flash indexer 구현 | Hugging Face Transformers | 2026-12-18 확인 | https://github.com/huggingface/transformers/blob/main/src/transformers/models/glm5_next/modeling_glm5_next.py | 그룹 선택 예산, causal 범위, 토큰 위치 복원과 tail 처리 |
 | [S5] | DeepSeek-V4 §2.3 | DeepSeek-AI | 2026 | https://arxiv.org/html/2606.19348 | CSA와 HCA의 main KV 압축 및 local window |
 | [S6] | DeepSeek-V4.1-Flash §2.3 | DeepSeek-AI | 2026 | https://arxiv.org/html/2609.19969 | 층 간 KV 및 top-k 재사용과 계층형 indexer |
+| [S7] | Subquadratic Attention with a Hierarchical Tree-Structured Indexer | Lufkin et al. | 2026-10-30, v2 2026-11-02 | https://arxiv.org/abs/2610.42112v2 | ZHA의 다단계 탐색과 복잡도 조건 |
+| [S8] | Latent Sparse Attention: Towards Subquadratic Ultra-Long Context Attention | Kubicek et al. | 2026-10-30, v2 2026-11-03 | https://arxiv.org/abs/2610.42147v2 | 학습된 latent clustering과 attention 층 단위 평가 |
+| [S9] | Not All Tokens Deserve Equal Resolution: Score-Adaptive Indexing for Sparse Attention in Long-Context LLMs | Qi et al. | 2026-12-05 | https://arxiv.org/abs/2612.09048 | SCALE의 가변 그룹과 token-level refinement |

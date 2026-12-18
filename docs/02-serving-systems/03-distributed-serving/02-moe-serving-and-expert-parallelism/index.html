@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="moe-serving-and-expert-parallelism" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Distributed Serving</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:moe-serving-and-expert-parallelism">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Distributed Serving</a>
+        </nav>
         <h1>MoE Serving and Expert Parallelism</h1>
         <p class="hero-summary">이 장은 학습된 MoE 모델을 여러 accelerator에 배포할 때 생기는 실행 문제만 다룬다. 모델은 expert layout, top k, gate weight, capacity와 overflow semantics를 contract로 넘긴다고 가정한다 <sup class="citation-ref"><a href="#source-s1" title="Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer | Google Research / arXiv | 핵심 근거 | expert routing과 load imbalance가 실행 경로에 주는 조건" aria-label="[S1] Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>expert routing과 load imbalance가 실행 경로에 주는 조건</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding | Google Research / arXiv | 핵심 근거 | top 2 dispatch, capacity, sharding과 분산 실행 경로" aria-label="[S2] GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>top 2 dispatch, capacity, sharding과 분산 실행 경로</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity | Google Research / JMLR | 핵심 근거 | top 1과 capacity/overflow가 runtime에 넘기는 조건" aria-label="[S3] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</strong><span>핵심 근거</span><span>Google Research / JMLR</span><em>top 1과 capacity/overflow가 runtime에 넘기는 조건</em></span></a></sup>. Runtime은 router가 선택한 token을 expert가 있는 rank로 dispatch하고, expert별 batch를 실행한 뒤 결과를 원래 token 순서로 combine한다.</p>
       </div>
@@ -139,6 +144,7 @@ $$</div>
       <a class="pager-link" href="../01-disaggregated-prefill-decode/"><span>이전</span><strong>Disaggregated Prefill/Decode</strong></a>
       <a class="pager-link" href="../03-scheduling-and-admission-control/"><span>다음</span><strong>Scheduling and Admission Control</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../01-llm-models/02-mixture-of-experts/01-moe-architecture-and-conditional-computation/">MoE Architecture and Conditional Computation</a></li><li>분산 추론과 Collective Communication <span>외부 기초 지식</span></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/03-distributed-serving/04-model-parallelism-tp-pp-ep/">Model Parallelism: TP, PP, EP</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -151,7 +157,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

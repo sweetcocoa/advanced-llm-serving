@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="npu-friendly-quantization" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Optimization and Accelerators</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:npu-friendly-quantization">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Optimization and Accelerators</a>
+        </nav>
         <h1>NPU-Friendly Quantization</h1>
         <p class="hero-summary">이 챕터는 양자화를 몇 비트까지 줄였는가 보다 runtime이 그대로 읽을 수 있는 quantized artifact를 만들었는가 라는 질문으로 다시 본다. ONNX Runtime 문서는 양자화된 ONNX 표현을 QOperator 와 QDQ 로 나눠 설명하고 정적/동적 양자화를 구분한다 <sup class="citation-ref"><a href="#source-s1" title="Quantize ONNX Models | ONNX Runtime | 핵심 근거 | QOperator , QDQ , 정적/동적 양자화, scale/zero point 설명" aria-label="[S1] Quantize ONNX Models 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Quantize ONNX Models</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QOperator , QDQ , 정적/동적 양자화, scale/zero point 설명</em></span></a></sup>. OpenVINO NNCF 문서는 PTQ, QAT, calibration dataset, target device 를 함께 다룬다 <sup class="citation-ref"><a href="#source-s2" title="Model Optimization NNCF | OpenVINO | 보조 근거 | PTQ/QAT, calibration dataset, QDQ export, target device 맥락 설명" aria-label="[S2] Model Optimization NNCF 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Model Optimization NNCF</strong><span>보조 근거</span><span>OpenVINO</span><em>PTQ/QAT, calibration dataset, QDQ export, target device 맥락 설명</em></span></a></sup>. 여기에 QNN Execution Provider와 OpenVINO NPU 문서를 겹쳐 보면, 정확도가 괜찮은 양자화와 실제 NPU 경로에 얹히는 양자화가 다를 수 있다는 점이 더 선명해진다 <sup class="citation-ref"><a href="#source-s3" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | quantized ONNX artifact가 runtime partition과 offload 경로에서 어떻게 읽히는지 설명" aria-label="[S3] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>quantized ONNX artifact가 runtime partition과 offload 경로에서 어떻게 읽히는지 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | Intel NPU target device와 runtime mode 문맥 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel NPU target device와 runtime mode 문맥 설명</em></span></a></sup>.</p>
       </div>
@@ -177,6 +182,7 @@ $$</div>
       <a class="pager-link" href="../03-npu-architecture-basics/"><span>이전</span><strong>NPU Architecture Basics</strong></a>
       <a class="pager-link" href="../../05-runtime-and-compiler/01-onnx-graph-and-lowering/"><span>다음</span><strong>ONNX Graph and Lowering</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/03-npu-architecture-basics/">NPU Architecture Basics</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/">Quantization Basics</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/01-onnx-graph-and-lowering/">ONNX Graph and Lowering</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/03-onnx-runtime-qnn/">ONNX Runtime QNN</a><span>양자화 그래프의 실행</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -189,7 +195,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

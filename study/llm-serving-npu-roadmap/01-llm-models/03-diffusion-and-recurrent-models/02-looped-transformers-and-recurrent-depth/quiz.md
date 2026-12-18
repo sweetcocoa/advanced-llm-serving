@@ -25,10 +25,10 @@ Recurrent depth를 늘렸을 때 성능이 항상 좋아진다고 결론 낼 수
 4. loop 횟수는 FLOPs와 무관하기 때문이다.
 
 ## 객관식 4
-Looped Mamba 연구의 adaptive exit-state selection을 가장 정확히 설명한 것은 무엇인가?
+Looped Mamba 연구의 full-compute exit-state selection과 CHASE를 가장 정확히 구별한 것은 무엇인가?
 
 1. 선택된 step 뒤의 모든 recurrent computation을 실행하지 않는다.
-2. 모든 recurrent step을 실행한 뒤 prediction에 사용할 중간 state를 선택하므로, 선택 깊이만으로 wall-clock 절감을 주장할 수 없다.
+2. Full-compute 선택은 모든 step을 실행하고 중간 state를 읽는다. CHASE는 실제 후속 step을 생략할 때 생기는 cache hole에 맞춰 추가 학습한다.
 3. Mamba block을 Transformer block으로 교체하는 router다.
 4. sequence의 출력 token 수를 줄이는 방법이다.
 
@@ -54,7 +54,7 @@ DeepLoop가 일반 DeepNorm식 nominal depth 외에 shared residual branch의 �
 - 객관식 1 정답: 2. 이번 계보의 recurrence는 sequence나 출력 token 시간이 아니라 hidden representation의 계산 깊이 방향에 있다.
 - 객관식 2 정답: 3. 두 계열은 shared transition과 dynamical-system 관점을 공유하지만, DEQ는 fixed-point solve를 모델 정의의 중심에 둔다.
 - 객관식 3 정답: 2. inference-depth extrapolation은 학습 궤적 밖의 상태를 만들 수 있고, 과도한 반복이 예측을 악화시키는 overthinking도 관찰됐다 [S11][S12].
-- 객관식 4 정답: 2. 논문의 gate는 prediction depth를 선택하지만 모든 recurrent step은 이미 실행한다. 실제 계산 절감에는 online halting과 이후 step 생략이 필요하다 [S16].
+- 객관식 4 정답: 2. 선택 깊이와 실행 깊이는 다르다. 개정판의 CHASE는 생략에 따른 state 누락에 적응시켜 실제 step을 줄이며, 지연 개선은 측정 조건에 따라 달라진다 [S16].
 - 짧은 서술형 1 예시: ACT는 입력 난이도에 따라 differentiable halting으로 내부 계산 횟수를 고르는 문제를 제시했다. Universal Transformer는 self-attention block을 깊이 방향으로 반복하고 이 halting을 token 위치별로 결합했다.
 - 짧은 서술형 2 예시: Transformer-XL은 이전 segment activation을 다음 segment의 attention memory로 전달한다. Huginn은 같은 sequence/token representation을 shared recurrent block에 다시 넣어 출력 전의 계산 깊이를 늘린다.
 - 짧은 서술형 3 예시: Huginn 분석은 별도 CoT 정렬 없이 recurrent hidden state에서 사람이 읽을 수 있는 단계별 CoT가 자연 발생했다는 증거가 제한적이라고 본다. LOTUS는 gold CoT token으로 latent 위치를 직접 감독하므로, supervision을 통해 CoT-aligned latent를 만든 결과다.

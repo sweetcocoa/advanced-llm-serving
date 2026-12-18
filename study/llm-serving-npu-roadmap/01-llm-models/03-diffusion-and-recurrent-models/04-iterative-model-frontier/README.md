@@ -10,8 +10,8 @@ visuals:
   formulas: 1
   mermaid: 2
   external_images: 0
-updated_at: "2026-08-14"
-source_count: 13
+updated_at: "2026-12-18"
+source_count: 17
 ---
 
 # 반복 생성 모델의 2026 Frontier
@@ -110,7 +110,7 @@ $$
 ### Part 5. 더 오래 생각하기에는 포화와 drift가 있다
 **교수자:** Loop 수를 test-time compute knob로 쓰려면 품질이 적어도 안정적으로 유지되어야 합니다. 그러나 `Loop, Think, & Generalize`는 recurrence가 compositional depth generalization을 늘리는 구간과, 반복을 더했을 때 성능이 다시 떨어지는 overthinking 구간을 함께 보고했습니다 [S10].
 
-SCSE는 이 현상의 한 원인을 state evolution에서 찾습니다. 공유 transition이 기준점에 도달한 뒤에도 residual을 계속 더하면 hidden state가 fixed point 주변에 머물지 못하고 밀려날 수 있습니다. Source-centered update는 반복 state를 원래 source representation과 다시 연결해 drift를 줄이려는 설계입니다 [S9].
+SCSE는 이 현상의 가능한 원인을 state evolution에서 찾습니다. 기준 표현을 다시 입력하는 residual transition에서 그 기준 표현이 실제 고정점이 아니면 반복에 따라 state가 밀려날 수 있습니다. Source-centered update는 anchor와 deviation을 분리하고 zero deviation을 보존하도록 설계합니다. 이는 기준점 보존을 위한 구조적 제약이지 어떤 초기 상태에서든 수렴한다는 보장은 아닙니다 [S9].
 
 ```mermaid
 flowchart LR
@@ -138,6 +138,25 @@ flowchart LR
 
 **교수자:** 그 결론에는 동일 데이터, 활성 parameter, training compute, sampler budget을 맞춘 비교가 필요합니다. 현재 결과가 강하게 뒷받침하는 주장은 `diffusion objective와 sparse scaling을 큰 규모에서도 학습할 수 있다`는 것입니다. 생태계 전체의 우열이나 모든 workload의 비용 우위까지 입증한 것은 아닙니다.
 
+### Part 8. 2026년 11~12월: 반복 예산의 효율을 높이는 네 방향
+
+**학습자:** 이제 반복 횟수를 더 늘리는 것보다, 반복 한 번의 의미를 바꾸는 연구가 중요해 보이는데요.
+
+**교수자:** 최근 연구를 읽을 때는 다음 네 가지 질문을 나눠 보면 좋습니다.
+
+| 질문 | 최근 제안 | 증거의 범위 |
+| --- | --- | --- |
+| 확정하기 전에 무엇을 더 계산할까? | dLoop [S14]: 같은 부분 마스킹 sequence에서 공유 중간층을 반복 | 수학·코딩 과제에서 loop 비용을 보정한 생성 효율과 정확도 |
+| 깊은 계산의 이득을 얕은 계산에도 옮길까? | Preference write-back [S15]: 여러 loop로 만든 continuation을 이용해 공유 block을 한 번 실행하는 학습으로 전달 | OLMo-2-1B를 retrofit한 실험이며 모든 학습 조건에서의 우위는 아님 |
+| 반복 상태가 급격하게 변하지 않게 할까? | RLT [S16]: 현재 state와 prediction을 보간하는 feedback | 조건부 이론적 bound와 연구 모델에서의 norm, perplexity, perturbation 평가 |
+| 이전 토큰의 반복 표현을 얼마나 저장할까? | Looped CED [S17]: global KV를 만드는 encoder 반복과 마지막 round KV 공유 | 작은 모델의 품질 검증과 대형 모델 설정의 별도 serving 평가 |
+
+**학습자:** dLoop에서 step이 줄고, Looped CED에서 캐시가 작아졌다면 서로 같은 성능 개선인가요?
+
+**교수자:** dLoop는 token commitment 이전에 latent를 정제해 바깥 denoising step을 줄이는 방향입니다. Looped CED는 깊이를 늘리면서 과거 토큰에 대해 보존할 KV의 수를 줄이는 방향입니다. Write-back은 더 깊은 계산에서 얻은 신호를 학습으로 되돌리는 것이고, RLT는 반복 전이를 안정화하는 것입니다. 어느 방법도 반복 수 증가, state 안정성, 정확도, 처리량 사이에 보편적인 등식을 만들지는 않습니다.
+
+12월 18일 기준으로 이 논문들은 새로운 설계의 실험적 근거입니다. 동일한 training FLOPs, 출력 품질 기준, 실제 지연·메모리 조건을 맞추기 전에는 서로의 수치로 순위를 내리지 않습니다.
+
 ## 자주 헷갈리는 포인트
 - Masked diffusion은 diffusion LLM의 대표 구현이지 유일한 상태 공간이 아니다.
 - Perplexity가 좋아졌다는 사실과 제한된 step의 sample quality가 좋아졌다는 사실은 다르다.
@@ -151,6 +170,7 @@ flowchart LR
 - Looped frontier는 elastic trajectory, latent supervision, halting readout, fixed-point 안정성을 분리했다.
 - 더 많은 반복이 항상 더 좋은 출력을 만들지는 않으므로 trajectory와 exit를 함께 설계해야 한다.
 - LoopMDM은 denoising step과 recurrent depth를 한 모델의 서로 다른 계산축으로 결합했다.
+- dLoop, preference write-back, RLT, Looped CED는 확정 전 계산, 깊이 간 지식 전달, 상태 안정성, round별 KV 보존을 각각 최적화하는 사례다 [S14][S15][S16][S17].
 - 2026년 scale-up 결과는 계보의 실현 가능성을 강화했지만 AR 대비 보편적 우위를 확정하지는 않았다.
 
 ## 복습 체크리스트
@@ -164,7 +184,7 @@ flowchart LR
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
 | --- | --- | --- | --- | --- | --- |
 | [S1] | Scaling Beyond Masked Diffusion Language Models | Sahoo et al. | 2026-02-16 | [https://arxiv.org/abs/2602.15014](https://arxiv.org/abs/2602.15014) | diffusion family scaling과 perplexity 한계 |
-| [S2] | Beyond Masks: Diffusion Language Models via Deletion-Insertion Processes | Ding et al. | 2026-03-04 | [https://arxiv.org/abs/2603.23507](https://arxiv.org/abs/2603.23507) | variable-length deletion-insertion diffusion |
+| [S2] | Beyond Masks: Efficient, Flexible Diffusion Language Models via Deletion-Insertion Processes | Ding et al. | 2026-03-04 | [https://arxiv.org/abs/2603.23507](https://arxiv.org/abs/2603.23507) | variable-length deletion-insertion diffusion |
 | [S3] | Consistent Diffusion Language Models | Amin et al. | 2026-04-30, v2 2026-05-30 | [https://arxiv.org/abs/2605.00161](https://arxiv.org/abs/2605.00161) | few-step consistency training |
 | [S4] | Answer First, Reason Later | Yeom et al. | 2026-08-06 | [https://arxiv.org/abs/2608.05687](https://arxiv.org/abs/2608.05687) | commitment order와 reasoning collapse |
 | [S5] | Where and When to Commit | Lee et al. | 2026-07-30 | [https://arxiv.org/abs/2607.28166](https://arxiv.org/abs/2607.28166) | token commitment와 sequence early exit 분리 |
@@ -176,3 +196,7 @@ flowchart LR
 | [S11] | Looped Diffusion Language Models | Lee et al. | 2026-05-25 | [https://arxiv.org/abs/2605.26106](https://arxiv.org/abs/2605.26106) | denoising과 recurrent depth의 architecture 결합 |
 | [S12] | Improved Large Language Diffusion Models | Nie et al. | 2026-06-24 | [https://arxiv.org/abs/2606.25331](https://arxiv.org/abs/2606.25331) | iLLaDA 12T-token scaling |
 | [S13] | LLaDA MoE v2 | Zhu et al. | 2026-08-04 | [https://arxiv.org/abs/2608.03457](https://arxiv.org/abs/2608.03457) | 30B-A3B MoE diffusion scaling |
+| [S14] | dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement | Li et al. | 2026-11-19 | [https://arxiv.org/abs/2611.26275](https://arxiv.org/abs/2611.26275) | commitment 전 latent refinement와 adjusted TPF |
+| [S15] | Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models | Chen et al. | 2026-11-24 | [https://arxiv.org/abs/2611.33468](https://arxiv.org/abs/2611.33468) | 깊은 loop의 선호를 얕은 공유 block 학습으로 전달 |
+| [S16] | Rectified Looped Transformer | Li et al. | 2026-11-12, v3 2026-12-11 | [https://arxiv.org/abs/2611.16265v3](https://arxiv.org/abs/2611.16265v3) | 보간 feedback을 통한 상태 안정성 |
+| [S17] | Looping Deeper Without Growing the KV Cache: Recurrent Depth for Causal Encoder-Decoders | Leng et al. | 2026-11-09 | [https://arxiv.org/abs/2611.13378](https://arxiv.org/abs/2611.13378) | 학습된 안정성과 마지막 round KV 공유 |
