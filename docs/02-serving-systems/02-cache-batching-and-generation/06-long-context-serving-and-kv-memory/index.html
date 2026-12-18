@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="long-context-serving-and-kv-memory" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Cache, Batching, and Generation</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:long-context-serving-and-kv-memory">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Cache, Batching, and Generation</a>
+        </nav>
         <h1>Long-Context Serving and KV Memory</h1>
         <p class="hero-summary">이 챕터는 긴 입력을 하나의 막연한 &quot;메모리 문제&quot;로 다루지 않습니다. 긴 context가 먼저 prefill 계산 자원을 오래 붙잡는지, 아니면 계산이 끝난 뒤 KV cache 를 재사용하거나 다른 위치로 옮기는 경로에서 비용이 커지는지 분리해서 읽습니다. <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 핵심 근거 | prefill instance와 decode instance 분리, KV 전달 경로 설명" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>핵심 근거</span><span>vLLM project</span><em>prefill instance와 decode instance 분리, KV 전달 경로 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | phase 분리와 KV transfer overhead 비교" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>phase 분리와 KV transfer overhead 비교</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="KV Cache System | NVIDIA TensorRT LLM | 핵심 근거 | block 기반 KV 관리, host offload, memory 경계 설명" aria-label="[S4] KV Cache System 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] KV Cache System</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>block 기반 KV 관리, host offload, memory 경계 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="Context Parallel Deployment | vLLM project | 보조 근거 | prefill context parallel과 decode context parallel 비교" aria-label="[S5] Context Parallel Deployment 출처로 이동" data-citation-role="보조 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Context Parallel Deployment</strong><span>보조 근거</span><span>vLLM project</span><em>prefill context parallel과 decode context parallel 비교</em></span></a></sup></p>
       </div>
@@ -189,6 +194,7 @@ $$</div>
       <a class="pager-link" href="../05-structured-outputs-and-tool-calling/"><span>이전</span><strong>Structured Outputs and Tool Calling</strong></a>
       <a class="pager-link" href="../07-iterative-generation-serving/"><span>다음</span><strong>반복 생성 모델의 서빙과 런타임</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/">KV Cache and PagedAttention</a></li><li><a href="../../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/">LLM Inference Metrics</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../01-llm-models/01-autoregressive-transformers/02-long-context-sparse-attention/">긴 문맥을 읽는 방식: DSA, Lightning Indexer, KPool</a><span>Indexer · top-k · KV 읽기 비용</span></li><li><a href="../../../02-serving-systems/03-distributed-serving/01-disaggregated-prefill-decode/">Disaggregated Prefill/Decode</a><span>긴 입력의 단계 분리</span></li><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/03-prefix-caching/">Prefix Caching</a><span>긴 prefix 재사용</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -201,7 +207,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

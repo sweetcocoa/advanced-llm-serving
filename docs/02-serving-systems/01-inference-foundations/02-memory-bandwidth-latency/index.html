@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="memory-bandwidth-latency" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Inference Foundations</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:memory-bandwidth-latency">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Inference Foundations</a>
+        </nav>
         <h1>Memory, Bandwidth, Latency</h1>
         <p class="hero-summary">이 챕터는 Transformer 입문을 반복하지 않고, 왜 FLOPs를 줄였는데도 latency가 그대로인가 를 판단하는 틀을 만든다. Self attention은 모델의 기본 구조를 설명해 주지만 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경</em></span></a></sup>, 실제 지연은 종종 얼마나 계산했는가 보다 토큰 하나를 만들기 위해 몇 바이트를 읽고 썼는가 에 더 민감하다 <sup class="citation-ref"><a href="#source-s2" title="Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 핵심 근거 | arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결" aria-label="[S2] Roofline: an insightful visual performance model for multicore architectures 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Roofline: an insightful visual performance model for multicore architectures</strong><span>핵심 근거</span><span>Communications of the ACM</span><em>arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결</em></span></a></sup>. 그래서 이 장의 핵심은 개념 소개보다 진단 순서다. 먼저 compute를 볼지, 아니면 bytes moved를 다시 셀지 결정하는 기준을 세운다.</p>
       </div>
@@ -190,6 +195,7 @@ $$</div>
       <a class="pager-link" href="../01-transformer-inference/"><span>이전</span><strong>Transformer Inference</strong></a>
       <a class="pager-link" href="../03-prefill-vs-decode/"><span>다음</span><strong>Prefill vs Decode</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/">Transformer Inference</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/">Prefill vs Decode</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/">Quantization Basics</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/">GPU vs NPU Mental Model</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/">어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</a><span>메모리 IO와 타일링</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -202,7 +208,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

@@ -1,0 +1,17 @@
+[
+  {"source":"attention-heads-and-kv-representations","target":"kv-cache-and-paged-attention","label":"KV 표현 → 캐시 용량"},
+  {"source":"attention-heads-and-kv-representations","target":"long-context-sparse-attention","label":"MLA와 DSA의 결합"},
+  {"source":"attention-heads-and-kv-representations","target":"attention-kernels-and-backends","label":"헤드 구성에 맞는 커널"},
+  {"source":"long-context-sparse-attention","target":"long-context-serving-and-kv-memory","label":"Indexer · top-k · KV 읽기 비용"},
+  {"source":"linear-and-hybrid-attention","target":"kv-cache-and-paged-attention","label":"반복 상태와 토큰별 KV 비교"},
+  {"source":"convergence-as-iterative-refinement","target":"iterative-generation-serving","label":"반복 상태의 실행 계약"},
+  {"source":"attention-kernels-and-backends","target":"memory-bandwidth-latency","label":"메모리 IO와 타일링"},
+  {"source":"long-context-serving-and-kv-memory","target":"disaggregated-prefill-decode","label":"긴 입력의 단계 분리"},
+  {"source":"prefix-caching","target":"long-context-serving-and-kv-memory","label":"긴 prefix 재사용"},
+  {"source":"npu-friendly-quantization","target":"onnx-runtime-qnn","label":"양자화 그래프의 실행"},
+  {"source":"server-npu-serving","target":"rack-scale-hardware-and-networking","label":"장치 간 연결과 collective"},
+  {"source":"ryzen-ai-oga","target":"cloud-vs-edge-inference-tradeoffs","label":"엣지의 hybrid 실행"},
+  {"source":"openvino-npu","target":"cloud-vs-edge-inference-tradeoffs","label":"로컬 LLM 실행"},
+  {"source":"attention-kernels-and-backends","target":"benchmarking-and-observability","label":"백엔드 성능 비교"},
+  {"source":"iterative-model-evaluation-and-adoption","target":"benchmarking-and-observability","label":"품질과 goodput 평가"}
+]

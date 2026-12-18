@@ -45,8 +45,8 @@
 - structured outputs 요구가 붙을 때 local validator와 cloud repair의 경계를 어떻게 설계해야 하는지 제안하라.
 
 ## 정답 및 해설
-- 객관식 1 정답: 3. 이번 챕터는 structured outputs를 직접 문서화한 출처가 없으므로 인프라 maturity를 판정하지 않고, validation과 routing 비용을 늘리는 제품 요구 신호로 다룬다.
-- 객관식 2 정답: 2. vLLM 문서는 prefill/decode 분리를 공식 기능으로 제시하고 있고, 긴 prompt workload에서 병목 위치가 분명하기 때문에 `주류 진입`으로 분류했다. [S1]
+- 객관식 1 정답: 3. 공식 문서는 structured outputs와 tool calling을 직접 다루지만, 이 챕터에서는 하드웨어 성숙도가 아니라 제약 decoding, validation과 routing 비용을 만드는 제품 요구 신호로 분류한다. [S13][S14]
+- 객관식 2 정답: 2. 긴 prompt workload에서 병목 위치가 분명하고 prefill/decode 분리가 공식 기능으로 다뤄지기 때문이다. 다만 vLLM의 해당 문서에는 experimental 표시가 남아 있어 특정 구현의 운영 성숙도와 설계 패턴의 채택 신호를 구분해야 한다. [S1]
 - 객관식 3 정답: 3. 한 기기 데모 성공만으로는 범용 채택 신호가 되지 않는다. 2026년 on-device 채택 여부는 coverage와 fallback 가시성까지 확인해야 한다. [S3][S4][S6]
 - 짧은 서술형 1 예시: structured outputs가 들어오면 생성 시간만으로 끝나지 않고 schema 검증과 오류 복구 시간이 추가된다. local 경로에서 형식 검증이나 repair가 불안정하면 cloud나 다른 장치 경로로 우회해야 하므로 `T_{\mathrm{route}}`가 커지고, 그 결과 latency budget과 hybrid/cloud 선택 압력이 함께 올라간다. 이 해석은 prefill/decode 병목 [S1][S2]과 fallback/offload 경계 [S3][S4][S5][S6]를 연결한 수업용 추론이다.
 - 짧은 서술형 2 예시: 채택 신호로는 `provider/runtime surface가 공식 문서로 정리돼 있다`, `fallback 로그를 계측할 수 있다`를 들 수 있다 [S3][S4][S6]. 실험 신호로는 `한 SKU 데모 성공을 범용 호환성으로 확대 해석한다`를 들 수 있다. 전자는 반복 가능한 운영 절차를 만들 수 있지만, 후자는 재현성과 관측성이 부족하다.

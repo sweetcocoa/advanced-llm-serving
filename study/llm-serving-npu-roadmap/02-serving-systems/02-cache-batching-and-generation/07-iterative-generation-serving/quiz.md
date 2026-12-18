@@ -1,7 +1,7 @@
 # 반복 생성 모델의 서빙과 런타임 퀴즈
 
 ## 객관식 1
-2026-08-12 기준 vLLM의 DiffusionGemma 지원에 대한 설명으로 가장 정확한 것은 무엇인가?
+vLLM의 DiffusionGemma 지원에 대한 설명으로 가장 정확한 것은 무엇인가?
 
 1. 별도 Python loop가 vLLM API 앞에서 동작할 뿐 scheduler와는 통합되지 않는다.
 2. Model Runner V2의 `ModelState`와 diffusion sampler를 사용하고 기존 speculative decoding data path를 재사용하는 native 지원이다.
@@ -57,10 +57,10 @@ Continuous depth batching이 일반 token-level continuous batching과 다른 �
 4. diffusion canvas만 처리하기 때문이다.
 
 ## 객관식 8
-2026년 8월 14일 공식 자료에 근거한 엔진 지원 설명으로 가장 정확한 것은 무엇인가?
+2026년 12월 18일 공식 자료에 근거한 엔진 지원 설명으로 가장 정확한 것은 무엇인가?
 
 1. TensorRT-LLM의 image/video diffusion beta는 text dLLM native 지원과 같은 기능이다.
-2. SGLang은 LLaDA2.x를 지원하지만 roadmap의 모든 최적화가 완료됐다고 단정할 수는 없다.
+2. vLLM은 Nemotron Labs Diffusion도 지원하며, SGLang의 모델별 구현과 roadmap의 미완료 최적화를 구분해야 한다.
 3. LMDeploy에 SDAR가 있으므로 모든 masked diffusion checkpoint가 자동 지원된다.
 4. vLLM의 `DiffusionConfig`만 있으면 모델별 `ModelState`가 필요 없다.
 
@@ -100,7 +100,7 @@ Ouro와 Huginn을 같은 adaptive-depth endpoint에서 운영한다고 가정하
 - 객관식 5 정답: 2. dLLM refresh prefill을 임의로 chunking하기 어렵기 때문에 budget이 찰 때까지 이월한다. 진행 중 decode를 우선하면서도 prefill starvation을 막는 장치다. [S13]
 - 객관식 6 정답: 3. Archer는 언제 바뀔지 모르는 response 전체를 current하게 유지하고, identity가 고정된 prompt state만 제한된 기간 재사용한다. generation이 anchor에서 멀어지면 prompt도 refresh한다. [S14]
 - 객관식 7 정답: 2. depth-adaptive model은 한 token의 forward 내부에서도 exit가 발생한다. CDB는 loop iteration을 scheduling 단위로 만들고 prelude/coda 같은 boundary stage를 별도 queue에서 처리한다. [S16]
-- 객관식 8 정답: 2. SGLang의 architecture tracker와 roadmap은 LLaDA2.x 실행 경로와 완료·진행 중인 최적화를 함께 보여 준다. LMDeploy의 SDAR 지원은 모델 범위가 있고, TensorRT-LLM의 diffusion beta는 공식 표에서 image/video generation을 뜻한다. [S20][S21][S22][S23]
+- 객관식 8 정답: 2. vLLM의 공식 모델 표는 Nemotron Labs Diffusion을 포함하고 SGLang의 release note와 roadmap은 구현과 계획을 구분하게 해 준다. LMDeploy의 SDAR 지원은 모델 범위가 있고, TensorRT-LLM의 diffusion beta는 공식 표에서 image/video generation을 뜻한다. [S20][S21][S22][S23][S24]
 - 짧은 서술형 1 예시: vLLM은 Ouro를 fixed depth로 실행할 수 있지만 현재 adaptive exit를 살리는 scheduler를 제공하지 않는다. adaptive exit는 token이 서로 다른 recurrent depth에서 나가야 한다. 기존 scheduler가 full forward 경계에서만 batch를 바꾸면 먼저 끝난 token의 계산 slot을 즉시 회수할 수 없다. [S5][S16]
 - 짧은 서술형 2 예시: bidirectional attention에서는 response token 하나가 바뀌면 다른 response와 prompt representation의 K/V도 영향을 받는다. AR처럼 과거 K/V가 영구히 exact하다고 볼 수 없으므로 cache 기반 방법은 일정한 refresh와 staleness 관리가 필요하다. [S7][S9][S14]
 - 짧은 서술형 3 예시: 1,100 TPS는 LLaDA-MoE, batch 1 HumanEval, 8x H800이라는 저자 조건의 결과다. production traffic의 arrival distribution, streaming/cancellation, p99 latency를 측정하지 않는다. speed-only script와 품질 평가는 분리돼 있으므로 동일 output quality도 별도 확인해야 한다. [S11][S12]

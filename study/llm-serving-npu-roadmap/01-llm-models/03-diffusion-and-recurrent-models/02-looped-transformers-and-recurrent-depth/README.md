@@ -10,8 +10,8 @@ visuals:
   formulas: 6
   mermaid: 3
   external_images: 1
-updated_at: "2026-08-14"
-source_count: 16
+updated_at: "2026-12-18"
+source_count: 19
 ---
 
 # Looped Transformer와 Recurrent Depth
@@ -233,14 +233,14 @@ $$
 
 **학습자:** 그 논문의 adaptive exit gate가 중간 state를 고르면 앞의 loop만 실행한 것 아닙니까?
 
-**교수자:** 아닙니다. 해당 실험의 gate는 모든 recurrent step을 실행한 뒤 어느 step의 출력을 prediction state로 쓸지 선택합니다. 선택된 exit step은 **예측에 사용한 깊이**이지 **실제로 실행을 멈춘 깊이**가 아닙니다 [S16]. 중간 state를 고른 것만으로 뒤의 loop 계산이 사라지지 않으므로 wall-clock 절감도 생기지 않습니다. 실제 early exit가 되려면 gate 결정을 실행 도중 내리고, 이후 state update를 건너뛰며, batch에서 먼저 끝난 항목을 처리하는 runtime까지 필요합니다.
+**교수자:** 초기 실험의 full-compute exit-state selection은 모든 recurrent step을 실행하고 prediction state를 고르는 방식이었습니다. 이때 선택 깊이는 실제로 실행을 멈춘 깊이가 아닙니다. 9월 2일 개정판 CHASE는 실제 step 생략까지 연구합니다. Mamba에서는 앞 token의 깊은 상태 갱신을 생략하면 다음 token이 참조할 recurrent state에 빈틈(cache hole)이 생겨 품질이 악화될 수 있습니다. 이를 반영한 추가 학습을 거쳐 저자들은 실험 규모에서 약 절반의 recurrent step을 실행하면서 full-compute 선택에 가까운 성능을 유지했고, compute-bound prefill 조건에서 속도 향상도 측정했습니다. [S16]
 
 | 구분 | 질문 | 모델 결과가 말해 주는 것 | 별도로 검증할 것 |
 | --- | --- | --- | --- |
 | Residual stability [S15] | 같은 branch의 반복 방문이 update를 얼마나 정렬시키는가? | tied-depth에 맞는 scaling 필요성 | 다른 정규화·규모·optimizer로의 전이 |
 | Backbone extension [S16] | recurrence가 attention-only 구조에 한정되는가? | Mamba와 hybrid에서도 적용 가능 | 실제 LM 품질과 hardware efficiency |
 | Exit-state selection [S16] | 어느 반복 state가 예측에 좋은가? | 중간 state 선택으로 품질 개선 가능 | 실행 step 감소 여부 |
-| True early exit | 뒤의 반복을 실제 생략할 수 있는가? | 위 선택 실험만으로는 입증되지 않음 | online gate, state/KV 처리, wall-clock latency |
+| True early exit [S16] | 뒤의 반복을 실제 생략할 수 있는가? | CHASE의 cache-hole 적응으로 실제 생략 실험 | 모델 규모, online gate, state/KV 처리, 다른 workload에서의 지연 |
 
 ### Part 11. SCSE와 2026년 8월의 상태 동역학
 **교수자:** looped Transformer의 공유 block은 반복마다 다른 hidden-state 분포를 만납니다. additive input injection 구조에서는 원 입력에서 만든 신호를 매 step 다시 넣기도 합니다. 이때 기준 상태에서조차 shared transition이 계속 상태를 밀어내면, 반복 외삽이 불안정해질 수 있습니다.
@@ -277,7 +277,19 @@ flowchart LR
     U --> S["2026 SCSE"]
 ```
 
-**학습자:** 2026년 8월 14일 기준으로 이 계보의 가장 방어적인 결론은 무엇입니까?
+### Part 12. 2026년 11~12월: 어떤 표현을 다음 반복에 넘길까
+
+**학습자:** 같은 block을 반복하더라도 이전 loop의 출력을 그대로 넘길 필요는 없겠네요?
+
+**교수자:** 그렇습니다. ARLoop는 residual stream에 모든 층의 출력을 단순 누적하는 대신, 이전 깊이의 표현에 attention을 적용해 필요한 표현을 다시 읽습니다. 깊이 방향 sliding window도 실험했고, 1.2B 모델을 0.5T token과 3회 recurrence로 사전학습한 결과를 보고했습니다. 이 window는 sequence 위치가 아니라 **이전 layer/loop 출력의 범위**입니다. 해당 연구의 benchmark 결과를 모든 규모의 looped 모델에 일반화하지는 않습니다. [S17]
+
+12월 11일 개정된 Rectified Looped Transformer(RLT)는 반대로 현재 state와 block의 prediction을 반복별 보간 비율로 섞는 feedback을 설계합니다. 추가 학습 파라미터 없이 state norm과 perturbation의 증폭을 제어하려는 방법입니다. 이론적 bound에는 가정이 있으며, 더 매끄러운 trajectory가 항상 정답에 도달한다는 보장은 없습니다. [S18]
+
+**학습자:** 이전 토큰의 모든 loop별 KV를 저장하면 이점이 사라질 수 있는데요.
+
+**교수자:** Looped CED는 global KV를 생성하는 causal encoder의 공유 block을 반복하고, decoder는 그 KV를 읽는 비대칭 구조를 사용합니다. 학습 중 각 round가 같은 깊이의 과거 KV를 보되, 확률적으로 반복 횟수를 바꿔 후기 state의 안정화를 유도합니다. 추론에서는 과거 토큰의 마지막 round KV만 남기는 실험에서 작은 모델의 언어 모델링 품질을 유지했습니다. 일반적인 fixed-depth checkpoint에 마지막 KV를 그대로 공유해도 된다는 결론은 아닙니다. 552B DeepSeek 기반의 서빙 실험은 loop 학습을 하지 않은 원 가중치 또는 dummy weight로 비용을 측정한 것이므로, 그 규모에서도 품질을 잃지 않는다는 실증은 아닙니다. [S19]
+
+**학습자:** 2026년 12월 18일 기준으로 이 계보의 가장 방어적인 결론은 무엇입니까?
 
 **교수자:** 네 문장으로 정리할 수 있습니다.
 
@@ -321,8 +333,8 @@ fixed-depth model은 batch의 모든 token에 $R=4$를 적용한다. latency 예
 - LoopFormer와 `Loop, Think, & Generalize`는 추가 loop가 항상 이득이 아니며 trajectory consistency와 overthinking이 핵심 문제임을 보여 준다.
 - DeepLoop는 shared residual branch의 반복 방문을 반영한 scaling이 필요함을 제안하고, Looped Mamba/Hybrid는 recurrent depth를 state-space backbone으로 확장한다 [S15][S16].
 - 좋은 중간 exit state를 찾는 것과 뒤의 recurrent step을 실제로 생략하는 것은 다르다. 후자만 wall-clock 계산 절감이 될 수 있다 [S16].
-- SCSE는 anchor와 deviation을 분리해 반복 상태 동역학을 구조적으로 안정화하려는 2026년 7월의 최신 제안이다.
-- 2026년 8월 14일 현재 recurrent depth는 새로운 LLM scaling axis로 볼 근거가 있지만, production efficiency는 runtime과 함께 측정해야 한다.
+- SCSE와 RLT는 서로 다른 feedback 제약으로 반복 상태 동역학의 안정화를 시도하고, ARLoop는 이전 깊이 표현에 대한 선택적 접근을 설계한다 [S14][S17][S18].
+- 2026년 12월 기준 Looped CED처럼 recurrence와 층·round 간 KV 공유를 공동 설계하는 연구도 등장했다. production efficiency는 품질 및 runtime과 함께 측정해야 한다 [S19].
 
 ## 복습 체크리스트
 - physical layer 수와 recurrent depth를 분리해 모델 계산량을 설명할 수 있는가?
@@ -334,7 +346,7 @@ fixed-depth model은 batch의 모든 token에 $R=4$를 적용한다. latency 예
 - MoR, Ouro, LoopFormer의 adaptive computation 방식 차이를 말할 수 있는가?
 - LOTUS의 latent가 왜 unsupervised emergent CoT의 증거는 아닌지 설명할 수 있는가?
 - DeepLoop가 physical depth 외에 parameter visit를 세는 이유를 설명할 수 있는가?
-- Looped Mamba의 exit-state selection이 실제 early exit가 아닌 이유를 설명할 수 있는가?
+- Looped Mamba의 full-compute exit-state selection과 CHASE의 실제 early exit를 구별하고 cache hole을 설명할 수 있는가?
 - overthinking과 SCSE의 zero-deviation anchor가 서로 다른 문제를 다룬다는 점을 설명할 수 있는가?
 
 ## 참고 이미지
@@ -360,4 +372,7 @@ fixed-depth model은 batch의 모든 token에 $R=4$를 적용한다. latency 예
 | [S13] | Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers | Fan et al. | 2026-06-30 | [https://arxiv.org/abs/2606.31779](https://arxiv.org/abs/2606.31779) | LOTUS의 병렬 latent supervision과 explicit-CoT 비교 |
 | [S14] | Looped Transformers with Source-Centered State Evolution | Kim et al. | 2026-07-30 | [https://arxiv.org/abs/2607.27656](https://arxiv.org/abs/2607.27656) | anchor-preserving recurrence와 반복 상태 동역학 |
 | [S15] | DeepLoop: Depth Scaling for Looped Transformers | Li et al. | 2026-07-15 | [https://arxiv.org/abs/2607.13491](https://arxiv.org/abs/2607.13491) | tied-depth parameter visit를 반영한 residual scaling과 학습 안정성 |
-| [S16] | Looped State-Space Language Models with Adaptive Exit-State Selection | Yu et al. | 2026-07-11 | [https://arxiv.org/abs/2607.10110](https://arxiv.org/abs/2607.10110) | Looped Mamba/Hybrid와 exit-state selection의 실행 경계 |
+| [S16] | CHASE: Cache-Hole-Adapted Skip Exit for Looped State-Space Language Models | Yu et al. | 2026-07-11, v2 2026-09-02 | [https://arxiv.org/abs/2607.10110v2](https://arxiv.org/abs/2607.10110v2) | Looped Mamba/Hybrid의 exit-state selection 및 실제 skip 적응 |
+| [S17] | ARLoop: Fully-Open Pre-trained Looped Transformers with Attention Residuals | Yao et al. | 2026-11-03 | [https://arxiv.org/abs/2611.05234](https://arxiv.org/abs/2611.05234) | 이전 깊이 표현의 선택적 결합과 looped LM 사전학습 |
+| [S18] | Rectified Looped Transformer | Li et al. | 2026-11-12, v3 2026-12-11 | [https://arxiv.org/abs/2611.16265v3](https://arxiv.org/abs/2611.16265v3) | interpolation feedback과 상태 안정성 |
+| [S19] | Looping Deeper Without Growing the KV Cache: Recurrent Depth for Causal Encoder-Decoders | Leng et al. | 2026-11-09 | [https://arxiv.org/abs/2611.13378](https://arxiv.org/abs/2611.13378) | encoder loop, stochastic depth, 마지막 round KV 공유 |

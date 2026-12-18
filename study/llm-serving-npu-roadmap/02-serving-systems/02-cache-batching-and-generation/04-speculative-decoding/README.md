@@ -10,14 +10,18 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
-source_count: 6
+updated_at: "2026-12-18"
+source_count: 8
 ---
 
 # Speculative Decoding
 
 ## 수업 개요
 이 챕터는 "더 작은 모델이 먼저 몇 토큰을 써 보고, 큰 모델이 그 묶음을 한 번에 검사한다"는 speculative decoding의 운영 관점을 다룬다. 핵심 질문은 알고리즘 자체보다 단순하다. `draft model을 한 번 더 돌리는 비용`보다 `target model 호출 횟수를 줄여 얻는 이익`이 더 큰가, 그리고 그 차이를 좌우하는 승인율이 workload마다 어떻게 달라지는가다 [S4]. 2026년 기준 serving 엔진은 speculative decoding을 별도 backend 기능으로 드러내는 흐름이며, 동시에 structured outputs와 tool calling 같은 제약된 decoding 경로와 함께 운영해야 한다 [S4][S5][S6]. 그래서 이 주제는 "속도 꼼수"가 아니라 route별 정책 설계 문제다.
+
+**교수자:** 여기서 draft와 target은 논리적 역할입니다. 별도 engine 두 개가 필수라는 뜻은 아닙니다. TensorRT-LLM 1.3의 release note는 Eagle3, MTP-Eagle, Draft-Target의 별도 draft-engine 경로를 제거하고 drafter를 submodule로 둔 one-model 구현을 사용한다고 명시합니다. 기존 옵션을 그대로 복사하지 말고 설치 버전의 설정과 지원 조합을 확인해야 합니다. DFlash처럼 target hidden state를 이용해 여러 draft token을 준비하는 방식도 있으므로 비용식의 draft 항은 실제 제안 경로의 비용으로 읽습니다. [S4][S7]
+
+**교수자:** 12월 3일 DStreamer 논문은 target KV를 공유하는 단일 pass diffusion adapter를 제안합니다. AR verification을 유지하므로 text dLLM endpoint와 구분해야 합니다. 별도 draft KV의 절감과 높은 concurrency에서의 acceptance를 분석한 연구이며, 엔진 기본 기능이나 일반적인 처리량 보장으로 읽지 않습니다. [S8]
 
 ## 학습 목표
 - speculative decoding이 `draft 제안 -> target 검증 -> 승인/rollback` 흐름으로 decode latency를 줄이는 원리를 설명할 수 있다.
@@ -212,6 +216,8 @@ flowchart TD
 | [S1] | Disaggregated Prefill V1 | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill.html | speculative decoding과 prefill/decode 자원 분리의 우선순위 비교 |
 | [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | decode 병목과 자원 배치 전략을 함께 설명하기 위한 비교 축 |
 | [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html | prefix caching, KV cache reuse, speculative decoding의 역할 구분 |
-| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html | draft-target 검증 구조와 승인율 tradeoff의 핵심 근거 |
+| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-12-18 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.3.0/features/speculative-decoding.html | draft-target 검증 구조와 승인율 tradeoff의 핵심 근거 |
 | [S5] | Structured Outputs | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/structured_outputs.html | 형식 제약이 speculative decoding 승인율에 주는 영향 설명 |
 | [S6] | Tool Calling | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/tool_calling.html | tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명 |
+| [S7] | TensorRT-LLM Release Notes | NVIDIA | 2026-12-18 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/release-notes.html | legacy two-model speculative 실행 제거 및 one-model 경로 확인 |
+| [S8] | DStreamer: Acceptance-Aligned Diffusion Streaming for High-Throughput Serving and Online RLVR | Bhendawade et al. | 2026-12-03 | https://arxiv.org/abs/2612.04814 | target KV를 공유하는 diffusion drafter 연구 |

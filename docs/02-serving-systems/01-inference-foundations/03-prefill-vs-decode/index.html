@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="prefill-vs-decode" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Inference Foundations</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:prefill-vs-decode">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Inference Foundations</a>
+        </nav>
         <h1>Prefill vs Decode</h1>
         <p class="hero-summary">이번 챕터는 &quot;모델이 응답한다&quot;를 두 조각으로 잘라 보는 수업이다. 사용자가 보낸 입력 전체를 읽어 상태를 만드는 구간이 prefill , 그 상태를 바탕으로 다음 토큰을 한 개씩 이어 붙이는 반복 구간이 decode 다. 둘을 분리해서 보면 왜 어떤 서비스는 첫 글자가 늦고, 어떤 서비스는 시작은 빠른데 길게 생성할수록 답답해지는지 설명할 수 있다. vLLM 계열 자료는 serving 효율을 메모리 관리와 스케줄링 관점에서 다루고 <sup class="citation-ref"><a href="#source-s1" title="Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 핵심 근거 | serving 효율을 메모리 관리와 KV cache 관점에서 설명하는 기본 자료" aria-label="[S1] Efficient Memory Management for Large Language Model Serving with PagedAttention 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Efficient Memory Management for Large Language Model Serving with PagedAttention</strong><span>핵심 근거</span><span>vLLM authors / arXiv</span><em>serving 효율을 메모리 관리와 KV cache 관점에서 설명하는 기본 자료</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="vLLM Documentation | vLLM project | 핵심 근거 | batching, scheduler, cache 관리가 실제 serving 엔진 기능으로 어떻게 연결되는지 확인하는 자료" aria-label="[S2] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>batching, scheduler, cache 관리가 실제 serving 엔진 기능으로 어떻게 연결되는지 확인하는 자료</em></span></a></sup>, NVIDIA TensorRT LLM 자료는 KV cache 재사용과 분리형 serving이 이 문제를 어떻게 운영 설계로 연결하는지 보여 준다 <sup class="citation-ref"><a href="#source-s3" title="KV Cache Reuse | NVIDIA TensorRT LLM | 핵심 근거 | 반복 prefix 재사용이 prefill 비용 절감과 연결되는 이유를 설명하는 자료" aria-label="[S3] KV Cache Reuse 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] KV Cache Reuse</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>반복 prefix 재사용이 prefill 비용 절감과 연결되는 이유를 설명하는 자료</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="Disaggregated Serving | NVIDIA TensorRT LLM | 핵심 근거 | prefill 과 decode 를 별도 자원 정책으로 다루는 분리형 serving 배경을 설명하는 자료" aria-label="[S4] Disaggregated Serving 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Disaggregated Serving</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill 과 decode 를 별도 자원 정책으로 다루는 분리형 serving 배경을 설명하는 자료</em></span></a></sup>.</p>
       </div>
@@ -169,6 +174,7 @@ $$</div>
       <a class="pager-link" href="../02-memory-bandwidth-latency/"><span>이전</span><strong>Memory, Bandwidth, Latency</strong></a>
       <a class="pager-link" href="../04-llm-inference-metrics/"><span>다음</span><strong>LLM Inference Metrics</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/">Memory, Bandwidth, Latency</a></li><li><a href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/">Transformer Inference</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/">LLM Inference Metrics</a></li><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/">KV Cache and PagedAttention</a></li><li><a href="../../../02-serving-systems/03-distributed-serving/01-disaggregated-prefill-decode/">Disaggregated Prefill/Decode</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -181,7 +187,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

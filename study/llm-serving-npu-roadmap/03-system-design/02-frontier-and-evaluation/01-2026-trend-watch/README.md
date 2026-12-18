@@ -10,14 +10,14 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-06-16"
-source_count: 15
+updated_at: "2026-12-18"
+source_count: 19
 ---
 
 # 2026 Trend Watch
 
 ## 수업 개요
-이 챕터는 2026년 7월 14일 기준 공식 문서, 벤더 기술 블로그, 공개 프로젝트 자료를 바탕으로, 무엇이 반복 가능한 운영 패턴이 되었고 무엇이 아직 실험 신호에 머무는지 가르는 수업이다. 3월 버전의 중심축은 cloud 쪽의 `prefill/decode 분리` [S1], decode 가속 카드인 `speculative decoding` [S2], 그리고 on-device 쪽의 `provider 기반 NPU offload`와 `hybrid execution` [S3][S4][S5][S6]이었다. 2026년 상반기 보강 이후에는 여기에 `KV transfer/NIXL`, `rack-scale topology`, `wide expert parallel`, `topology-aware scheduling`, `facility-aware throughput`을 추가한다 [S7][S8][S9][S10][S11][S12]. `structured outputs`는 여전히 별도 하드웨어 기술로 분류하지 않는다. 다만 vLLM은 JSON Schema·grammar 기반 structured outputs와 schema-constrained tool calling을 serving 기능으로 제공한다 [S13][S14]. 따라서 이것은 제품 계약이면서도 decode 제약, 스키마 컴파일, 업무 규칙 검증의 비용을 수반하는 serving 요구다.
+이 챕터는 2026년 12월 18일 기준 공식 문서, 벤더 기술 블로그, 공개 프로젝트 자료를 바탕으로, 무엇이 반복 가능한 운영 패턴이 되었고 무엇이 아직 실험 신호에 머무는지 가르는 수업이다. 3월 버전의 중심축은 cloud 쪽의 `prefill/decode 분리` [S1], decode 가속 카드인 `speculative decoding` [S2], 그리고 on-device 쪽의 `provider 기반 NPU offload`와 `hybrid execution` [S3][S4][S5][S6]이었다. 2026년 상반기 보강 이후에는 여기에 `KV transfer/NIXL`, `rack-scale topology`, `wide expert parallel`, `topology-aware scheduling`, `facility-aware throughput`을 추가한다 [S7][S8][S9][S10][S11][S12]. `structured outputs`는 여전히 별도 하드웨어 기술로 분류하지 않는다. 다만 vLLM은 JSON Schema·grammar 기반 structured outputs와 schema-constrained tool calling을 serving 기능으로 제공한다 [S13][S14]. 따라서 이것은 제품 계약이면서도 decode 제약, 스키마 컴파일, 업무 규칙 검증의 비용을 수반하는 serving 요구다.
 
 ## 학습 목표
 - 2026년 기술을 `채택 신호`, `실험 신호`, `비분류 요구 신호`로 구분할 수 있다.
@@ -125,7 +125,7 @@ sequenceDiagram
 **교수자:** 정확합니다. 그래서 이것을 인프라 기술 목록에 넣기보다, 인프라 선택을 밀어붙이는 제품 요구 신호로 읽는 겁니다.
 
 ### Part 3. Cloud에서 2026년 주류에 가까운 것은 병목 분리가 보이는 기술이다
-**교수자:** cloud 쪽에서 2026년 주류에 가장 가까운 신호는 `prefill과 decode를 다른 문제로 본다`는 점입니다. vLLM이 disaggregated prefill을 별도 기능으로 다루는 것은, 긴 문맥 서비스에서 prefill이 독립 병목으로 취급된다는 뜻입니다 [S1].
+**교수자:** cloud 쪽에서 2026년 주류에 가장 가까운 신호는 `prefill과 decode를 다른 문제로 본다`는 점입니다. vLLM이 disaggregated prefill을 별도 기능으로 다루는 것은, 긴 문맥 서비스에서 prefill이 독립 병목으로 취급된다는 뜻입니다. 다만 12월 공식 문서에도 experimental 표시가 남아 있으므로 구조의 채택 신호와 특정 connector/engine의 배포 성숙도를 구별해야 합니다 [S1].
 
 **학습자:** 어떤 상황에서 그게 진짜 채택 신호가 되나요?
 
@@ -209,6 +209,21 @@ sequenceDiagram
 
 **교수자:** 여기서 중요한 것은 Dynamo를 무조건 채택하라는 뜻이 아니다. control plane이라는 학습 단위를 별도로 두자는 뜻이다. serving 엔진의 kernel 최적화와 routing 정책을 분리하면, "왜 cache hit인데도 p95가 높지?", "왜 같은 OpenAI 호환 API가 backend마다 다른가?" 같은 운영 질문을 더 정확히 다룰 수 있다 [S15].
 
+### Part 5-3. 2026년 하반기: 생성 방식과 backend의 변경을 구분한다
+
+**학습자:** native dLLM 지원, NPU GA, 새로운 attention backend는 모두 주류 진입 신호인가요?
+
+**교수자:** 범위를 따로 적어야 합니다. vLLM의 공식 모델 표는 DiffusionGemma와 Nemotron Labs Diffusion을 포함합니다. 후자는 동일 checkpoint의 AR mode도 제공하지만 sampler와 품질 조건을 고정하지 않으면 serving 비교가 아닙니다. [S16] attention backend는 장치, KV dtype과 mask에 따라 다르고 MLA의 prefill/decode 선택도 분리됩니다. [S17]
+
+| 하반기 변화 | 채택 판단 | 먼저 확인할 것 |
+| --- | --- | --- |
+| vLLM text dLLM [S16] | 모델별 엔진 통합 신호 | step·commit·cancel·stable-final latency, 품질 |
+| attention backend 선택 [S17] | 기능 조합별 채택 후보 | 실제 kernel, KV layout, mask, p99 |
+| TensorRT-LLM PyTorch-only [S18] | legacy engine 배포의 migration 요구 | checkpoint 직접 로드, 지원 feature, graph 및 throughput 회귀 |
+| vLLM Neuron GA [S19] | Trn2/Trn3의 공식 채택 신호 | native PyTorch, compiler artifact, 모델·하드웨어별 기능 조합 |
+
+**교수자:** GA는 모든 모델과 기능 조합의 SLA 보장이 아니며, dLLM 모델 목록도 모든 반복 생성 정책의 범용 지원을 의미하지 않습니다. 위의 변화는 도입 후보를 넓히되, 동일 trace와 품질에서 각각 검증하도록 만드는 신호입니다.
+
 ### Part 6. 두 가지 사례로 최종 점검하자
 **교수자:** 첫 번째 사례는 `규정 점검 API`입니다. 입력은 길고, 출력은 짧은 JSON Schema 객체입니다. 여기서 채택 신호는 prefill 병목, 제약 decode 비용, 업무 규칙 검증 실패를 분리해 계측하는지입니다. 실험 신호는 "JSON이 필요하니 decode 최적화부터"라고 단정하는 태도예요. 이런 서비스는 구조화 출력 요구가 강해도, 실제 시스템 병목은 여전히 prefill일 수 있습니다 [S1][S13].
 
@@ -240,6 +255,7 @@ sequenceDiagram
 - on-device에서는 provider 기반 NPU offload와 hybrid execution이 `주류 진입`에 가깝지만, 여전히 coverage와 fallback 계측이 핵심이다 [S3][S4][S5][S6].
 - 2026년 상반기 추가 신호는 serving이 rack-scale topology, KV transfer, NIXL/RDMA, expert parallel placement, power/cooling headroom을 함께 다루는 방향으로 이동했다는 점이다 [S7][S8][S9][S10][S11][S12].
 - 2026년 7월에는 KV-aware routing, SLA-based planning, request migration처럼 여러 engine/backend 위에서 요청과 KV 상태를 조율하는 `control plane`을 별도 판단 층으로 보는 것이 유용하다 [S15].
+- 하반기에는 생성 방식의 native 통합과 backend migration, Neuron GA를 서로 다른 채택 신호로 분리한다. [S16][S17][S18][S19]
 - structured outputs는 이번 챕터에서 `비분류인 제품 요구 신호`다. serving 기능으로는 직접 문서화되어 있지만 [S13][S14], 하드웨어 maturity 판정은 유보한다. 대신 제약 decode, 업무 검증, 예외 복구 경로를 설계하게 만드는 압력으로 해석한다.
 - 03 챕터의 실전 포인트는 벤더 목록이 아니라 `체크리스트`: 병목 계측, fallback 가시성, validator 경계, cloud escalation 조건이다.
 
@@ -263,7 +279,7 @@ sequenceDiagram
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
 | --- | --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefill V1 | vLLM project | 2026-03-08 (accessed) | [https://docs.vllm.ai/en/latest/features/disagg_prefill.html](https://docs.vllm.ai/en/latest/features/disagg_prefill.html) | prefill/decode 분리를 2026년 cloud 채택 신호로 설명하기 위해 사용 |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/stable/features/disagg_prefill/](https://docs.vllm.ai/en/stable/features/disagg_prefill/) | prefill/decode 분리를 2026년 cloud 채택 신호로 설명하기 위해 사용 |
 | [S2] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html](https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html) | speculative decoding을 선별 도입 카드로 분류하기 위해 사용 |
 | [S3] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | provider 기반 NPU offload와 fallback 가시성 논의를 뒷받침하기 위해 사용 |
 | [S4] | Windows ML overview | Microsoft Learn | 2026-03-08 (accessed) | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview) | on-device runtime surface와 배포 범위 논의를 설명하기 위해 사용 |
@@ -278,3 +294,7 @@ sequenceDiagram
 | [S13] | Structured Outputs | vLLM project | 2026-07-14 (accessed) | [https://docs.vllm.ai/en/stable/features/structured_outputs/](https://docs.vllm.ai/en/stable/features/structured_outputs/) | JSON Schema·grammar 기반 제약 디코딩과 structured-output backend를 설명 |
 | [S14] | Tool Calling | vLLM project | 2026-07-14 (accessed) | [https://docs.vllm.ai/en/stable/features/tool_calling/](https://docs.vllm.ai/en/stable/features/tool_calling/) | named/required/strict 모드별 schema-constrained tool calling과 schema compile cache를 설명 |
 | [S15] | Feature Matrix | NVIDIA Dynamo Documentation | 2026-07-14 (accessed) | [https://docs.dynamo.nvidia.com/dynamo/dev/resources/feature-matrix](https://docs.dynamo.nvidia.com/dynamo/dev/resources/feature-matrix) | SGLang, TensorRT-LLM, vLLM의 control-plane 기능 지원 차이와 backend별 운영 경계를 설명 |
+| [S16] | vLLM Supported Models | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/v0.35.0/models/supported_models/](https://docs.vllm.ai/en/v0.35.0/models/supported_models/) | text dLLM 모델별 지원 및 Nemotron AR mode |
+| [S17] | Attention Backend Feature Support | vLLM project | 2026-12-18 (accessed) | [https://docs.vllm.ai/en/v0.35.0/design/attention_backends/](https://docs.vllm.ai/en/v0.35.0/design/attention_backends/) | hardware·mask·KV dtype별 backend 선택 |
+| [S18] | Migration Guide: TensorRT Backend Removed | NVIDIA | 2026-12-18 (accessed) | [https://nvidia.github.io/TensorRT-LLM/latest/legacy/tensorrt-backend-removal.html](https://nvidia.github.io/TensorRT-LLM/latest/legacy/tensorrt-backend-removal.html) | PyTorch-only 경로와 legacy engine migration |
+| [S19] | vLLM Neuron Release Notes | AWS Neuron | 2026-11-30 | [https://awsdocs-neuron.readthedocs-hosted.com/en/v2.34.0/release-notes/components/vllm-neuron.html](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.34.0/release-notes/components/vllm-neuron.html) | GA 및 native PyTorch 경로 전환 |

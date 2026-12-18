@@ -10,8 +10,8 @@ visuals:
   formulas: 2
   mermaid: 3
   external_images: 0
-updated_at: "2026-08-14"
-source_count: 7
+updated_at: "2026-12-18"
+source_count: 10
 ---
 
 # 서버급 NPU 서빙: Neuron과 Ascend
@@ -19,7 +19,7 @@ source_count: 7
 ## 수업 개요
 NPU를 노트북의 저전력 offload 장치로만 이해하면 서버급 NPU의 핵심을 놓친다. AWS Trainium/Inferentia와 Huawei Ascend 계열에서는 한 모델을 여러 device와 node에 배치하고, tensor/expert parallel collective를 실행하며, graph capture와 compiled artifact를 운영해야 한다. 이때 질문은 `CPU에서 몇 개 op를 NPU로 넘겼는가`가 아니라 `어떤 rank topology에서 어떤 collective와 graph가 안정적으로 재현되는가`가 된다. [S1][S2][S3][S4]
 
-2026년 8월 14일 기준 두 대표 경로도 같은 성숙도로 묶으면 안 된다. Neuron 2.31의 `vllm-neuron`은 Trn2/Trn3용 Beta plugin으로 공식 feature와 migration 문서를 제공한다. vLLM Ascend는 자체 compatibility matrix와 model-feature 표를 운영한다. 별도로 vLLM AFD plugin은 NVIDIA GPU와 Ascend NPU에서 Attention과 FFN을 분리하지만, 공식 발표와 repository 모두 experimental임을 명시한다. [S1][S2][S4][S5][S6]
+2026년 12월 18일 기준 두 대표 경로도 같은 성숙도로 묶으면 안 된다. Neuron 2.34에서 `vllm-neuron`은 Trn2/Trn3용 GA plugin이 되었다. [S8][S9] vLLM Ascend는 자체 compatibility matrix와 model-feature 표를 운영한다. 별도로 vLLM AFD plugin은 NVIDIA GPU와 Ascend NPU에서 Attention과 FFN을 분리하지만, 공식 발표와 repository 모두 experimental임을 명시한다. [S1][S2][S4][S5][S6]
 
 ## 학습 목표
 - on-device NPU offload와 server NPU serving의 운영 경계를 구분할 수 있다.
@@ -50,16 +50,16 @@ NPU를 노트북의 저전력 offload 장치로만 이해하면 서버급 NPU의
 | 운영 artifact | model package와 EP 설정 | model shard, compiler artifact, topology, runtime matrix |
 
 ### 2. Neuron은 vLLM control plane과 compiler backend를 묶는다
-**교수자:** Neuron 2.31의 vLLM plugin은 standard `vllm serve`와 OpenAI-compatible API를 제공하면서 Trainium backend를 연결합니다. continuous batching, prefix caching, EAGLE3 speculative decoding, structured output, disaggregated inference가 공식 문서에 정리돼 있습니다. [S1]
+**교수자:** Neuron 2.34의 vLLM plugin은 standard `vllm serve`와 OpenAI-compatible API를 제공하면서 Trainium backend를 연결합니다. continuous batching, prefix caching, EAGLE3 speculative decoding, structured output, disaggregated inference가 공식 문서에 정리돼 있습니다. [S1]
 
 **학습자:** 그렇다면 GPU vLLM과 동일한 배포 image를 써도 됩니까?
 
-**교수자:** 아닙니다. setup guide는 Neuron SDK와 plugin environment를 요구하고, compilation은 XLA/HLO를 거쳐 NEFF를 만듭니다. bucket과 target hardware가 달라지면 artifact도 달라질 수 있습니다. API compatibility와 binary compatibility를 분리해야 합니다. [S1]
+**교수자:** 아닙니다. setup guide는 Neuron SDK와 plugin environment를 요구하고, 2.34에서는 native PyTorch `torch.compile`과 TorchNeuron 경로를 기준으로 compiled artifact를 관리합니다. [S8] bucket과 target hardware가 달라지면 artifact도 달라질 수 있습니다. API compatibility와 binary compatibility를 분리해야 합니다. [S1]
 
 ```mermaid
 flowchart LR
     V["vLLM request and scheduler"] --> P["vllm-neuron plugin"]
-    P --> X["FX / XLA / HLO lowering"]
+    P --> X["torch.compile / TorchNeuron lowering"]
     X --> N["NEFF artifacts"]
     N --> R["Neuron runtime on Trn2/Trn3"]
     T["Topology and buckets"] --> X
@@ -182,13 +182,17 @@ sequenceDiagram
 
 Neuron도 동일합니다. plugin의 feature 목록만으로 승인하지 않고 model compatibility, compiled artifact, EFA/collective와 장애 복구를 함께 확인합니다. AFD는 현재 experimental이므로 일반 runtime upgrade보다 좁은 canary와 명시적인 rollback이 필요합니다. [S1][S5][S6]
 
+**학습자:** 12월에는 서버 NPU의 선택지가 더 늘어났나요?
+
+**교수자:** Neuron 2.34.1의 Trn3 Gen2 Arm host 지원은 아직 collective 알고리즘과 mesh 제한이 있고, SGLang-Neuron 0.2.0은 Public Preview, vLLM Omni Neuron은 Beta입니다. Omni의 영상 diffusion 지원을 text dLLM 지원으로 간주하지 않습니다. [S9] Ascend는 12월 3일 0.34.0rc1과 12월 8일 0.30.0.post2를 별도로 공개했습니다. 후자는 sliding-window KV Pool의 잘못된 cache 공개 및 external KV load 동기화 문제를 수정했으므로 RC와 정식 계열을 구분하고 model/hardware/feature 조합별 회귀 검증을 해야 합니다. [S10]
+
 ## 자주 헷갈리는 포인트
 - server NPU는 on-device offload의 규모만 키운 것이 아니다. distributed rank와 collective가 운영 계약에 들어간다.
 - `vllm serve` 호환은 compiler artifact와 custom op ABI 호환을 보장하지 않는다.
 - model support와 feature 조합 support는 다른 표다. [S4]
 - graph capture는 무조건적인 가속이 아니라 bucket, hit rate, fallback을 포함한 trade-off다. [S7]
 - AFD와 prefill/decode disaggregation은 서로 다른 축의 분리다. [S5]
-- vLLM AFD는 2026-08-14 현재 experimental이다. controlled benchmark를 production SLA로 확대하면 안 된다. [S5][S6]
+- vLLM AFD는 2026-12-18 현재 repository에서도 experimental이다. controlled benchmark를 production SLA로 확대하면 안 된다. [S5][S6]
 
 ## 사례로 다시 보기
 ### 사례 1. Trainium multi-node 서비스
@@ -202,7 +206,7 @@ baseline EP deployment와 AFD canary를 동일한 natural-routing trace로 비�
 
 ## 핵심 정리
 - server NPU serving의 핵심은 distributed topology, collective, graph와 version matrix다.
-- Neuron 2.31 plugin과 vLLM Ascend는 모두 vLLM surface를 제공하지만 compiler/runtime 계약은 서로 다르다. [S1][S2]
+- Neuron 2.34 GA plugin과 vLLM Ascend는 모두 vLLM surface를 제공하지만 compiler/runtime 계약은 서로 다르다. [S1][S2]
 - AFD는 Attention과 FFN을 독립 scaling하지만 communication 경계를 늘리며, 현재 experimental이다. [S5][S6]
 - production 승인은 실행 성공이 아니라 correctness, graph hit, collective p99와 recovery를 포함해야 한다.
 
@@ -216,10 +220,13 @@ baseline EP deployment와 AFD canary를 동일한 natural-routing trace로 비�
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
 | --- | --- | --- | --- | --- | --- |
-| [S1] | vLLM Neuron Plugin Documentation | AWS Neuron | 2026-08-14 (accessed) | [https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/index.html](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/index.html) | Neuron 2.31 plugin 범위, hardware, feature와 migration 경로 |
+| [S1] | vLLM Neuron Plugin Documentation | AWS Neuron | 2026-12-18 (accessed) | [https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/index.html](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/index.html) | Neuron plugin 범위, hardware, feature와 migration 경로 |
 | [S2] | vLLM Ascend Installation | vLLM Ascend project | 2026-08-14 (accessed) | [https://docs.vllm.ai/projects/ascend/en/latest/installation.html](https://docs.vllm.ai/projects/ascend/en/latest/installation.html) | vLLM/CANN/torch-npu compatibility set과 hardware 요구 사항 |
 | [S3] | Neuron Runtime Collective Communication | AWS Neuron | 2026-08-14 (accessed) | [https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/about/collectives.html](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/about/collectives.html) | intra/inter-node collective, NeuronLink와 EFA 구분 |
 | [S4] | vLLM Ascend Supported Models | vLLM Ascend project | 2026-08-14 (accessed) | [https://docs.vllm.ai/projects/ascend/en/latest/user_guide/support_matrix/supported_models.html](https://docs.vllm.ai/projects/ascend/en/latest/user_guide/support_matrix/supported_models.html) | model별 TP/EP/PD/ACL graph feature matrix |
 | [S5] | Announcing vLLM AFD Plugin | vLLM project | 2026-07-23 | [https://vllm.ai/blog/2026-07-23-vllm-afd-plugin](https://vllm.ai/blog/2026-07-23-vllm-afd-plugin) | AFD 구조, CAMP2P/HCCL, ACL graph와 experimental 범위 |
-| [S6] | vLLM AFD Plugin Official Repository | vLLM project | 2026-08-14 (accessed) | [https://github.com/vllm-project/afd-plugin](https://github.com/vllm-project/afd-plugin) | 현재 connector/version/model 제한과 hardware-gated 검증 상태 |
+| [S6] | vLLM AFD Plugin Official Repository | vLLM project | 2026-12-18 (accessed) | [https://github.com/vllm-project/afd-plugin](https://github.com/vllm-project/afd-plugin) | 현재 connector/version/model 제한과 hardware-gated 검증 상태 |
 | [S7] | Graph Mode Guide | vLLM Ascend project | 2026-08-14 (accessed) | [https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/graph_mode.html](https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/graph_mode.html) | Ascend graph capture 실행과 제약 설명 |
+| [S8] | vLLM Neuron Release Notes | AWS Neuron | 2026-11-30 | [https://awsdocs-neuron.readthedocs-hosted.com/en/v2.34.0/release-notes/components/vllm-neuron.html](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.34.0/release-notes/components/vllm-neuron.html) | GA와 native PyTorch compilation |
+| [S9] | AWS Neuron SDK 2.34.1 Release Notes | AWS Neuron | 2026-12-17 | [https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html) | Arm host 지원, SGLang-Neuron preview, Omni Beta와 collective 제약 |
+| [S10] | vLLM Ascend Release Notes | vLLM Ascend project | 2026-12-18 (accessed) | [https://docs.vllm.ai/projects/ascend/en/main/user_guide/release_notes.html](https://docs.vllm.ai/projects/ascend/en/main/user_guide/release_notes.html) | 0.30.0.post2와 0.34.0rc1의 배포 범위 및 KV Pool 수정 |

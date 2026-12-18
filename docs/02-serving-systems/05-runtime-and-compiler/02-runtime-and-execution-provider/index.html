@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="runtime-and-execution-provider" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Runtime and Compiler</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:runtime-and-execution-provider">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Runtime and Compiler</a>
+        </nav>
         <h1>Runtime and Execution Provider</h1>
         <p class="hero-summary">이 챕터의 첫 질문은 세션 생성 시 runtime이 무엇을 확인하고, 이미 있는 artifact를 import할지 새로 compile할지를 어떻게 가르는가 이다. ONNX는 runtime이 읽기 시작하는 공통 입력으로 graph, operator, opset import를 제공하고 <sup class="citation-ref"><a href="#source-s1" title="Open Neural Network Exchange | ONNX | 핵심 근거 | ONNX graph, operator, opset import가 세션 생성의 공통 입력이라는 점을 설명하기 위해 사용" aria-label="[S1] Open Neural Network Exchange 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Open Neural Network Exchange</strong><span>핵심 근거</span><span>ONNX</span><em>ONNX graph, operator, opset import가 세션 생성의 공통 입력이라는 점을 설명하기 위해 사용</em></span></a></sup>, QNN Execution Provider 문서는 provider options, quantized model 제약, dynamic shape 미지원, context binary cache를 세션 표면으로 드러낸다 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | provider/session option, HTP backend 제약, context binary cache, 세션 준비 artifact를 설명하기 위해 사용" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>provider/session option, HTP backend 제약, context binary cache, 세션 준비 artifact를 설명하기 위해 사용</em></span></a></sup>. Qualcomm AI Hub compile examples는 같은 ONNX라도 배포 전에 qnn context binary 나 precompiled qnn onnx 를 만들어 둘 수 있음을 보여 주고 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | qnn context binary , precompiled qnn onnx , device targeted precompile 경로를 설명하기 위해 사용" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>qnn context binary , precompiled qnn onnx , device targeted precompile 경로를 설명하기 위해 사용</em></span></a></sup>, OpenVINO NPU 문서는 compile model(..., &quot;NPU&quot;) , ov::cache dir , device properties, AUTO/HETERO 지원 문맥으로 같은 문제를 다룬다 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | compile model(..., &quot;NPU&quot;) , ov::cache dir , NPU properties, AUTO/HETERO 지원 문맥을 설명하기 위해 사용" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>compile model(..., &quot;NPU&quot;) , ov::cache dir , NPU properties, AUTO/HETERO 지원 문맥을 설명하기 위해 사용</em></span></a></sup>.</p>
       </div>
@@ -176,6 +181,7 @@ $$</div>
       <a class="pager-link" href="../01-onnx-graph-and-lowering/"><span>이전</span><strong>ONNX Graph and Lowering</strong></a>
       <a class="pager-link" href="../03-onnx-runtime-qnn/"><span>다음</span><strong>ONNX Runtime QNN</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/01-onnx-graph-and-lowering/">ONNX Graph and Lowering</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/03-onnx-runtime-qnn/">ONNX Runtime QNN</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/04-windows-ml/">Windows ML 2.x와 Execution Provider 배포</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/05-ryzen-ai-oga/">Ryzen AI OGA: NPU-only와 Hybrid 실행</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/06-openvino-npu/">OpenVINO NPU</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/07-mlir-stablehlo-iree/">MLIR, StableHLO, IREE</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/08-vllm-tensorrt-llm-neuron-comparison/">vLLM, TensorRT-LLM, Neuron 비교</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -188,7 +194,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

@@ -10,8 +10,8 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-08-14"
-source_count: 5
+updated_at: "2026-12-18"
+source_count: 6
 ---
 
 # OpenVINO NPU
@@ -175,6 +175,10 @@ $$
 
 **교수자:** 여기서 핵심은 누가 더 좋으냐가 아닙니다. OpenVINO는 Intel PC에서 NPU target을 검증하고 CPU/GPU/NPU 모드를 같은 toolkit 안에서 비교할 때 가장 자연스럽습니다 [S1][합성]. Intel NPU Acceleration Library는 Intel NPU 활용을 직접 다루는 별도 라이브러리 경로이고 [S2], Windows ML은 OS 레벨 통합 경로입니다 [S4]. 따라서 `정말 NPU에 고정해 되는지부터 보고 싶은 팀`은 OpenVINO 쪽으로, `Windows 앱 통합이 더 앞선 팀`은 Windows ML 쪽으로 질문이 갈라집니다 [S1][S4][합성]. ONNX는 여전히 모델 교환 형식 계층일 뿐이라, 이 선택의 주인공이 아닙니다 [S3].
 
+**학습자:** 2026.5에서 큰 모델도 NPU 지원 목록에 올라왔는데 이전 성능 표를 그대로 써도 됩니까?
+
+**교수자:** 11월 30일 release note는 Gemma-4-26B-A4B, Qwen3-30B-A3B, Qwen3.5-9B 등의 NPU 범위 확장을 안내하지만, Core Ultra Series 1/2의 INT4 Llama-3.2-3B에서는 이전 release보다 느려지는 알려진 이슈도 적고 있습니다. 모델 목록과 성능 개선은 별개입니다. 12월 GenAI guide의 설치 예시는 OpenVINO 2026.5.1과 tokenizer·GenAI 2026.5.1.0 조합이므로 driver, export 설정과 함께 고정해 기존 context budget 및 cold/warm latency를 다시 측정하세요. [S5][S6]
+
 ## 자주 헷갈리는 포인트
 
 - `"NPU"` 직접 지정과 `AUTO`는 같은 뜻이 아니다. 전자는 장치 고정이고, 후자는 장치 선택 정책이다 [S1].
@@ -258,4 +262,5 @@ $$
 | [S2] | Intel NPU Acceleration Library | Intel | 2026-08-14 (accessed) | https://intel.github.io/intel-npu-acceleration-library/ | OpenVINO와 구분되는 Intel NPU 활용 라이브러리 경로 설명 |
 | [S3] | Open Neural Network Exchange | ONNX | 2026-08-14 (accessed) | https://onnx.ai/ | ONNX를 모델 교환 형식 계층으로 설명 |
 | [S4] | Windows ML overview | Microsoft Learn | 2026-08-14 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview | Windows ML을 OS 통합 런타임 계층으로 설명 |
-| [S5] | OpenVINO GenAI on NPU | OpenVINO | 2026-08-14 (accessed) | https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html | `LLMPipeline`, 2025.3 이후 dynamic prompt, context budget, performance hint, caching과 AoT 설명 |
+| [S5] | OpenVINO GenAI on NPU | OpenVINO | 2026-12-18 (accessed) | https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html | `LLMPipeline`, 2025.3 이후 dynamic prompt, context budget, performance hint, caching과 AoT 설명 |
+| [S6] | OpenVINO Release Notes 2026.5 | OpenVINO | 2026-11-30 | https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html | NPU 모델 범위 확장 및 알려진 성능 회귀 |

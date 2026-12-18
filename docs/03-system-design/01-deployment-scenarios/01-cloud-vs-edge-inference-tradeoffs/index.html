@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="cloud-vs-edge-inference-tradeoffs" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link" href="../../../02-serving-systems/">서빙 시스템 설계</a><a class="top-nav-link is-active" href="../../">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link" href="../../../02-serving-systems/">서빙 시스템 설계</a><a class="top-nav-link is-active" href="../../">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">종합 시스템 설계 / Deployment Scenarios</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:cloud-vs-edge-inference-tradeoffs">지식 지도</a>
+          <a href="../../">종합 시스템 설계</a>
+          <a href="../">Deployment Scenarios</a>
+        </nav>
         <h1>Cloud vs Edge Inference Tradeoffs</h1>
         <p class="hero-summary">이번 챕터의 질문은 단순하다. &quot;이 토큰을 어디에서 만들 것인가?&quot; 같은 모델이라도 데이터센터 GPU에서 생성할지, 사용자 PC나 디바이스의 NPU에서 생성할지, 아니면 둘을 섞을지에 따라 지연 시간, 프라이버시, 운영비, 전력 예산이 전부 달라진다. 2026년 시점에는 클라우드 최적화가 멈춘 것이 아니라 더 정교해졌고, 동시에 Copilot+ PC와 private inference 요구가 edge 설계를 다시 전면으로 끌어올렸다. vLLM의 disaggregated prefill은 클라우드 쪽에서 prefill과 decode를 분리해 자원을 더 세밀하게 쓴다는 흐름을 보여 주고 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 핵심 근거 | 긴 문맥 요청에서 prefill과 decode를 분리해 클라우드 자원 배치를 다르게 가져가는 흐름을 설명하기 위해 사용" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>핵심 근거</span><span>vLLM project</span><em>긴 문맥 요청에서 prefill과 decode를 분리해 클라우드 자원 배치를 다르게 가져가는 흐름을 설명하기 위해 사용</em></span></a></sup>, Windows ML, QNN EP, OpenVINO NPU, Ryzen AI hybrid workflow는 온디바이스 실행 경로가 실전 제품의 기본 옵션이 되고 있음을 보여 준다 <sup class="citation-ref"><a href="#source-s3" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | edge 경로에서 NPU offload와 fallback을 포함한 실행 provider 구조를 설명하기 위해 사용" aria-label="[S3] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>edge 경로에서 NPU offload와 fallback을 포함한 실행 provider 구조를 설명하기 위해 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="Windows ML overview | Microsoft Learn | 핵심 근거 | Copilot+ PC 시대의 on device AI 실행 문맥과 private inference 요구를 연결하기 위해 사용" aria-label="[S4] Windows ML overview 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Windows ML overview</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>Copilot+ PC 시대의 on device AI 실행 문맥과 private inference 요구를 연결하기 위해 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="Hybrid On Device GenAI workflow | AMD Ryzen AI docs | 핵심 근거 | hybrid execution이 실제 제품 설계 패턴이라는 점을 설명하기 위해 사용" aria-label="[S5] Hybrid On Device GenAI workflow 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Hybrid On Device GenAI workflow</strong><span>핵심 근거</span><span>AMD Ryzen AI docs</span><em>hybrid execution이 실제 제품 설계 패턴이라는 점을 설명하기 위해 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="NPU device | OpenVINO | 핵심 근거 | Intel 계열 edge 배치에서 NPU target과 장치 제약을 설명하기 위해 사용" aria-label="[S6] NPU device 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel 계열 edge 배치에서 NPU target과 장치 제약을 설명하기 위해 사용</em></span></a></sup>.</p>
       </div>
@@ -164,6 +169,7 @@ $$</div>
       <a class="pager-link" href="../../../02-serving-systems/06-production-operations/03-vendor-case-studies-and-comparison/"><span>이전</span><strong>Vendor Case Studies and Comparison</strong></a>
       <a class="pager-link" href="../02-system-design-scenarios/"><span>다음</span><strong>System Design Scenarios</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/">GPU vs NPU Mental Model</a></li><li><a href="../../../02-serving-systems/01-inference-foundations/05-serving-stack-overview/">Serving Stack Overview</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../03-system-design/01-deployment-scenarios/02-system-design-scenarios/">System Design Scenarios</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/05-runtime-and-compiler/05-ryzen-ai-oga/">Ryzen AI OGA: NPU-only와 Hybrid 실행</a><span>엣지의 hybrid 실행</span></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/06-openvino-npu/">OpenVINO NPU</a><span>로컬 LLM 실행</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -176,7 +182,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

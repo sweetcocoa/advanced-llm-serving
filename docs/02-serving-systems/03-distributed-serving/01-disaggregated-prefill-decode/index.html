@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="disaggregated-prefill-decode" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Distributed Serving</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:disaggregated-prefill-decode">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Distributed Serving</a>
+        </nav>
         <h1>Disaggregated Prefill/Decode</h1>
         <p class="hero-summary">이 챕터는 LLM 추론을 한 덩어리로 보지 않고, 입력을 한 번에 읽어 KV를 만드는 prefill 과 토큰을 순차적으로 내보내는 decode 를 서로 다른 자원으로 떼어내는 설계를 다룬다. 핵심 질문은 단순하다. 긴 입력이 몰릴 때 같은 GPU 풀에 prefill과 decode를 같이 태우는 편이 나은가, 아니면 prefill 전용 자원과 decode 전용 자원으로 나눠서 큐를 분리하는 편이 나은가 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 최신성 근거 | prefill/decode 분리 구조와 최신 구현 맥락 설명" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="최신성 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>최신성 근거</span><span>vLLM project</span><em>prefill/decode 분리 구조와 최신 구현 맥락 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | 자원 분리와 KV 전달 tradeoff 비교" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>자원 분리와 KV 전달 tradeoff 비교</em></span></a></sup>.</p>
       </div>
@@ -194,6 +199,7 @@ $$</div>
       <a class="pager-link" href="../../02-cache-batching-and-generation/08-attention-kernels-and-backends/"><span>이전</span><strong>어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</strong></a>
       <a class="pager-link" href="../02-moe-serving-and-expert-parallelism/"><span>다음</span><strong>MoE Serving and Expert Parallelism</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/">Continuous Batching</a></li><li><a href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/">Prefill vs Decode</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/06-long-context-serving-and-kv-memory/">Long-Context Serving and KV Memory</a><span>긴 입력의 단계 분리</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -206,7 +212,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

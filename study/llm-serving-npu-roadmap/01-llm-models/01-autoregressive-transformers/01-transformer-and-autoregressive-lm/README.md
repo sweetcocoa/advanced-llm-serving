@@ -10,8 +10,8 @@ visuals:
   formulas: 5
   mermaid: 2
   external_images: 0
-updated_at: "2026-08-14"
-source_count: 6
+updated_at: "2026-12-18"
+source_count: 7
 ---
 
 # Transformer와 Autoregressive Language Model
@@ -69,7 +69,7 @@ $$
 \mathrm{Attn}(H)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
 $$
 
-여기서 $H$는 각 위치의 hidden state이고 $M$은 허용되지 않은 attention 연결에 매우 작은 값을 더하는 mask입니다. Multi-head attention은 서로 다른 projection을 사용해 여러 관계를 병렬로 표현한 뒤 다시 합칩니다 [S1].
+여기서 $H$는 각 위치의 hidden state이고 $M$은 허용된 연결에는 0, 차단된 연결에는 음의 무한대(구현에서는 이를 안전하게 근사하거나 해당 연산을 생략)를 적용하는 additive mask입니다. Multi-head attention은 서로 다른 projection을 사용해 여러 관계를 병렬로 표현한 뒤 다시 합칩니다 [S1].
 
 ```mermaid
 flowchart LR
@@ -135,6 +135,8 @@ flowchart TB
 ```
 
 **교수자:** 이 차이를 흔히 `training은 parallel, generation은 sequential`이라고 요약합니다. 단, 학습이 모든 면에서 완전히 병렬이라는 뜻은 아닙니다. Layer는 순서대로 통과해야 합니다. 병렬화되는 것은 한 layer 안의 여러 token 위치이며, 생성의 token 의존성과 구분해야 합니다.
+
+AR의 확률적 의존성이 목표 모델의 forward 호출을 반드시 token마다 한 번씩 해야 한다는 뜻은 아닙니다. Speculative decoding은 후보 prefix를 먼저 만들고 목표 모델로 여러 후보 위치의 조건부 확률을 한꺼번에 계산합니다. 적절한 acceptance/rejection 및 보정 sampling으로 목표 분포를 보존할 수 있습니다. 후보를 제안하고 검증하는 실행 방법이 바뀌었을 뿐 목표 모델의 AR factorization은 그대로입니다. [S7]
 
 ### Part 5. Logits에서 문장이 나오는 경계
 
@@ -246,3 +248,4 @@ Weights는 같지만 한 구현이 다른 tokenizer normalization을 사용했�
 | [S4] | Scaling Laws for Neural Language Models | Kaplan et al. / OpenAI | 2020-01-23 | [https://arxiv.org/abs/2001.08361](https://arxiv.org/abs/2001.08361) | Model size, dataset size, training compute와 language-model loss의 경험적 관계를 설명하는 원 논문 |
 | [S5] | Training Compute-Optimal Large Language Models | Hoffmann et al. / DeepMind | 2022-03-29 | [https://arxiv.org/abs/2203.15556](https://arxiv.org/abs/2203.15556) | 고정 compute에서 model parameter와 training token 배분을 함께 봐야 한다는 근거 |
 | [S6] | SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing | Kudo and Richardson / EMNLP | 2018-08-19 | [https://aclanthology.org/D18-2012/](https://aclanthology.org/D18-2012/) | Tokenization과 normalization 규칙이 model input semantics를 구성한다는 1차 출처 |
+| [S7] | Fast Inference from Transformers via Speculative Decoding | Leviathan et al. | 2022-11-30 | [https://arxiv.org/abs/2211.17192](https://arxiv.org/abs/2211.17192) | AR factorization을 유지하는 병렬 후보 검증 |

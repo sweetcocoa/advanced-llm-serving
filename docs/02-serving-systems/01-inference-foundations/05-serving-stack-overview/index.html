@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="serving-stack-overview" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Inference Foundations</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:serving-stack-overview">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Inference Foundations</a>
+        </nav>
         <h1>Serving Stack Overview</h1>
         <p class="hero-summary">이 챕터는 서빙 스택을 제품 이름 목록으로 외우지 않고, 장애 티켓이 어느 계층으로 흘러가야 하는지 보여 주는 운영 지도처럼 정리한다. 2026년 기준으로 많은 팀은 위로는 OpenAI compatible API를 요구하고, 아래로는 PagedAttention, KV cache reuse, disaggregated serving 같은 backend specific 최적화를 검토한다. 따라서 핵심 질문은 &quot;무엇이 더 고성능인가&quot; 하나가 아니라 &quot;어느 계층까지 공통화하고, 어느 계층부터 직접 책임질 것인가&quot;다. <sup class="citation-ref"><a href="#source-s1" title="Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 핵심 근거 | PagedAttention과 범용 runtime의 메모리 관리 관점을 연결하기 위해 사용" aria-label="[S1] Efficient Memory Management for Large Language Model Serving with PagedAttention 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Efficient Memory Management for Large Language Model Serving with PagedAttention</strong><span>핵심 근거</span><span>vLLM authors / arXiv</span><em>PagedAttention과 범용 runtime의 메모리 관리 관점을 연결하기 위해 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s2" title="vLLM Documentation | vLLM project | 핵심 근거 | OpenAI compatible serving과 runtime 운영 문맥을 설명하기 위해 사용" aria-label="[S2] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>OpenAI compatible serving과 runtime 운영 문맥을 설명하기 위해 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s3" title="KV Cache Reuse | NVIDIA TensorRT LLM | 핵심 근거 | 반복 prefix 재사용이 어떤 병목을 겨냥하는지 설명하기 위해 사용" aria-label="[S3] KV Cache Reuse 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] KV Cache Reuse</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>반복 prefix 재사용이 어떤 병목을 겨냥하는지 설명하기 위해 사용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="Disaggregated Serving | NVIDIA TensorRT LLM | 핵심 근거 | prefill/decode 분리와 계층별 선택 기준을 설명하기 위해 사용" aria-label="[S4] Disaggregated Serving 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Disaggregated Serving</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill/decode 분리와 계층별 선택 기준을 설명하기 위해 사용</em></span></a></sup></p>
       </div>
@@ -182,6 +187,7 @@ $$</div>
       <a class="pager-link" href="../04-llm-inference-metrics/"><span>이전</span><strong>LLM Inference Metrics</strong></a>
       <a class="pager-link" href="../../02-cache-batching-and-generation/01-kv-cache-and-paged-attention/"><span>다음</span><strong>KV Cache and PagedAttention</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/">LLM Inference Metrics</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/">KV Cache and PagedAttention</a></li><li><a href="../../../02-serving-systems/05-runtime-and-compiler/08-vllm-tensorrt-llm-neuron-comparison/">vLLM, TensorRT-LLM, Neuron 비교</a></li><li><a href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/">Cloud vs Edge Inference Tradeoffs</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -194,7 +200,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

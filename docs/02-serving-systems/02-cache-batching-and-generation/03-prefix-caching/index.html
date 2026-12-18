@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20260814">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="prefix-caching" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
   <header class="site-header">
     <a class="brand" href="../../../">
-      <span class="brand-kicker">GitHub Pages Study</span>
-      <strong>LLM Models + Serving Systems</strong>
+      <span class="brand-kicker">LLM STUDY ATLAS</span>
+      <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -28,7 +29,11 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">서빙 시스템 설계 / Cache, Batching, and Generation</p>
+        <nav class="chapter-breadcrumb" aria-label="학습 위치">
+          <a href="../../../?node=chapter:prefix-caching">지식 지도</a>
+          <a href="../../">서빙 시스템 설계</a>
+          <a href="../">Cache, Batching, and Generation</a>
+        </nav>
         <h1>Prefix Caching</h1>
         <p class="hero-summary">이 챕터의 질문은 단순합니다. &quot;매 요청마다 똑같이 읽는 앞부분을 왜 계속 다시 prefill하나?&quot; Prefix caching은 같은 system prompt, 공통 정책 문서, 고정된 RAG 상단 문맥처럼 변하지 않는 입력 앞부분을 재사용해서 prefill 비용을 줄이려는 전략입니다. 이때 핵심 tradeoff는 캐시 hit율과 invalidation 비용입니다. hit율이 높으면 prefill이 거의 사라지지만, 프롬프트 안에 날짜, 사용자별 정책, 자주 바뀌는 tool 목록을 섞어 두면 캐시가 쉽게 깨집니다. <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 핵심 근거 | prefix miss가 prefill 부하로 드러나는 구조를 설명할 때 사용" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>핵심 근거</span><span>vLLM project</span><em>prefix miss가 prefill 부하로 드러나는 구조를 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 핵심 근거 | prefill/decode 분리와 prefix caching의 보완 관계를 설명할 때 사용" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill/decode 분리와 prefix caching의 보완 관계를 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="KV Cache Reuse | NVIDIA TensorRT LLM | 보조 근거 | prefix caching과 KV cache reuse의 차이를 비교할 때 사용" aria-label="[S3] KV Cache Reuse 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] KV Cache Reuse</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>prefix caching과 KV cache reuse의 차이를 비교할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="Structured Outputs | vLLM project | 핵심 근거 | 스키마 고정이 prefix invalidation에 주는 영향을 설명할 때 사용" aria-label="[S5] Structured Outputs 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Structured Outputs</strong><span>핵심 근거</span><span>vLLM project</span><em>스키마 고정이 prefix invalidation에 주는 영향을 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Tool Calling | vLLM project | 핵심 근거 | tool 정의 변화가 prefix hit율에 미치는 영향을 설명할 때 사용" aria-label="[S6] Tool Calling 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Tool Calling</strong><span>핵심 근거</span><span>vLLM project</span><em>tool 정의 변화가 prefix hit율에 미치는 영향을 설명할 때 사용</em></span></a></sup></p>
       </div>
@@ -177,6 +182,7 @@
       <a class="pager-link" href="../02-continuous-batching/"><span>이전</span><strong>Continuous Batching</strong></a>
       <a class="pager-link" href="../04-speculative-decoding/"><span>다음</span><strong>Speculative Decoding</strong></a>
     </nav>
+    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/">KV Cache and PagedAttention</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/06-long-context-serving-and-kv-memory/">Long-Context Serving and KV Memory</a><span>긴 prefix 재사용</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
@@ -189,7 +195,7 @@
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20260814"></script>
+  <script type="module" src="../../../assets/app.js?v=20261218"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({
