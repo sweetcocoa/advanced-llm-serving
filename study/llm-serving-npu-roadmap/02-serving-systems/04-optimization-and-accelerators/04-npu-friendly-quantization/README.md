@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 6
 ---
 
 # NPU-Friendly Quantization
@@ -175,8 +175,10 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Quantize ONNX Models | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) | `QOperator`, `QDQ`, 정적/동적 양자화, scale/zero-point 설명 |
-| [S2] | Model Optimization - NNCF | OpenVINO | 2026-03-08 (accessed) | [https://docs.openvino.ai/nncf](https://docs.openvino.ai/nncf) | PTQ/QAT, calibration dataset, QDQ export, `target_device` 맥락 설명 |
-| [S3] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | quantized ONNX artifact가 runtime partition과 offload 경로에서 어떻게 읽히는지 설명 |
-| [S4] | NPU device | OpenVINO | 2026-03-08 (accessed) | [https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html) | Intel NPU target device와 runtime mode 문맥 설명 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Quantize ONNX models | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html | `QOperator`, `QDQ`, 정적/동적 양자화, scale/zero-point 설명 |
+| [S2] | Model Optimization - NNCF | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/model-optimization.html | PTQ/QAT, calibration dataset, QDQ export, `target_device` 맥락 설명 |
+| [S3] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | quantized ONNX artifact가 runtime partition과 offload 경로에서 어떻게 읽히는지 설명 |
+| [S4] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | Intel NPU target device와 runtime mode 문맥 설명 |
+| [S5] | LLM Weight Compression | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression.html | INT4 mixed-precision, weight-only와 activation calibration 구분 |
+| [S6] | 4-bit Weight Quantization | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html | backup precision, group size 및 accuracy 설정 |

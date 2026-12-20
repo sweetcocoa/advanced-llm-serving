@@ -13,5 +13,6 @@
   {"source":"ryzen-ai-oga","target":"cloud-vs-edge-inference-tradeoffs","label":"엣지의 hybrid 실행"},
   {"source":"openvino-npu","target":"cloud-vs-edge-inference-tradeoffs","label":"로컬 LLM 실행"},
   {"source":"attention-kernels-and-backends","target":"benchmarking-and-observability","label":"백엔드 성능 비교"},
-  {"source":"iterative-model-evaluation-and-adoption","target":"benchmarking-and-observability","label":"품질과 goodput 평가"}
+  {"source":"iterative-model-evaluation-and-adoption","target":"benchmarking-and-observability","label":"품질과 goodput 평가"},
+  {"source":"model-parallelism-tp-pp-ep","target":"long-context-serving-and-kv-memory","label":"TP head 분할과 PCP·DCP token 분할"}
 ]

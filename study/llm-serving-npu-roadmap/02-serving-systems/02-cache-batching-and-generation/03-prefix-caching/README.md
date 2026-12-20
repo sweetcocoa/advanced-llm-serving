@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 6
+source_count: 9
 ---
 
 ## 수업 개요
@@ -43,7 +43,7 @@ E[T] = T_{\text{decode}} + (1-h)\,T_{\text{prefill}}
 - \(T_{\text{prefill}}\): 공통 prefix를 새로 읽을 때 드는 시간
 - \(T_{\text{decode}}\): 토큰 생성 단계 시간
 
-이 식이 말하는 바는 분명합니다. decode는 그대로 남고, prefix caching은 prefill만 줄입니다. 그래서 decode가 병목인 워크로드에는 체감이 약하고, 긴 공통 prompt 때문에 prefill이 큰 워크로드에서는 체감이 큽니다.
+이 식이 말하는 바는 분명합니다. TTL, routing, lookup 비용과 uncached suffix prefill을 생략한 근사식입니다. 생성 단계의 계산은 계속 필요합니다. 그래서 decode가 병목인 워크로드에는 체감이 약하고, 긴 공통 prompt 때문에 prefill이 큰 워크로드에서는 체감이 큽니다.
 
 ```mermaid
 sequenceDiagram
@@ -57,7 +57,9 @@ sequenceDiagram
     R->>X: hash / lookup shared prefix
     alt cache hit
         X-->>R: reuse KV for prefix
-        R->>D: decode only for suffix
+        R->>P: prefill uncached suffix using prefix KV
+        P-->>D: complete prompt state
+        D->>D: generate output tokens
         D-->>C: response
     else cache miss
         X-->>R: miss
@@ -68,7 +70,7 @@ sequenceDiagram
     end
 ```
 
-이 시퀀스를 보면 왜 [S1], [S2]의 disaggregated prefill/serving 문서가 prefix caching 챕터와 연결되는지 드러납니다. miss가 나는 순간 비싼 일은 prefill 쪽에서 벌어지고, hit가 나면 decode만 남기 때문입니다. [S1][S2]
+이 시퀀스를 보면 왜 [S1], [S2]의 disaggregated prefill/serving 문서가 prefix caching 챕터와 연결되는지 드러납니다. miss가 나는 순간 비싼 일은 prefill 쪽에서 벌어지고, hit가 나면 공통 prefix 재계산을 피할 수 있고, 캐시되지 않은 suffix prefill과 decode는 남기 때문입니다. [S1][S2]
 
 ### 2. prefix caching과 KV cache reuse는 같은 말이 아니다
 **학습자:** 그런데 source 목록에 KV Cache Reuse가 따로 있네요. prefix caching과 그냥 같은 개념 아닌가요?
@@ -183,11 +185,14 @@ flowchart TD
 | Structured Outputs / Tool Calling | 형식 안정성과 actionability | agent 워크로드, JSON 출력 보장 | 스키마/tool 정의가 prefix 안정성을 해칠 수 있다 | [S5][S6] |
 
 ## 출처
-| ID | 제목 | 발행처 | 날짜 | URL | 본문 연결 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefill V1 | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill.html | prefix miss가 prefill 부하로 드러나는 구조를 설명할 때 사용 |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | prefill/decode 분리와 prefix caching의 보완 관계를 설명할 때 사용 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html | prefix caching과 KV cache reuse의 차이를 비교할 때 사용 |
-| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html | decode 최적화와 prefix 최적화의 비교 축을 제시할 때 사용 |
-| [S5] | Structured Outputs | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/structured_outputs.html | 스키마 고정이 prefix invalidation에 주는 영향을 설명할 때 사용 |
-| [S6] | Tool Calling | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/tool_calling.html | tool 정의 변화가 prefix hit율에 미치는 영향을 설명할 때 사용 |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | prefix miss가 prefill 부하로 드러나는 구조를 설명할 때 사용 |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | prefill/decode 분리와 prefix caching의 보완 관계를 설명할 때 사용 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | prefix caching과 KV cache reuse의 차이를 비교할 때 사용 |
+| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/features/speculative-decoding | decode 최적화와 prefix 최적화의 비교 축을 제시할 때 사용 |
+| [S5] | Structured Outputs | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/structured_outputs/ | 스키마 고정이 prefix invalidation에 주는 영향을 설명할 때 사용 |
+| [S6] | Tool Calling | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/tool_calling/ | tool 정의 변화가 prefix hit율에 미치는 영향을 설명할 때 사용 |
+| [S7] | Automatic Prefix Caching | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/prefix_caching/ | block hash, 멀티모달 식별, cache salt와 prefix 재사용 |
+| [S8] | Production Metrics | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/usage/metrics/ | 요청 단위 latency, 단계별 시간 및 KV cache 계측 |
+| [S9] | KV-Aware Routing concepts | NVIDIA Dynamo | 2026-12-20 (accessed) | https://docs.nvidia.com/dynamo/knowledge-base/concepts/system-architecture/kv-aware-routing | cache locality와 projected load를 함께 고려하는 routing |

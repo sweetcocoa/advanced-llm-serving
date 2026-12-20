@@ -6,13 +6,13 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-source_count: 4
+source_count: 9
 ---
 
 # Runtime and Execution Provider
 
 ## 수업 개요
-이 챕터의 첫 질문은 `세션 생성 시 runtime이 무엇을 확인하고, 이미 있는 artifact를 import할지 새로 compile할지를 어떻게 가르는가`이다. ONNX는 runtime이 읽기 시작하는 공통 입력으로 graph, operator, opset import를 제공하고 [S1], QNN Execution Provider 문서는 provider options, quantized model 제약, dynamic shape 미지원, context binary cache를 세션 표면으로 드러낸다 [S2]. Qualcomm AI Hub compile examples는 같은 ONNX라도 배포 전에 `qnn_context_binary`나 `precompiled_qnn_onnx`를 만들어 둘 수 있음을 보여 주고 [S3], OpenVINO NPU 문서는 `compile_model(..., "NPU")`, `ov::cache_dir`, device properties, AUTO/HETERO 지원 문맥으로 같은 문제를 다룬다 [S4].
+이 챕터의 첫 질문은 `세션 생성 시 runtime이 무엇을 확인하고, 이미 있는 artifact를 import할지 새로 compile할지를 어떻게 가르는가`이다. ONNX는 runtime이 읽기 시작하는 공통 입력으로 graph, operator, opset import를 제공하고 [S1], 기존 QNN EP 문서는 provider options, 지원 precision·shape 제약, context binary cache를 세션 표면으로 드러낸다 [S2]. Qualcomm AI Hub compile/link API는 같은 ONNX라도 배포 전에 장치용 QNN context와 ONNX wrapper를 만들어 둘 수 있음을 보여 주고 [S3], OpenVINO NPU 문서는 `compile_model(..., "NPU")`, `ov::cache_dir`, device properties, AUTO/HETERO 지원 문맥으로 같은 문제를 다룬다 [S4].
 
 [합성] 그래서 이 챕터에서 execution provider는 일반론으로서의 "플러그인"보다, `session creation 동안 graph partition 권한을 행사하고 artifact reuse 경로를 선택하게 만드는 계층`으로 읽는 편이 맞다. runtime 차이는 steady-state kernel보다 compile path와 import path가 갈리는 지점에서 먼저 드러난다.
 
@@ -28,7 +28,7 @@ source_count: 4
 
 ## 강의 스크립트
 ### 1. 세션 생성은 무엇을 확인하고 어디서 갈라지는가
-**교수자:** 오늘은 "execution provider가 플러그인인가 아닌가" 같은 일반론부터 길게 시작하지 않겠습니다. 먼저 세션 생성 시 runtime이 실제로 뭘 확인하는지부터 보죠. 공통 입력은 ONNX graph와 opset 정보입니다 [S1]. 그다음 QNN EP라면 quantized model인지, dynamic shape가 아닌지, 어떤 provider option으로 세션을 열었는지를 보고 [S2], OpenVINO라면 어떤 device 이름과 property로 `compile_model`을 호출했는지를 봅니다 [S4]. AI Hub를 쓰면 그보다 앞단에서 어떤 device와 target runtime으로 artifact를 미리 만들었는지도 질문에 들어갑니다 [S3].
+**교수자:** 오늘은 "execution provider가 플러그인인가 아닌가" 같은 일반론부터 길게 시작하지 않겠습니다. 먼저 세션 생성 시 runtime이 실제로 뭘 확인하는지부터 보죠. 공통 입력은 ONNX graph와 opset 정보입니다 [S1]. 그다음 QNN EP라면 지원 precision과 shape 계약에 맞는지, 어떤 provider option으로 세션을 열었는지를 보고 [S2], OpenVINO라면 어떤 device 이름과 property로 `compile_model`을 호출했는지를 봅니다 [S4]. AI Hub를 쓰면 그보다 앞단에서 어떤 device와 target runtime으로 artifact를 미리 만들었는지도 질문에 들어갑니다 [S3].
 
 **학습자:** 그러면 "첫 실행이 느리다"는 증상도 사실은 세션 생성 질문이네요.
 
@@ -62,7 +62,7 @@ flowchart TD
 ### 2. QNN EP에서는 provider/session option이 admission 조건을 드러낸다
 **학습자:** QNN EP 쪽은 무엇을 가장 먼저 읽어야 하나요?
 
-**교수자:** `InferenceSession`을 만들 때 붙는 provider와 option부터 읽어야 합니다. [문서 사실] QNN EP 문서는 `QNNExecutionProvider`, `backend_path`, `device_id` 같은 provider option을 보여 주고, HTP backend를 기본 backend로 설명합니다 [S2]. 또 HTP backend는 quantized models만 지원하고, QNN EP는 dynamic shape를 지원하지 않으며, ONNX operator 지원도 subset입니다 [S2].
+**교수자:** `InferenceSession`을 만들 때 붙는 provider와 option부터 읽어야 합니다. [문서 사실] 기존 QNN EP 문서는 `QNNExecutionProvider`, `backend_path`, `device_id` 같은 provider option을 보여 줍니다 [S2]. 이 예시는 legacy integration이며 현재 plugin 방식은 검토 기록에서 별도로 확인합니다. HTP backend에서 model precision, shape 및 ONNX operator 지원 범위를 모두 확인해야 합니다.
 
 **학습자:** 지원 op 목록보다 앞에 확인할 것이 많네요.
 
@@ -75,7 +75,7 @@ flowchart TD
 **교수자:** 그렇습니다. [합성] QNN EP에서 cold start 문제를 볼 때 가장 먼저 확인할 runtime surface는 kernel profiler가 아니라 provider option과 context artifact 존재 여부다.
 
 ### 3. AI Hub는 compile을 앱 밖으로 옮기는 선택지를 준다
-**교수자:** 이제 같은 QNN 계열이라도 운영 감각이 어떻게 바뀌는지 보죠. [문서 사실] Qualcomm AI Hub compile examples는 compile job에 device와 target runtime을 명시하고, `qnn_context_binary`, `precompiled_qnn_onnx`를 산출물 예시로 듭니다 [S3]. `qnn_context_binary`는 OS-agnostic이지만 device-specific이고 NPU-only이며, `precompiled_qnn_onnx`는 ONNX file과 binary file을 함께 담는 디렉터리 형태다 [S3].
+**교수자:** 이제 같은 QNN 계열이라도 운영 감각이 어떻게 바뀌는지 보죠. [문서 사실] Qualcomm AI Hub에서는 compile job에 대상 device를 명시하고 compile/link를 통해 QNN context를 준비합니다. ONNX에 context를 포함시키는 packaging 옵션은 `embed_in_onnx`로 제어할 수 있습니다 [S3]. 예전 target-runtime 이름은 검토 기록에서 다룹니다.
 
 **학습자:** 같은 ONNX라도 앱이 직접 compile할 수도 있고, 배포 전에 compile을 끝낼 수도 있다는 뜻이네요.
 
@@ -104,7 +104,7 @@ $$
 
 ```mermaid
 flowchart LR
-    A["QNN EP surface [S2]"] --> A1["providers=['QNNExecutionProvider']"]
+    A["QNN EP surface [S2]"] --> A1["legacy: QNNExecutionProvider"]
     A1 --> A2["provider_options: backend_path, device_id"]
     A2 --> A3["context cache / admission check"]
     B["OpenVINO NPU surface [S4]"] --> B1["compile_model(model, 'NPU')"]
@@ -132,16 +132,16 @@ flowchart LR
 
 ## 자주 헷갈리는 포인트
 - execution provider를 "backend 플러그인"으로만 부르면 세션 생성에서의 graph partition 권한과 artifact 결정 지점을 놓치기 쉽다. 이 챕터에서는 그 점을 [합성]으로 분리해 설명했다.
-- QNN EP의 quantized model 제약, dynamic shape 미지원, supported operator subset은 서로 독립된 팁이 아니라 admission 조건 묶음이다. [S2]
+- QNN EP의 model precision·shape 제약, supported operator subset은 서로 독립된 팁이 아니라 admission 조건 묶음이다. [S2]
 - `_ctx.onnx`와 `.bin`은 inference 결과 저장물이 아니라 compile path를 거친 세션 준비 artifact다. [S2]
-- AI Hub의 `qnn_context_binary`와 `precompiled_qnn_onnx`는 파일 포맷 암기 대상이 아니라 `compile을 앱 안에서 할지, 배포 전에 끝낼지`에 대한 운영 선택지다. [S3]
+- AI Hub의 장치용 QNN context와 ONNX wrapper는 파일 포맷 암기 대상이 아니라 `compile을 앱 안에서 할지, 배포 전에 끝낼지`에 대한 운영 선택지다. [S3]
 - OpenVINO의 `ov::cache_dir`는 첫 compile을 없애는 옵션이 아니라, 같은 compilation request에 대해 import path를 열어 주는 옵션이다. [S4]
 - AUTO 지원과 HETERO partial support는 문서 사실이지만, 실제 fallback 품질이나 boundary 비용은 다음 챕터의 profiling으로 별도 검증해야 한다. [S4]
 
 ## 사례로 다시 보기
 ### 사례 1. AI Hub precompile을 안 쓴 앱과 쓴 앱의 첫 실행 차이
 - 증상: 같은 ONNX 모델을 배포했는데 앱 A는 설치 직후 첫 화면 진입이 유난히 느리고, 앱 B는 즉시 시작된다.
-- 원인: 앱 A는 ONNX Runtime + QNN EP 세션 생성 중 context를 새로 만들고 있고 [S2], 앱 B는 AI Hub에서 device와 target runtime을 지정해 미리 만든 `qnn_context_binary` 또는 `precompiled_qnn_onnx`를 들고 들어온다 [S3]. [합성] 첫 실행 차이는 kernel 속도보다 compile 위치 차이에서 생긴다.
+- 원인: 앱 A는 ONNX Runtime + QNN EP 세션 생성 중 context를 새로 만들고 있고 [S2], 앱 B는 AI Hub에서 device를 지정해 미리 만든 QNN context 또는 ONNX wrapper를 들고 들어온다 [S3]. [합성] 첫 실행 차이는 kernel 속도보다 compile 위치 차이에서 생긴다.
 - 먼저 확인할 runtime surface: 앱 A에서는 `QNNExecutionProvider`의 provider option과 context artifact 생성 여부 [S2], 앱 B에서는 배포 artifact의 target runtime과 device 지정 정보 [S3].
 
 ### 사례 2. OpenVINO NPU에서 cache miss와 cache hit가 섞인 앱
@@ -151,7 +151,7 @@ flowchart LR
 
 ### 사례 3. QNN HTP로 내려갈 줄 알았는데 세션 생성부터 짧게 끊긴 경우
 - 증상: 모델은 ONNX로 잘 열리지만 QNN 쪽 offload가 기대보다 작고 warm start 이득도 거의 없다.
-- 원인: [문서 사실] HTP backend는 quantized models만 지원하고, QNN EP는 dynamic shape를 지원하지 않으며 operator 지원도 subset이다 [S2]. [합성] 세션 생성 admission 조건이 맞지 않으면 재사용할 artifact 자체가 충분히 만들어지지 않는다.
+- 원인: [문서 사실] HTP backend는 precision·shape·operator 지원 조건을 확인해야 한다 [S2]. [합성] 세션 생성 admission 조건이 맞지 않으면 재사용할 artifact 자체가 충분히 만들어지지 않는다.
 - 먼저 확인할 runtime surface: 모델이 quantized인지, shape가 고정인지, QNN provider option이 어떤 backend/device를 가리키는지, context cache가 실제로 생성됐는지 [S2].
 
 ## 핵심 정리
@@ -165,7 +165,7 @@ flowchart LR
 - 세션 준비 시간을 `probe`, `partition`, `compile/import`로 나눠 설명할 수 있는가?
 - QNN EP에서 quantization과 fixed shape를 `성능 팁`이 아니라 admission 조건으로 설명할 수 있는가? [S2]
 - `_ctx.onnx`와 `.bin`이 나타났을 때 compile path를 먼저 의심해야 하는 이유를 설명할 수 있는가? [S2]
-- AI Hub의 `qnn_context_binary`와 `precompiled_qnn_onnx`가 어떤 운영 선택을 의미하는지 말할 수 있는가? [S3]
+- AI Hub의 장치용 QNN context와 ONNX wrapper가 어떤 운영 선택을 의미하는지 말할 수 있는가? [S3]
 - OpenVINO NPU에서 warm start 개선을 보면 `ov::cache_dir`와 import path를 먼저 확인해야 한다는 점을 설명할 수 있는가? [S4]
 - provider/session option surface와 device/property surface의 차이를 비교해 설명할 수 있는가? [S2][S4]
 
@@ -173,7 +173,7 @@ flowchart LR
 | 경로 | 정책이 먼저 드러나는 표면 | artifact reuse 방식 | 운영자가 먼저 던질 질문 |
 | --- | --- | --- | --- |
 | ONNX Runtime + QNN EP | `providers`, `provider_options`, session config [S2] | context binary cache, `_ctx.onnx`, `.bin` [S2] | 이번 세션은 quantized model과 fixed shape 조건을 만족하는가? |
-| Qualcomm AI Hub precompile | compile job의 `device`, `target_runtime` [S3] | `qnn_context_binary`, `precompiled_qnn_onnx` [S3] | compile을 앱 안에서 할 것인가, 배포 전에 끝낼 것인가? |
+| Qualcomm AI Hub precompile | compile/link job의 `device`, `embed_in_onnx` [S3] | QNN context, ONNX wrapper [S3] | compile을 앱 안에서 할 것인가, 배포 전에 끝낼 것인가? |
 | OpenVINO NPU | `compile_model(model, "NPU")`, NPU properties [S4] | `ov::cache_dir`, same compilation request import [S4] | 첫 실행과 재실행의 차이가 cache miss/hit에서 생겼는가? |
 | Windows ML | 이번 source pack에 직접 근거가 없다 | 이번 source pack에 직접 근거가 없다 | 소스 없이 provider/device 세부 표면을 추측하고 있지는 않은가? |
 
@@ -192,8 +192,13 @@ flowchart LR
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Open Neural Network Exchange | ONNX | 2026-03-08 (accessed) | [https://onnx.ai/](https://onnx.ai/) | ONNX graph, operator, opset import가 세션 생성의 공통 입력이라는 점을 설명하기 위해 사용 |
-| [S2] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | provider/session option, HTP backend 제약, context binary cache, 세션 준비 artifact를 설명하기 위해 사용 |
-| [S3] | Compile examples | Qualcomm AI Hub | 2026-03-08 (accessed) | [https://app.aihub.qualcomm.com/docs/hub/compile_examples.html](https://app.aihub.qualcomm.com/docs/hub/compile_examples.html) | `qnn_context_binary`, `precompiled_qnn_onnx`, device-targeted precompile 경로를 설명하기 위해 사용 |
-| [S4] | NPU device | OpenVINO | 2026-03-08 (accessed) | [https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html) | `compile_model(..., "NPU")`, `ov::cache_dir`, NPU properties, AUTO/HETERO 지원 문맥을 설명하기 위해 사용 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Open Neural Network Exchange IR Specification | ONNX project | 2026-12-20 (accessed) | https://onnx.ai/onnx/repo-docs/IR.html | ONNX graph, operator, opset import가 세션 생성의 공통 입력이라는 점을 설명하기 위해 사용 |
+| [S2] | QNN Execution Provider (legacy integration) | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider | provider/session option, HTP backend 제약, context binary cache, 세션 준비 artifact를 설명하기 위해 사용 |
+| [S3] | qai_hub.submit_compile_and_link_jobs | Qualcomm AI Hub | 2026-12-20 (accessed) | https://workbench.aihub.qualcomm.com/docs/hub/generated/qai_hub.submit_compile_and_link_jobs.html | QNN context와 ONNX wrapping, device-targeted precompile 경로를 설명하기 위해 사용 |
+| [S4] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | `compile_model(..., "NPU")`, `ov::cache_dir`, NPU properties, AUTO/HETERO 지원 문맥을 설명하기 위해 사용 |
+| [S5] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | QNN 2.x plugin registration, backend, device 및 실행 조건 |
+| [S6] | ONNX Runtime QNN plugin | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/README.md | QNN 2.x 배포와 하드웨어·플랫폼 지원 |
+| [S7] | Plugin EP library usage | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/plugin-ep-libraries/usage.html | plugin 등록 및 EP device의 세션 연결 |
+| [S8] | Qualcomm AI Hub release notes | Qualcomm AI Hub | 2026-12-20 (accessed) | https://workbench.aihub.qualcomm.com/docs/hub/release_notes.html | QNN target runtime 옵션 deprecation 및 plugin 전환 |
+| [S9] | EP Context Design | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/EP-Context-Design.html | EPContext 모델, binary 및 compile/import 분리 |

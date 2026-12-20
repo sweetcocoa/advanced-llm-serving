@@ -18,14 +18,14 @@
 
   <rect x="434" y="164" width="332" height="500" rx="18" fill="#2f231d"/>
   <text x="460" y="208" font-family="Courier New, monospace" font-size="24" font-weight="700" fill="#ffd08a">AI Hub artifacts [S3]</text>
-  <text x="460" y="250" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">options="--target_runtime qnn_context_binary"</text>
-  <text x="460" y="306" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">qnn_context_binary:</text>
-  <text x="460" y="338" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">OS-agnostic</text>
+  <text x="460" y="250" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">compile/link: device target</text>
+  <text x="460" y="306" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">QNN context binary:</text>
+  <text x="460" y="338" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">compiled graphs</text>
   <text x="460" y="370" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">device-specific</text>
-  <text x="460" y="402" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">NPU-only</text>
-  <text x="460" y="458" font-family="Courier New, monospace" font-size="18" fill="#f3c07b">precompiled_qnn_onnx/</text>
+  <text x="460" y="402" font-family="Courier New, monospace" font-size="18" fill="#f7ead9">backend-compatible</text>
+  <text x="460" y="458" font-family="Courier New, monospace" font-size="18" fill="#f3c07b">ONNX + embedded context</text>
   <text x="460" y="490" font-family="Courier New, monospace" font-size="18" fill="#f3c07b">  model.onnx</text>
-  <text x="460" y="522" font-family="Courier New, monospace" font-size="18" fill="#f3c07b">  model.bin</text>
+  <text x="460" y="522" font-family="Courier New, monospace" font-size="18" fill="#f3c07b">  (embed_in_onnx=True)</text>
 
   <rect x="804" y="164" width="332" height="500" rx="18" fill="#1c2d2b"/>
   <text x="830" y="208" font-family="Courier New, monospace" font-size="24" font-weight="700" fill="#9ae6d8">OpenVINO cache import [S4]</text>

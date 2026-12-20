@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 6
 ---
 
 # Continuous Batching
@@ -181,9 +181,11 @@ flowchart LR
 - 원본 출처: `assets/sources.md`의 `img-02.png` 항목.
 
 ## 출처
-| ID | 출처 | 본문 연결 |
-| --- | --- | --- |
-| [S1] | Efficient Memory Management for Large Language Model Serving with PagedAttention<br>vLLM authors / arXiv<br>2023-09-11<br>https://arxiv.org/abs/2309.06180 | PagedAttention, block 기반 KV 관리, continuous batching의 결합을 설명하는 근거 |
-| [S2] | vLLM Documentation<br>vLLM project<br>2026-01-07<br>https://docs.vllm.ai/en/latest/ | 현대 서빙 엔진이 continuous batching과 scheduler 중심 구조를 채택하는 맥락 |
-| [S3] | KV Cache Reuse<br>NVIDIA TensorRT-LLM<br>2026-03-08 (accessed)<br>https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html | prefix reuse와 cache hit 관점의 운영 tradeoff |
-| [S4] | Disaggregated Serving<br>NVIDIA TensorRT-LLM<br>2026-03-08 (accessed)<br>https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | prefill/decode 분리와 placement 정책을 continuous batching과 연결하는 근거 |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 2023-09-11 | https://arxiv.org/abs/2309.06180 | PagedAttention, block 기반 KV 관리, continuous batching의 결합을 설명하는 근거 |
+| [S2] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | 현대 서빙 엔진이 continuous batching과 scheduler 중심 구조를 채택하는 맥락 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | prefix reuse와 cache hit 관점의 운영 tradeoff |
+| [S4] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | prefill/decode 분리와 placement 정책을 continuous batching과 연결하는 근거 |
+| [S5] | Optimization and Tuning | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/configuration/optimization/ | chunked prefill의 토큰 예산 조정과 병렬화, preemption |
+| [S6] | Production Metrics | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/usage/metrics/ | 요청 단위 latency, 단계별 시간 및 KV cache 계측 |

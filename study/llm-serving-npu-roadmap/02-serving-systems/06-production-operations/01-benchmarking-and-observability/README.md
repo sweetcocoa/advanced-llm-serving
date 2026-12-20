@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 2
+source_count: 4
 ---
 
 # Benchmarking and Observability
@@ -184,7 +184,9 @@ flowchart LR
 
 ## 출처
 
-| Ref | 제목 | 발행처 | 날짜 | URL | 직접 근거로 사용한 문장 | 경계와 파생 해석 |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [S1] | vLLM Documentation | vLLM project | 2026-01-07 | https://docs.vllm.ai/en/latest/ | `수업 개요` 2문단의 "최신 serving 문서 용어를 맞추는 기준선"과 `세션 2`의 "최신 serving 문서 용어 기준선으로 함께 본다"는 설명에만 사용했다. | `schema-valid rate`, retry, usable response 운영 규칙의 직접 근거로 쓰지 않았다. 그 부분은 교수자 운영 휴리스틱이다. |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | `수업 개요` 2문단의 "prefill과 decode를 분리해서 봐야 한다"는 설명, `세션 4`의 phase 분리 설명, `핵심 정리`의 prefill/decode를 다른 운영 단위로 본다는 문장에 사용했다. | `세션 4`의 bucket 설계와 `세션 6`의 디버깅 순서는 [S2]를 바탕으로 한 수업용 운영 정리이며, 문서의 문장 자체를 재현한 것은 아니다. |
+| [S1] | Benchmark CLI | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/stable/benchmarking/cli/ | `수업 개요` 2문단의 "최신 serving 문서 용어를 맞추는 기준선"과 `세션 2`의 "최신 serving 문서 용어 기준선으로 함께 본다"는 설명에만 사용했다. / `schema-valid rate`, retry, usable response 운영 규칙의 직접 근거로 쓰지 않았다. 그 부분은 교수자 운영 휴리스틱이다. |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | `수업 개요` 2문단의 "prefill과 decode를 분리해서 봐야 한다"는 설명, `세션 4`의 phase 분리 설명, `핵심 정리`의 prefill/decode를 다른 운영 단위로 본다는 문장에 사용했다. / `세션 4`의 bucket 설계와 `세션 6`의 디버깅 순서는 [S2]를 바탕으로 한 수업용 운영 정리이며, 문서의 문장 자체를 재현한 것은 아니다. |
+| [S3] | Production Metrics | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/usage/metrics/ | 요청 단위 latency, 단계별 시간 및 KV cache 계측 |
+| [S4] | KV-Aware Routing | NVIDIA Dynamo | 2026-12-20 (accessed) | https://docs.nvidia.com/dynamo/latest/cli/kv-aware-routing/overview | worker cache 상태를 활용하는 frontend routing 구성 |

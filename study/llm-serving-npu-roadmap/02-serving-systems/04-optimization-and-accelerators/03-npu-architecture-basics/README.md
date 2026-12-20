@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-source_count: 4
+source_count: 7
 ---
 
 # NPU Architecture Basics
@@ -157,7 +157,7 @@ flowchart TD
 - [S1]은 어떤 연산 사슬이 존재하는지 보여 주고, [S2]/[S4]는 그 사슬을 device 경로로 얼마나 유지할 수 있는지 보여 준다.
 - [S3]는 같은 모델도 target runtime/device에 맞춰 artifact가 달라질 수 있음을 보여 준다. `고정 shape와 안정적 실행 경로가 특화 효율을 키운다`는 문장은 그 사실을 묶은 수업용 해석이다 [합성] [S3].
 - NPU 선택 기준은 `고정 shape`, `긴 on-chip residency`, `예측 가능한 DMA refill`, `적은 handoff` 쪽이면 특화 경로, `불규칙 제어`, `잦은 reshape/cache`, `빈번한 host 왕복`이면 범용 경로다. 이 기준표 자체도 [S2], [S3], [S4]를 요약한 수업용 프레임이다 [합성] [S2] [S3] [S4].
-- on-device GenAI 시대의 NPU는 전체 모델의 대체재가 아니라, resident 구간이 긴 반복 블록을 맡는 보조 장치로 먼저 읽는 편이 안전하다.
+- on-device GenAI에서는 resident 반복 블록 offload를 먼저 분석하고, 지원되는 모델·runtime에서는 NPU 중심 생성 pipeline도 배치 후보에 포함한다.
 
 ## 복습 체크리스트
 - SRAM, DMA, fusion을 `resident 구간`이라는 한 문장으로 묶어 설명할 수 있는가?
@@ -189,8 +189,11 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Open Neural Network Exchange | ONNX | 2026-03-08 (accessed) | [https://onnx.ai/](https://onnx.ai/) | ONNX graph와 operator ecosystem의 기본 맥락 |
-| [S2] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | QNN 기반 NPU offload와 실행 provider 구조 |
-| [S3] | Compile examples | Qualcomm AI Hub | 2026-03-08 (accessed) | [https://app.aihub.qualcomm.com/docs/hub/compile_examples.html](https://app.aihub.qualcomm.com/docs/hub/compile_examples.html) | on-device compile/deploy 파이프라인의 대표 예시 |
-| [S4] | NPU device | OpenVINO | 2026-03-08 (accessed) | [https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html) | Intel NPU target과 runtime mode 설명 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Open Neural Network Exchange IR Specification | ONNX project | 2026-12-20 (accessed) | https://onnx.ai/onnx/repo-docs/IR.html | ONNX graph와 operator ecosystem의 기본 맥락 |
+| [S2] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | QNN 기반 NPU offload와 실행 provider 구조 |
+| [S3] | Compile jobs | Qualcomm AI Hub | 2026-12-20 (accessed) | https://workbench.aihub.qualcomm.com/docs/hub/compile_examples.html | on-device compile/deploy 파이프라인의 대표 예시 |
+| [S4] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | Intel NPU target과 runtime mode 설명 |
+| [S5] | AMD XDNA Architecture | AMD | 2026-12-20 (accessed) | https://www.amd.com/en/technologies/xdna.html | tile-local memory 및 spatial dataflow 구조 |
+| [S6] | OpenVINO GenAI on NPU | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html | LLM 전용 NPU pipeline과 cache |
+| [S7] | ONNX Runtime GenAI (OGA) Flow | AMD Ryzen AI | 2026-12-20 (accessed) | https://ryzenai.docs.amd.com/en/main/hybrid_oga.html | Ryzen AI 1.9 NPU-only/hybrid 지원 범위와 model artifact 호환성 |

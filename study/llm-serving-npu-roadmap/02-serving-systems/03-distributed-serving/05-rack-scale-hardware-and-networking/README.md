@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 0
-source_count: 6
+source_count: 9
 ---
 
 # Rack-Scale Hardware and Networking
@@ -148,10 +148,13 @@ test-time compute가 늘어나는 reasoning 서비스는 단순 batch 크기 조
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-06-16 (accessed) | [https://docs.vllm.ai/en/latest/features/disagg_prefill/](https://docs.vllm.ai/en/latest/features/disagg_prefill/) | prefill/decode 인스턴스와 KV cache transfer 구조의 직접 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | prefill/decode 인스턴스와 KV cache transfer 구조의 직접 근거 |
 | [S2] | Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library | NVIDIA Developer Blog | 2026-03-17 | [https://developer.nvidia.com/blog/enhancing-distributed-inference-performance-with-the-nvidia-inference-transfer-library/](https://developer.nvidia.com/blog/enhancing-distributed-inference-performance-with-the-nvidia-inference-transfer-library/) | NIXL, RDMA, point-to-point transfer를 KV 이동 병목과 연결 |
 | [S3] | System Hardware & Components: NVIDIA NVL72 AI Factory | NVIDIA Enterprise Reference Architecture | 2026-06-16 (accessed) | [https://docs.nvidia.com/enterprise-reference-architectures/nvl72-ai-factory/latest/components.html](https://docs.nvidia.com/enterprise-reference-architectures/nvl72-ai-factory/latest/components.html) | GB300 NVL72 rack의 NVLink switch tray와 72 GPU L1 domain 설명 |
 | [S4] | NVIDIA GB300 NVL72 | NVIDIA | 2026-06-16 (accessed) | [https://www.nvidia.com/en-us/data-center/gb300-nvl72/](https://www.nvidia.com/en-us/data-center/gb300-nvl72/) | liquid-cooled rack-scale architecture, reasoning inference, per-MW 성능 맥락 |
 | [S5] | How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Production Scale | NVIDIA Developer Blog | 2026-03-10 | [https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/](https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/) | disaggregated serving과 wide expert parallel 조합이 production-scale inference 이슈로 올라온 근거 |
 | [S6] | Running AI Workloads on Rack-Scale Supercomputers | NVIDIA Developer Blog | 2026-04-07 | [https://developer.nvidia.com/blog/running-ai-workloads-on-rack-scale-supercomputers-from-hardware-to-topology-aware-scheduling/](https://developer.nvidia.com/blog/running-ai-workloads-on-rack-scale-supercomputers-from-hardware-to-topology-aware-scheduling/) | topology-aware scheduling, NVLink domain/partition, scheduler abstraction 보강 |
+| [S7] | Understanding Your Vera-Rubin NVL72 System | NVIDIA | 2026-12-20 (accessed) | https://docs.nvidia.com/dccpu/vera-mn-perf-tuning-guide/system.html | NVLink 6 rack domain과 네트워크 plane, topology 검증 |
+| [S8] | Networking Physical Topologies | NVIDIA Reference Architectures | 2026-12-20 (accessed) | https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/networking-physical-topologies | Vera Rubin rack 간 RDMA scale-out과 네트워크 분리 |
+| [S9] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | 분리형 prefill/decode와 KV 전송 경로, 레이아웃 변환 |

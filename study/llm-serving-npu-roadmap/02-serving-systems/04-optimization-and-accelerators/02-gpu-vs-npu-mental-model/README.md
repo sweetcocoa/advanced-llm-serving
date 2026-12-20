@@ -7,7 +7,7 @@ visuals:
   mermaid: 2
   external_images: 1
   local_images: 1
-source_count: 4
+source_count: 8
 ---
 
 # GPU vs NPU Mental Model
@@ -212,8 +212,12 @@ sequenceDiagram
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Attention Is All You Need | Google Research / arXiv | 2017-06-12 | https://arxiv.org/abs/1706.03762 | Transformer의 반복 블록 구조와 autoregressive 생성 경로의 기본 배경 |
 | [S2] | Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 2009-04-01 | https://dl.acm.org/doi/10.1145/1498765.1498785 | arithmetic intensity, bandwidth ceiling, 경계 비용 해석의 보조 기준 |
-| [S3] | vLLM Documentation | vLLM project | 2026-01-07 | https://docs.vllm.ai/en/latest/ | serving이 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락 |
-| [S4] | AWS Neuron release notes 2.26.0 | AWS Neuron | 2026-03-08 (accessed) | https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.1/release-notes/2.26.0/ | 특정 NPU runtime의 지원 범위와 제약이 버전 기준으로 관리된다는 사례 |
+| [S3] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | serving이 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락 |
+| [S4] | AWS Neuron SDK 2.34.1 release notes | AWS Neuron | 2026-12-17 | https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html | 특정 NPU runtime의 지원 범위와 제약이 버전 기준으로 관리된다는 사례 |
+| [S5] | AMD XDNA Architecture | AMD | 2026-12-20 (accessed) | https://www.amd.com/en/technologies/xdna.html | tile-local memory 및 spatial dataflow 구조 |
+| [S6] | ONNX Runtime GenAI (OGA) Flow | AMD Ryzen AI | 2026-12-20 (accessed) | https://ryzenai.docs.amd.com/en/main/hybrid_oga.html | Ryzen AI 1.9 NPU-only/hybrid 지원 범위와 model artifact 호환성 |
+| [S7] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | NPU dynamic shape preview, device 지원, FEIL/FIL과 cache |
+| [S8] | OpenVINO GenAI on NPU | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html | LLM 전용 NPU pipeline과 cache |

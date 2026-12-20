@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 6
 ---
 
 # KV Cache and PagedAttention
@@ -44,7 +44,7 @@ $$
 ### 장면 2. 계산을 아끼는 순간, 이번에는 메모리가 문제로 나온다
 **학습자:** 계산을 줄였으면 좋은 것 아닌가요? 왜 KV cache가 또 문제의 시작이 되죠?
 
-**교수자:** cache는 공짜가 아니기 때문입니다. 레이어마다, 토큰마다, K와 V를 따로 저장해야 합니다. 그래서 동시 요청 수와 시퀀스 길이가 커질수록 KV cache가 빠르게 메모리를 먹습니다.
+**교수자:** cache는 공짜가 아니기 때문입니다. 레이어마다, full-attention 모델에서는 토큰마다 K와 V를 저장합니다. MLA나 sliding-window/state layer는 저장 표현과 유지 길이가 다릅니다. 그래서 동시 요청 수와 시퀀스 길이가 커질수록 KV cache가 빠르게 메모리를 먹습니다.
 
 $$
 M_{\mathrm{KV}} \approx 2 \times L \times H_{\mathrm{kv}} \times d_{\mathrm{head}} \times N_{\mathrm{tok}} \times b
@@ -183,8 +183,10 @@ flowchart LR
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 2023-09-11 | [https://arxiv.org/abs/2309.06180](https://arxiv.org/abs/2309.06180) | KV cache 메모리 관리와 PagedAttention의 block 기반 설계를 설명하는 핵심 자료 |
-| [S2] | vLLM Documentation | vLLM project | 2026-01-07 | [https://docs.vllm.ai/en/latest/](https://docs.vllm.ai/en/latest/) | 실제 serving 엔진에서 paged KV cache, scheduler, cache 관리가 어떻게 묶여 있는지 확인하는 자료 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html](https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html) | prefix reuse와 cache hit 관점에서 KV cache 재사용 전략을 설명하는 자료 |
-| [S4] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html](https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html) | prefill/decode 분리 환경에서 cache placement와 전달 문제를 이해하기 위한 자료 |
+| [S2] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | 실제 serving 엔진에서 paged KV cache, scheduler, cache 관리가 어떻게 묶여 있는지 확인하는 자료 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | prefix reuse와 cache hit 관점에서 KV cache 재사용 전략을 설명하는 자료 |
+| [S4] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | prefill/decode 분리 환경에서 cache placement와 전달 문제를 이해하기 위한 자료 |
+| [S5] | Hybrid KV Cache Manager | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/hybrid_kv_cache_manager/ | attention 종류별 KV 할당·재사용의 설계 |
+| [S6] | Quantized KV Cache | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/ | KV precision, scale, hybrid cache와 지원 조건 |

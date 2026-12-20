@@ -6,13 +6,13 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 7
+source_count: 13
 ---
 
 # ONNX Runtime QNN
 
 ## 수업 개요
-Snapdragon PC에서 `QNNExecutionProvider` 로그는 분명 보이는데, 첫 실행은 무겁고 반복 실행도 기대만큼 줄지 않는 경우가 있다. 이 챕터는 바로 그 장면을 읽는 법을 다룬다. QNN EP는 ONNX Runtime 안에서 ONNX graph의 일부를 Qualcomm QNN backend로 넘기는 execution provider다. 그래서 관심사는 "NPU를 썼다"가 아니라 "어떤 subgraph가 QNN으로 갔고, 어떤 경계에서 CPU fallback과 복사가 남았는가"가 된다. [S1]
+Snapdragon PC에서 `QNNExecutionProvider` 로그는 분명 보이는데, 첫 실행은 무겁고 반복 실행도 기대만큼 줄지 않는 경우가 있다. 이 챕터는 바로 그 장면을 읽는 법을 다룬다. QNN EP는 ONNX Runtime에서 ONNX graph의 지원 부분을 Qualcomm QNN backend로 넘기는 execution provider다. 아래 기존 API와 현재 독립 plugin 2.x의 배포 차이는 검토 기록에서 다룬다. 그래서 관심사는 "NPU를 썼다"가 아니라 "어떤 subgraph가 QNN으로 갔고, 어떤 경계에서 CPU fallback과 복사가 남았는가"가 된다. [S1]
 
 또 하나의 실무 질문은 portability다. QNN 친화적으로 모델을 손보면 Qualcomm 경로는 좋아질 수 있지만, 같은 ONNX 모델을 Windows ML, Ryzen AI, OpenVINO 같은 다른 창구에서도 유지해야 하는 팀에는 비용이 된다. 이 챕터의 tradeoff가 `표준 API와 vendor 최적화`인 이유가 여기에 있다. [S1] [S2] [S3] [S4]
 
@@ -191,11 +191,17 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | QNN Execution Provider (legacy integration) | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider | QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준 |
 | [S2] | Windows ML overview | Microsoft Learn | 2026-03-08 (accessed) | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview) | Windows on-device inference와 OS 통합 관점 비교 |
-| [S3] | Hybrid On-Device GenAI workflow | AMD Ryzen AI docs | 2026-03-08 (accessed) | [https://ryzenai.docs.amd.com/en/1.6/hybrid_oga.html](https://ryzenai.docs.amd.com/en/1.6/hybrid_oga.html) | AMD hybrid workflow와의 선택 질문 비교 |
-| [S4] | NPU device | OpenVINO | 2026-03-08 (accessed) | [https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html) | Intel NPU target 경로와의 선택 질문 비교 |
+| [S3] | ONNX Runtime GenAI (OGA) Flow | AMD Ryzen AI | 2026-12-20 (accessed) | https://ryzenai.docs.amd.com/en/main/hybrid_oga.html | AMD hybrid workflow와의 선택 질문 비교 |
+| [S4] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | Intel NPU target 경로와의 선택 질문 비교 |
 | [S5] | MLIR Documentation | LLVM Project | 2026-03-08 (accessed) | [https://mlir.llvm.org/](https://mlir.llvm.org/) | IR와 lowering 계층의 기준점 |
 | [S6] | IREE Documentation | IREE project | 2026-03-08 (accessed) | [https://iree.dev/](https://iree.dev/) | compiler/runtime 통합 계층과의 대비 |
 | [S7] | XLA Architecture | OpenXLA | 2026-03-08 (accessed) | [https://openxla.org/xla/architecture](https://openxla.org/xla/architecture) | compiler pipeline 재설계 질문의 비교 축 |
+| [S8] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | QNN 2.x plugin registration, backend, device 및 실행 조건 |
+| [S9] | ONNX Runtime QNN plugin | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/README.md | QNN 2.x 배포와 하드웨어·플랫폼 지원 |
+| [S10] | Plugin EP library usage | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/plugin-ep-libraries/usage.html | plugin 등록 및 EP device의 세션 연결 |
+| [S11] | ONNX Runtime GenAI QNN | Microsoft ONNX Runtime GenAI | 2026-12-20 (accessed) | https://github.com/microsoft/onnxruntime-genai/blob/main/docs/qnn.md | QNN/Genie GenAI 모델 준비 및 plugin 등록 |
+| [S12] | Profiling tools | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/performance/tune-performance/profiling-tools.html | ORT profiling JSON, device별 profiling 및 Windows ETW |
+| [S13] | ONNX Runtime versions shipped in Windows ML | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/onnx-versions | Windows ML 2.x와 ONNX Runtime 버전 매핑 |

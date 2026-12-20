@@ -3,10 +3,10 @@ title: "Long-Context Serving and KV Memory"
 estimated_reading_time: "35-50 min"
 prerequisites: ["kv-cache-and-paged-attention", "llm-inference-metrics"]
 visuals:
-  formulas: 2
-  mermaid: 2
+  formulas: 3
+  mermaid: 3
   local_images: 2
-source_count: 9
+source_count: 13
 ---
 
 # Long-Context Serving and KV Memory
@@ -105,7 +105,7 @@ $$
 
 **학습자:** offload는 위치를 바꾸고, context parallel은 들고 있는 방식 자체를 바꾸는 느낌이네요.
 
-**교수자:** 그렇게 이해하면 좋습니다. 특히 decode context parallel은 vLLM 문서가 말하듯 context dimension을 나눠 KV duplication을 줄이는 쪽에 가깝습니다. 긴 세션이 많은 서비스에서 이 차이가 크게 드러납니다. [S5]
+**교수자:** 그렇게 이해하면 좋습니다. 특히 decode context parallel은 vLLM 문서가 말하듯 중복된 KV head를 가진 rank들 사이 context dimension을 나눠 KV duplication과 read 부담을 줄입니다. 모든 모델·backend에서 가능한 것은 아니며 긴 세션에서 정량 비교가 중요합니다. [S5]
 
 ### 장면 5. disaggregated serving은 "언제" 꺼내는 카드인지가 중요하다
 **교수자:** 이제 disaggregated serving을 보죠. TensorRT-LLM은 context phase와 generation phase를 다른 자원으로 분리할 수 있다고 설명하고, vLLM은 prefill instance와 decode instance 사이에 KV cache를 전달하는 구조를 설명합니다. [S1][S2]
@@ -145,6 +145,55 @@ sequenceDiagram
 **교수자:** 셋째, `prefix 재사용이 거의 없는 장문 요약 배치`라면 prompt 계산과 prefill 자원 간섭을 먼저 봅니다. 여기서 disaggregation을 바로 넣기보다, prefill compute가 실제 병목인지 확인해야 합니다. [S1][S2][S5]
 
 **학습자:** 같은 64K 서비스라도 질문 순서가 달라지는 이유가 이제 보입니다.
+
+## Context Parallelism: PCP와 DCP
+
+Context parallelism(CP)은 한 요청의 token position 축을 여러 실행 rank에 분배하는 방법이다. [Model Parallelism: TP, PP, EP](../../03-distributed-serving/04-model-parallelism-tp-pp-ep/README.md)에서 weight/head, layer, expert를 분할할 때와 달리, CP의 주된 분할 대상은 같은 시퀀스의 문맥이다. 이 때문에 rank 간 attention 의존성을 별도로 처리해야 한다. [S5][S10][S11]
+
+**학습자:** 입력 8K 토큰을 두 worker에 4K씩 나누면 각 worker가 자기 토큰에만 attention하는 건가요?
+
+**교수자:** Query별로 실제 볼 수 있는 과거 위치를 유지해야 합니다. Dense causal attention이라면 두 번째 worker의 query도 첫 worker에 있는 과거 KV를 보아야 합니다. KV를 gather하거나 block을 교환하며 계산해야 전체 attention의 의미가 유지됩니다. Ring attention은 KV block을 순환 전달하면서 계산하는 방식의 한 예입니다. [S11]
+
+```mermaid
+flowchart LR
+    A[긴 입력 토큰] --> P[PCP: query 구간 분산]
+    P --> P1[Rank 0: 앞·뒤 query 조각]
+    P --> P2[Rank 1: 나머지 query 조각]
+    P1 <-->|KV 정보 교환| P2
+    P1 --> R[정확한 prompt 결과]
+    P2 --> R
+    R --> D[DCP: KV token shard]
+    D --> D1[Rank 0: KV shard A]
+    D --> D2[Rank 1: KV shard B]
+    D1 --> M[partial attention과 LSE 병합]
+    D2 --> M
+    M --> O[다음 토큰 계산]
+```
+
+이 그림은 두 최적화가 작동하는 위치를 나타내는 개념도다. 두 기능을 반드시 함께 구성한다는 뜻은 아니다. PCP는 prefill query 계산을 분산하며 DCP는 decode에서 KV 중복과 읽기 부담을 분산한다. DCP 단독도 prefill 중 KV capacity에 영향을 줄 수 있다. [S5][S10]
+
+### 왜 shard별 attention 출력의 단순 평균이 틀리는가
+
+한 query가 두 rank의 disjoint KV shard를 읽는 경우를 생각해 보자. rank $r$의 score를 $s_{ri}$, value를 $v_{ri}$, local 정규화 값과 출력을 각각 $Z_r=\sum_i\exp(s_{ri})$와 $o_r=\sum_i\exp(s_{ri})v_{ri}/Z_r$라고 한다. 여러 rank의 정확한 전역 softmax 출력은 다음처럼 합친다.
+
+$$
+\ell_r=\log Z_r,\quad m=\max_r\ell_r,\quad
+ o=\frac{\sum_r \exp(\ell_r-m)o_r}{\sum_r \exp(\ell_r-m)}
+$$
+
+이 식에서 $\ell_r$는 rank-local log-sum-exp(LSE)이고 $m$은 수치 안정성을 위한 공통 기준이다. Mask에 의해 유효 KV가 없는 shard의 기여는 0으로 처리한다. 예를 들어 $Z_0=1$, $Z_1=3$, $o_0=2$, $o_1=10$이면 결과는 $(2+30)/4=8$이다. 단순 평균 6과 다르다. vLLM의 DCP는 local attention과 LSE 정보를 교환하는 방식으로 이런 정규화를 병합한다. [S10]
+
+### 어떤 비용을 줄이는가
+
+| 실행 방법 | 분할 축 | 주요 비용 또는 이득 |
+| --- | --- | --- |
+| TP | head/weight dimension | weight와 head를 나누고 레이어별 collective가 발생 |
+| PCP | prompt의 query/token 위치 | 긴 prefill latency를 줄이는 대신 KV 통신 및 추가 rank 부담 발생 |
+| DCP | sequence KV token | 중복 저장과 rank당 KV 읽기 감소, query·partial output collective 증가 |
+| P/D 분리 | prefill과 decode worker pool | phase 간 간섭 감소, KV handoff 비용 발생 |
+| Host offload | KV의 저장 장치 | GPU 상주량 감소, 전송·복귀 비용 발생 |
+
+적용할 때 같은 GPU 예산, KV head 수, dtype, 실제 backend, 입력·출력 길이, 동시성을 고정한다. PCP와 DCP의 최신 명령과 제약은 이 챕터의 `기술 업데이트` 절에서 확인한다. [S5][S10]
 
 ## 실습 설계: sparse attention에서 무엇이 느린가
 
@@ -218,13 +267,17 @@ sequenceDiagram
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefill V1 | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill.html | prefill instance와 decode instance 분리, KV 전달 경로 설명 |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | phase 분리와 KV transfer overhead 비교 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html | shared prompt prefix 기반 KV 재사용 설명 |
-| [S4] | KV Cache System | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/features/kvcache.html | block 기반 KV 관리, host offload, memory 경계 설명 |
-| [S5] | Context Parallel Deployment | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/serving/context_parallel_deployment.html | prefill context parallel과 decode context parallel 비교 |
-| [S6] | KV Cache Manager | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/api/vllm/v1/core/kv_cache_manager.html | computed/common prefix blocks와 allocation semantics 설명 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | prefill instance와 decode instance 분리, KV 전달 경로 설명 |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | phase 분리와 KV transfer overhead 비교 |
+| [S3] | KV Cache System: Reuse Across Requests | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html#reuse-across-requests | shared prompt prefix 기반 KV 재사용 설명 |
+| [S4] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | block 기반 KV 관리, host offload, memory 경계 설명 |
+| [S5] | Context Parallel Deployment | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/serving/context_parallel_deployment/ | prefill context parallel과 decode context parallel 비교 |
+| [S6] | KV Cache Manager | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/api/vllm/v1/core/kv_cache_manager/ | computed/common prefix blocks와 allocation semantics 설명 |
 | [S7] | DeepSeek-V3.2 §2.3 Inference Costs | DeepSeek-AI | 2025 | https://arxiv.org/html/2512.02556#S2.SS3 | 전 범위 indexer 비용과 sparse core attention 비용이 다른 근거 |
 | [S8] | DSA Indexer Backend | vLLM project | 2026-11-20 확인 | https://github.com/vllm-project/vllm/blob/main/vllm/v1/attention/backends/mla/indexer.py | 인덱서용 K 캐시와 점수 계산 및 top-k 결합 경로 |
 | [S9] | GLM-5.3-Flash Serving Recipe | vLLM project | 2026-11-20 확인 | https://github.com/vllm-project/recipes/blob/main/models/zai-org/GLM-5.3-Flash.yaml | KPool 서버 실행에 필요한 장치별 배포 조건 |
+| [S10] | Context Parallelism Architecture | vLLM project | 2026-12-19 | https://docs.vllm.ai/en/latest/design/context_parallel/ | PCP의 분할·KV gather와 DCP의 shard·LSE merge 설계 |
+| [S11] | Ring Attention with Blockwise Transformers for Near-Infinite Context | Liu et al. / arXiv | 2023-10-03 | https://arxiv.org/abs/2310.01889 | sequence 분할과 KV block ring 교환 원리 |
+| [S12] | Conserving Memory | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/configuration/conserving_memory/ | sparse indexer의 temporary decode logits 및 메모리 옵션 |
+| [S13] | Context Parallel - vLLM Ascend | vLLM Ascend project | 2026-12-20 (accessed) | https://docs.vllm.ai/projects/ascend/en/main/user_guide/feature_guide/context_parallel.html | Ascend 플랫폼의 PCP/DCP 및 모델별 제약 |

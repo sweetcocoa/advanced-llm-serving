@@ -140,7 +140,11 @@
     "aliases": [
       "long-context serving",
       "KV memory",
-      "memory pressure"
+      "memory pressure",
+      "context parallelism",
+      "context parallel",
+      "PCP",
+      "DCP"
     ],
     "shortTitle": "Long-Context Serving"
   },

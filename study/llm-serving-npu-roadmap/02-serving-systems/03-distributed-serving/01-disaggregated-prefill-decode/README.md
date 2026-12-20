@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 6
+source_count: 8
 ---
 
 # Disaggregated Prefill/Decode
@@ -208,10 +208,12 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefill V1 | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill.html | prefill/decode 분리 구조와 최신 구현 맥락 설명 |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | 자원 분리와 KV 전달 tradeoff 비교 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html | prefix caching 및 KV 재사용과의 차이 설명 |
-| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html | decode 가속 기법과의 비교 축 제공 |
-| [S5] | Structured Outputs | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/structured_outputs.html | 짧고 제약된 출력 route의 특성 설명 |
-| [S6] | Tool Calling | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/latest/features/tool_calling.html | agent workflow와 짧은 함수 호출 응답 맥락 설명 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | prefill/decode 분리 구조와 최신 구현 맥락 설명 |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | 자원 분리와 KV 전달 tradeoff 비교 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | prefix caching 및 KV 재사용과의 차이 설명 |
+| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/features/speculative-decoding | decode 가속 기법과의 비교 축 제공 |
+| [S5] | Structured Outputs | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/structured_outputs/ | 짧고 제약된 출력 route의 특성 설명 |
+| [S6] | Tool Calling | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/tool_calling/ | agent workflow와 짧은 함수 호출 응답 맥락 설명 |
+| [S7] | Optimization and Tuning | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/configuration/optimization/ | chunked prefill의 토큰 예산 조정과 병렬화, preemption |
+| [S8] | KV-Aware Routing concepts | NVIDIA Dynamo | 2026-12-20 (accessed) | https://docs.nvidia.com/dynamo/knowledge-base/concepts/system-architecture/kv-aware-routing | cache locality와 projected load를 함께 고려하는 routing |

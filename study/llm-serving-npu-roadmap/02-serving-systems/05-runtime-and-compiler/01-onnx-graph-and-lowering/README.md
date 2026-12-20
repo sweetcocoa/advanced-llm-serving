@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 8
 ---
 
 # ONNX Graph and Lowering
@@ -204,8 +204,12 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Open Neural Network Exchange | ONNX | 2026-03-08 (accessed) | [https://onnx.ai/](https://onnx.ai/) | ONNX graph와 operator ecosystem의 기본 맥락 |
-| [S2] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | QNN 기반 NPU offload와 실행 provider 구조 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Open Neural Network Exchange IR Specification | ONNX project | 2026-12-20 (accessed) | https://onnx.ai/onnx/repo-docs/IR.html | ONNX graph와 operator ecosystem의 기본 맥락 |
+| [S2] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | QNN 기반 NPU offload와 실행 provider 구조 |
 | [S3] | MLIR Documentation | LLVM Project | 2026-03-08 (accessed) | [https://mlir.llvm.org/](https://mlir.llvm.org/) | dialect, lowering, bufferization 등 컴파일러 기본 구조 |
 | [S4] | IREE Documentation | IREE project | 2026-03-08 (accessed) | [https://iree.dev/](https://iree.dev/) | MLIR 기반 런타임/컴파일러 예시 |
+| [S5] | ONNX Shape Inference | ONNX project | 2026-12-20 (accessed) | https://onnx.ai/onnx/repo-docs/ShapeInference.html | static/runtime shape, symbolic dimension 및 shape inference |
+| [S6] | Dialect Conversion | LLVM MLIR | 2026-12-20 (accessed) | https://mlir.llvm.org/docs/DialectConversion/ | conversion target legality, partial/full conversion |
+| [S7] | Deployment configurations | IREE project | 2026-12-20 (accessed) | https://iree.dev/guides/deployment-configurations/ | compiler target backend와 runtime HAL device의 대응 |
+| [S8] | Plugin EP library usage | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/plugin-ep-libraries/usage.html | plugin 등록 및 EP device의 세션 연결 |

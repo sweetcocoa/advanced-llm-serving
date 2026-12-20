@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-source_count: 2
+source_count: 5
 ---
 
 # Scheduling and Admission Control
@@ -196,7 +196,10 @@ sequenceDiagram
 - 캡션: 모든 client에 같은 `retry-after`를 줄 때 재시도 시점이 다시 겹쳐 queue oscillation이 반복되는 과정을 나타낸다.
 
 ## 출처
-| Ref | 제목 | 발행처 | 날짜 | URL | 본문 연결 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | vLLM Documentation | vLLM project | 2026-01-07 | https://docs.vllm.ai/en/latest/ | continuous batching과 request scheduling이 serving 기준선이라는 설명 |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | prefill/decode를 분리해 비교하는 serving 구조 설명 |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | continuous batching과 request scheduling이 serving 기준선이라는 설명 |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | prefill/decode를 분리해 비교하는 serving 구조 설명 |
+| [S3] | Production Metrics | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/usage/metrics/ | 요청 단위 latency, 단계별 시간 및 KV cache 계측 |
+| [S4] | Scheduler configuration | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/stable/api/vllm/config/scheduler/ | scheduler 옵션, chunked prefill 및 요청·토큰 budget 제약 |
+| [S5] | KV-Aware Routing concepts | NVIDIA Dynamo | 2026-12-20 (accessed) | https://docs.nvidia.com/dynamo/knowledge-base/concepts/system-architecture/kv-aware-routing | cache locality와 projected load를 함께 고려하는 routing |

@@ -19,7 +19,7 @@ Roofline 관점에서 arithmetic intensity가 낮은 workload를 가장 잘 설�
 ## 객관식 3
 다음 중 `[S3]`와 `[S4]`에서 직접 확인 가능한 사실만으로 묶인 문장은 무엇인가?
 
-1. `[S3]`는 최신 serving 문서 기준선이고, `[S4]`는 `AWS Neuron release notes 2.26.0`이다.
+1. `[S3]`는 최신 serving 문서 기준선이고, `[S4]`는 `AWS Neuron SDK 2.34.1 release notes`이다.
 2. `[S3]`와 `[S4]`는 모든 추론 서비스에서 bandwidth ceiling을 항상 제일 먼저 보라고 직접 지시한다.
 3. `[S4]`는 긴 문맥 decode 병목이 전부 KV cache라고 단정한다.
 4. `[S3]`는 compute 최적화를 중단하라고 직접 결론 내린다.
@@ -63,7 +63,7 @@ Roofline 관점에서 arithmetic intensity가 낮은 workload를 가장 잘 설�
 
 ### 서술형 예시 답안
 - 짧은 서술형 1 예시: `prefill`은 긴 입력 전체를 처리하며 `TTFT`를 크게 흔들고, `decode`는 새 토큰을 반복 생성하며 `TPOT`을 크게 흔든다. 둘을 하나로 묶으면 긴 입력 중복을 줄여야 할 상황과 긴 문맥 read를 줄여야 할 상황을 구분하지 못해 처방이 빗나간다.
-- 짧은 서술형 2 예시: `사실`로는 `[S3]`가 최신 serving 문서 기준선이고 `[S4]`가 `AWS Neuron release notes 2.26.0`이라는 점을 들 수 있다. `해석`으로는 이 문서들이 보여 주는 최신성 때문에 성능 진단에서도 정적 FLOPs 표만 보지 말고 실행 경로와 `bytes moved`를 함께 점검해야 한다고 말할 수 있다.
+- 짧은 서술형 2 예시: `사실`로는 `[S3]`가 최신 serving 문서 기준선이고 `[S4]`가 `AWS Neuron SDK 2.34.1 release notes`이라는 점을 들 수 있다. `해석`으로는 이 문서들이 보여 주는 최신성 때문에 성능 진단에서도 정적 FLOPs 표만 보지 말고 실행 경로와 `bytes moved`를 함께 점검해야 한다고 말할 수 있다.
 
 ### 심화 설명형 채점 포인트
 - 심화 설명형 1: 서비스 A는 짧은 문맥이라 `decode`의 긴 read보다 `prefill` 고정비나 요청 경로가 더 중요할 수 있고, 따라서 `연산량 최적화`가 먼저일 수 있다는 점이 들어가야 한다. 서비스 B는 긴 문맥 때문에 `decode`에서 `bandwidth ceiling`과 `데이터 이동 최적화`가 더 우선일 수 있다는 구분이 필요하다.

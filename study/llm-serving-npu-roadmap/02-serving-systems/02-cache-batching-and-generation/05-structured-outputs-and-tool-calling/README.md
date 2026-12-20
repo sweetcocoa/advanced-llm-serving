@@ -69,16 +69,15 @@ state = grammar.advance(state, token)
 ```
 
 #### 2026년 7월 업데이트: tool calling에서 제약이 켜지는 조건
-tool calling이라고 해서 언제나 schema 제약이 적용되는 것은 아니다. vLLM의 현재 API에서는 요청 모드에 따라 다음처럼 달라진다 [S6].
+tool calling이라고 해서 언제나 schema 제약이 적용되는 것은 아니다. 아래는 과거 단순화된 구분을 2026년 12월 문서의 structural-tag parser와 기존 schema-derived 경로를 반영해 다시 정리한 표다 [S6].
 
 | 요청 모드 | schema-constrained decoding | 운영상 의미 |
 | --- | --- | --- |
-| named function | 적용 | 지정한 함수의 인자가 parameter schema에 맞는 JSON으로 생성된다 |
-| `tool_choice="required"` | 적용 | 하나 이상의 tool call과 schema 형식을 함께 요구한다 |
-| `tool_choice="auto"` + `strict: true` | 적용 | strict를 선언한 tool의 구조화 인자에 제약을 적용한다 |
-| `tool_choice="auto"` + strict 없음 | 미적용 | 모델이 자유 생성한 텍스트에서 tool call을 추출한다 |
+| named / `required` | structural-tag 적용, schema-derived 경로도 지원 | 호출 의무와 envelope를 제한하며 인자 schema enforcement는 parser·strict에 의존한다 |
+| `tool_choice="auto"` + `strict: true` | 호환 structural-tag parser에서 활성화 | 호출은 선택 사항이고 strict tool의 인자 schema가 제약된다 |
+| `tool_choice="auto"` + strict 없음 | server strict floor 및 parser에 따라 달라짐 | 기본 auto 경로는 자유 생성·추출, function/parameter floor는 envelope/인자 제약을 추가한다 |
 
-따라서 운영 지표도 모드를 구분해야 한다. named/required/strict 경로에서는 `schema-valid rate`보다 `finish reason`, schema 컴파일 캐시 적중, 업무 규칙 실패율이 더 직접적인 신호다. 반면 auto 비-strict 경로에서는 parser 실패와 형식 repair 비율을 따로 봐야 한다. 함수 호출이 처음 사용될 때는 FSM 컴파일 비용이 생기며, 이후 동일 제약은 캐시할 수 있다 [S6].
+따라서 운영 지표도 모드를 구분해야 한다. named/required/strict라고 해도 실제 parser와 인자 schema 적용 여부를 먼저 확인한다. `schema-valid rate`, `finish reason`, grammar 캐시 적중, 업무 규칙 실패율을 분리한다. 제약이 약한 auto 경로에서는 parser 실패와 형식 repair 비율도 따로 봐야 한다. 함수 호출이 처음 사용될 때는 FSM 컴파일 비용이 생기며, 이후 동일 제약은 캐시할 수 있다 [S6].
 
 **학습자:** 문법은 문자 단위인데 모델은 토큰 단위로 내보내잖아요. 그 사이가 어려운 부분인가요?
 
@@ -235,11 +234,11 @@ sequenceDiagram
 Roofline 이미지는 "병목이 무엇인가"를 계속 묻게 만든다. 이 챕터에서도 latency를 단순 토큰 생성량으로만 보지 말고, 제약 계산, prefill 부담, 도구 실행, 재프롬프트를 분리해 봐야 한다는 점을 떠올리게 한다 [S1][S2][S4].
 
 ## 출처
-| Ref | 제목 | 발행처 | 링크 | 이 챕터에서의 사용 맥락 |
-| --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefill V1 | vLLM project | https://docs.vllm.ai/en/latest/features/disagg_prefill.html | 긴 공통 prefix가 있는 tool calling workload에서 prefill/decode 분리 논의를 연결할 때 사용 |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | 분리 아키텍처를 vendor 관점에서 비교하고 prefill 부담을 설명할 때 사용 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html | agent round 간 공통 prefix 재사용과 긴 정책 문서 workload를 설명할 때 사용 |
-| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html | 자유 서술 구간과 엄격한 제약 구간에서 기대 효과를 분리해서 볼 필요를 설명할 때 사용 |
-| [S5] | Structured Outputs | vLLM project | https://docs.vllm.ai/en/stable/features/structured_outputs/ | constrained decoding, schema-valid rate, strict schema tradeoff를 설명할 때 사용 |
-| [S6] | Tool Calling | vLLM project | https://docs.vllm.ai/en/stable/features/tool_calling/ | tool selection, argument generation, mode별 schema 제약, multi-round session latency를 설명할 때 사용 |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | 긴 공통 prefix가 있는 tool calling workload에서 prefill/decode 분리 논의를 연결할 때 사용 |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | 분리 아키텍처를 vendor 관점에서 비교하고 prefill 부담을 설명할 때 사용 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | agent round 간 공통 prefix 재사용과 긴 정책 문서 workload를 설명할 때 사용 |
+| [S4] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/features/speculative-decoding | 자유 서술 구간과 엄격한 제약 구간에서 기대 효과를 분리해서 볼 필요를 설명할 때 사용 |
+| [S5] | Structured Outputs | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/structured_outputs/ | constrained decoding, schema-valid rate, strict schema tradeoff를 설명할 때 사용 |
+| [S6] | Tool Calling | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/tool_calling/ | tool selection, argument generation, mode별 schema 제약, multi-round session latency를 설명할 때 사용 |
