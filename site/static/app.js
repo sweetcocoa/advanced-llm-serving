@@ -1,4 +1,5 @@
-import { initKnowledgeMap } from "./knowledge-map.js?v=20261218";
+import { initKnowledgeMap } from "./knowledge-map.js?v=20261220";
+import { initChapterNavigation, withMapContext } from "./chapter-navigation.js?v=20261220";
 
 const PROGRESS_STORAGE_KEY = "advanced-llm-serving:progress:v1";
 
@@ -28,7 +29,8 @@ function progressKey(input) {
 function readProgress() {
   try {
     const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const state = raw ? JSON.parse(raw) : {};
+    return state && typeof state === "object" && !Array.isArray(state) ? state : {};
   } catch {
     return {};
   }
@@ -113,7 +115,6 @@ function findProgressAnchor() {
 function ensureProgressToggle() {
   const pagePath = progressKey(document.body.dataset.pageId);
   const state = readProgress();
-  const pageComplete = Boolean(state[pagePath]);
 
   let buttons = Array.from(
     document.querySelectorAll("[data-progress-toggle], .progress-toggle, [data-mark-complete]")
@@ -183,8 +184,18 @@ function ensureProgressToggle() {
         })
         .forEach((candidate) => syncButton(candidate, complete));
       decorateCompletedCards();
+      window.dispatchEvent(new CustomEvent("atlas-progress-change", { detail: nextState }));
     });
   }
+  const refresh = () => {
+    const latest = readProgress();
+    for (const button of buttons) {
+      const id = progressKey(button.getAttribute("data-progress-id") || button.getAttribute("data-progress-path") || window.location.pathname);
+      syncButton(button, Boolean(latest[id]));
+    }
+  };
+  window.addEventListener("storage", refresh);
+  window.addEventListener("pageshow", refresh);
 }
 
 function decorateCompletedCards() {
@@ -194,6 +205,7 @@ function decorateCompletedCards() {
   );
 
   for (const card of cards) {
+    if (card.closest("[data-chapter-navigation]")) continue;
     const link =
       card.matches?.('a[href]:not([href^="#"])')
         ? card
@@ -275,7 +287,8 @@ function initGlobalSearch() {
     for (const item of items.slice(0, 8)) {
       const link = document.createElement("a");
       link.className = "search-result-link";
-      link.href = new URL(`${root}${item.href}`, window.location.href);
+      const url = new URL(`${root}${item.href}`, window.location.href);
+      link.href = item.kind === "chapter" ? withMapContext(url) : url;
 
       const context = document.createElement("span");
       context.textContent = [item.track, item.section].filter(Boolean).join(" / ");
@@ -338,23 +351,33 @@ function initTocSpy() {
     }
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target?.id) {
-        setActive(visible[0].target.id);
-      }
-    },
-    {
-      rootMargin: "-20% 0px -65% 0px",
-      threshold: [0.1, 0.5, 1],
+  let scheduled = false;
+  let activeId = "";
+  const update = () => {
+    scheduled = false;
+    const threshold = window.innerHeight * 0.24;
+    let active = headings[0];
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top > threshold) break;
+      active = heading;
     }
-  );
-
-  headings.forEach((heading) => observer.observe(heading));
-  setActive(headings[0].id);
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
+    if (atBottom) active = headings[headings.length - 1];
+    if (active.id !== activeId) {
+      activeId = active.id;
+      setActive(activeId);
+    }
+  };
+  const requestUpdate = () => {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate);
+  window.addEventListener("pageshow", requestUpdate);
+  update();
 }
 
 function enhanceAnswerKeyDetails() {
@@ -399,5 +422,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initTocSpy();
   enhanceAnswerKeyDetails();
   highlightCurrentNavLink();
+  initChapterNavigation(readProgress);
   initKnowledgeMap(readProgress);
 });

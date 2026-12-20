@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="memory-bandwidth-latency" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -19,7 +19,7 @@
       <span class="brand-kicker">LLM STUDY ATLAS</span>
       <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../?node=chapter:memory-bandwidth-latency" data-map-return>지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -27,29 +27,42 @@
   </header>
   <main class="page-frame">
 
-    <section class="hero">
+    <section class="hero chapter-hero serving">
       <div class="hero-copy">
         <nav class="chapter-breadcrumb" aria-label="학습 위치">
-          <a href="../../../?node=chapter:memory-bandwidth-latency">지식 지도</a>
+          <a href="../../../?node=chapter:memory-bandwidth-latency" data-map-return>← 지식 지도</a>
           <a href="../../">서빙 시스템 설계</a>
           <a href="../">Inference Foundations</a>
         </nav>
-        <h1>Memory, Bandwidth, Latency</h1>
-        <p class="hero-summary">이 챕터는 Transformer 입문을 반복하지 않고, 왜 FLOPs를 줄였는데도 latency가 그대로인가 를 판단하는 틀을 만든다. Self attention은 모델의 기본 구조를 설명해 주지만 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경</em></span></a></sup>, 실제 지연은 종종 얼마나 계산했는가 보다 토큰 하나를 만들기 위해 몇 바이트를 읽고 썼는가 에 더 민감하다 <sup class="citation-ref"><a href="#source-s2" title="Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 핵심 근거 | arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결" aria-label="[S2] Roofline: an insightful visual performance model for multicore architectures 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Roofline: an insightful visual performance model for multicore architectures</strong><span>핵심 근거</span><span>Communications of the ACM</span><em>arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결</em></span></a></sup>. 그래서 이 장의 핵심은 개념 소개보다 진단 순서다. 먼저 compute를 볼지, 아니면 bytes moved를 다시 셀지 결정하는 기준을 세운다.</p>
+        <h1 id="memory-bandwidth-latency">Memory, Bandwidth, Latency</h1>
+        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
       </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>35-50 min</strong><span>reading time</span></div>
-        <div class="stat-card"><strong>2026-03-08</strong><span>updated</span></div>
-        <div class="stat-card"><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="memory-bandwidth-latency">완료로 표시</button></div>
-      </div>
+      <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="memory-bandwidth-latency">학습 완료로 표시</button></div>
     </section>
 
     <div class="page-layout">
       <section class="page-main content-shell">
 
-    <article class="content-panel surface prose" data-reading-target>
-      <h1 id="memory-bandwidth-latency">Memory, Bandwidth, Latency</h1>
-<h2 id="수업-개요">수업 개요</h2>
+
+    <details class="chapter-local-map" data-chapter-navigation open>
+      <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">5개 챕터 연결</span></summary>
+      <div class="chapter-map-body">
+        <div class="chapter-map-flow">
+          <div class="chapter-map-branch prerequisites"><h3>선수 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/" data-chapter-link data-chapter-node="transformer-inference" data-required="[&quot;transformer-and-autoregressive-lm&quot;]" data-relation-group="prerequisites"><strong>Transformer Inference</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="transformer-inference">미완료</span></span></a></li></ul></div>
+          <div class="chapter-map-center">
+            <div class="chapter-map-current serving">
+              <span>현재 챕터</span><strong>Memory, Bandwidth, Latency</strong><span class="chapter-node-status" data-chapter-status="memory-bandwidth-latency">미완료</span>
+            </div>
+          </div>
+          <div class="chapter-map-branch next"><h3>이어지는 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/" data-chapter-link data-chapter-node="prefill-vs-decode" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;transformer-inference&quot;]" data-relation-group="next"><strong>Prefill vs Decode</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="prefill-vs-decode">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/" data-chapter-link data-chapter-node="quantization-basics" data-required="[&quot;memory-bandwidth-latency&quot;]" data-relation-group="next"><strong>Quantization Basics</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="quantization-basics">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/" data-chapter-link data-chapter-node="gpu-vs-npu-mental-model" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>GPU vs NPU Mental Model</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="gpu-vs-npu-mental-model">미완료</span></span></a></li></ul></div>
+        </div>
+        <div class="chapter-map-related"><h3>연관 개념</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/" data-chapter-link data-chapter-node="attention-kernels-and-backends" data-required="[&quot;kv-cache-and-paged-attention&quot;]" data-relation-group="related"><strong>어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</strong><span class="chapter-node-label">메모리 IO와 타일링</span><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="attention-kernels-and-backends">미완료</span></span></a></li></ul></div>
+      </div>
+      <div class="chapter-map-footer"><div class="map-legend"><span><i class="map-line prerequisite"></i>선수·후속 학습</span><span><i class="map-line related"></i>연관 개념</span></div>
+        <a href="../../../?node=chapter:memory-bandwidth-latency" data-map-focus>전체 지도에서 보기 ↗</a></div>
+    </details>
+    <article class="content-panel surface prose" id="chapter-content" data-reading-target>
+      <h2 id="수업-개요">수업 개요</h2>
 <p>이 챕터는 Transformer 입문을 반복하지 않고, <code>왜 FLOPs를 줄였는데도 latency가 그대로인가</code>를 판단하는 틀을 만든다. Self-attention은 모델의 기본 구조를 설명해 주지만 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경</em></span></a></sup>, 실제 지연은 종종 <code>얼마나 계산했는가</code>보다 <code>토큰 하나를 만들기 위해 몇 바이트를 읽고 썼는가</code>에 더 민감하다 <sup class="citation-ref"><a href="#source-s2" title="Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 핵심 근거 | arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결" aria-label="[S2] Roofline: an insightful visual performance model for multicore architectures 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Roofline: an insightful visual performance model for multicore architectures</strong><span>핵심 근거</span><span>Communications of the ACM</span><em>arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결</em></span></a></sup>. 그래서 이 장의 핵심은 개념 소개보다 진단 순서다. 먼저 compute를 볼지, 아니면 bytes moved를 다시 셀지 결정하는 기준을 세운다.</p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul><li><code>FLOPs / Effective Compute</code>와 <code>Bytes Moved / Effective Bandwidth</code>를 같이 적는 이유를 설명할 수 있다.</li><li>Roofline을 <code>이제 compute 최적화를 멈추고 bytes moved를 다시 볼 때인가</code>를 판단하는 도구로 사용할 수 있다.</li><li><code>prefill</code>과 <code>decode</code>를 입문 개념이 아니라 서로 다른 진단 조건으로 구분할 수 있다.</li><li>모델 축소나 커널 튜닝 효과가 작을 때, 어떤 신호가 bandwidth 쪽 재점검을 요구하는지 사례로 설명할 수 있다.</li></ul>
@@ -92,7 +105,7 @@ $$</div>
 <h3 id="part-3-prefill과-decode는-입문-용어가-아니라-서로-다른-비용표다">Part 3. prefill과 decode는 입문 용어가 아니라 서로 다른 비용표다</h3>
 <p><strong>학습자:</strong> 그래도 같은 레이어를 도는 건 맞잖아요. 왜 구분이 그렇게 중요한가요?</p>
 <p><strong>교수자:</strong> 같은 레이어를 돌아도 사용자가 느끼는 문제는 다릅니다. <code>prefill</code>은 긴 입력 전체를 처리해 <code>TTFT</code>를 흔들고, <code>decode</code>는 새 토큰을 반복 생성해 <code>TPOT</code>을 흔듭니다 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>self attention과 autoregressive 추론 구조, prefill/decode 구분의 기본 배경</em></span></a></sup>. 이 차이를 묶어 버리면, 긴 입력 중복 문제와 긴 문맥 read 문제를 같은 처방으로 다루게 됩니다.</p>
-<p><strong>학습자:</strong> prefill/decode를 이미 배웠어도, 여기서는 구조 복습보다 병목 분류표로 다시 쓰는 거네요.</p>
+<p><strong>학습자:</strong> <a class="concept-link serving" href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/" data-chapter-link data-concept-title="Prefill vs Decode" data-concept-summary="이번 챕터는 &quot;모델이 응답한다&quot;를 두 조각으로 잘라 보는 수업이다. 사용자가 보낸 입력 전체를 읽어 상태를 만드는 구간이 prefill , 그 상태를 바탕으로 다음 토큰을 한 개씩 이어 붙이는 반복 구간이 decode 다. 둘을 분리해서 보면 왜 어떤 서비스는 첫 글자가 늦고, 어떤 서비스는 시작은 빠른데 길게…" data-concept-relation="이어지는 학습">prefill/decode</a>를 이미 배웠어도, 여기서는 구조 복습보다 병목 분류표로 다시 쓰는 거네요.</p>
 <p><strong>교수자:</strong> 그렇죠. 여기서는 개념 소개가 아니라 &quot;느림의 형태가 어디서 시작되는가&quot;를 나누는 표지판으로 씁니다.</p>
 <h3 id="part-4-compute-최적화를-멈추고-bytes-moved를-다시-볼-신호">Part 4. compute 최적화를 멈추고 bytes moved를 다시 볼 신호</h3>
 <p><strong>학습자:</strong> 실무에서 그 전환 시점을 어떻게 잡나요?</p>
@@ -152,13 +165,11 @@ $$</div>
     <section class="content-panel surface quiz-panel">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Quiz</p>
-          <h2>복습 문제</h2>
+          <h2 id="memory-bandwidth-latency-quiz">복습 문제</h2>
         </div>
       </div>
       <div class="prose">
-        <h1 id="memory-bandwidth-latency-quiz">Memory, Bandwidth, Latency Quiz</h1>
-<h2 id="객관식-1">객관식 1</h2>
+        <h2 id="객관식-1">객관식 1</h2>
 <p>어떤 팀이 긴 문맥 서비스에서 모델 폭을 줄여 FLOPs를 낮췄지만 <code>TPOT</code> 개선은 3%뿐이었다. 이때 가장 먼저 세워야 할 가설은 무엇인가?</p>
 <ol><li>현재 지배 항이 compute보다 <code>bytes moved</code> 쪽이라서, 모델 축소 효과가 제한됐다.</li><li><code>prefill</code>이 항상 <code>decode</code>보다 느리므로 첫 토큰 문제만 보면 된다.</li><li>utilization이 높으면 자동으로 compute-bound다.</li><li>모델 폭 축소가 실패했다면 attention 수식 자체를 바꿔야 한다.</li></ol>
 <h2 id="객관식-2">객관식 2</h2>
@@ -191,24 +202,35 @@ $$</div>
 <ul><li>심화 설명형 1: 서비스 A는 짧은 문맥이라 <code>decode</code>의 긴 read보다 <code>prefill</code> 고정비나 요청 경로가 더 중요할 수 있고, 따라서 <code>연산량 최적화</code>가 먼저일 수 있다는 점이 들어가야 한다. 서비스 B는 긴 문맥 때문에 <code>decode</code>에서 <code>bandwidth ceiling</code>과 <code>데이터 이동 최적화</code>가 더 우선일 수 있다는 구분이 필요하다.</li><li>심화 설명형 2: 답안은 <code>문맥 길이 민감도</code>가 커질수록 <code>TPOT</code> 악화가 <code>bytes moved</code> 증가와 연결될 수 있음을 설명해야 한다. 또한 <code>Roofline</code>과 <code>arithmetic intensity</code>를 사용해, compute 튜닝 개선폭이 작을 때는 지배 항이 compute가 아닐 수 있으므로 bytes moved 재측정이 다음 단계라는 판단을 보여 줘야 한다.</li></ul></details>
       </div>
     </section>
-    <nav class="pager">
-      <a class="pager-link" href="../01-transformer-inference/"><span>이전</span><strong>Transformer Inference</strong></a>
-      <a class="pager-link" href="../03-prefill-vs-decode/"><span>다음</span><strong>Prefill vs Decode</strong></a>
+
+    <section class="chapter-recommendations surface" data-chapter-navigation id="next-learning">
+      <div class="chapter-recommendation-heading"><div><h2>이어서 학습하기</h2><p>선수 지식과 학습 완료 상태에 따라 다음에 읽을 내용을 확인하세요.</p></div>
+        <button class="progress-toggle" type="button" data-progress-toggle data-progress-id="memory-bandwidth-latency">학습 완료로 표시</button></div>
+      <div class="chapter-recommendation-grid"><section class="chapter-relation-group" data-recommendation-group="prerequisites"><h3>먼저 복습할 지식</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/" data-chapter-link data-chapter-node="transformer-inference" data-required="[&quot;transformer-and-autoregressive-lm&quot;]" data-relation-group="prerequisites"><strong>Transformer Inference</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="transformer-inference">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section><section class="chapter-relation-group" data-recommendation-group="next"><h3>다음 학습 후보</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/" data-chapter-link data-chapter-node="prefill-vs-decode" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;transformer-inference&quot;]" data-relation-group="next"><strong>Prefill vs Decode</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="prefill-vs-decode">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/" data-chapter-link data-chapter-node="quantization-basics" data-required="[&quot;memory-bandwidth-latency&quot;]" data-relation-group="next"><strong>Quantization Basics</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="quantization-basics">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/" data-chapter-link data-chapter-node="gpu-vs-npu-mental-model" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>GPU vs NPU Mental Model</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="gpu-vs-npu-mental-model">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section><section class="chapter-relation-group" data-recommendation-group="related"><h3>함께 읽을 개념</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/" data-chapter-link data-chapter-node="attention-kernels-and-backends" data-required="[&quot;kv-cache-and-paged-attention&quot;]" data-relation-group="related"><strong>어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</strong><span class="chapter-node-label">메모리 IO와 타일링</span><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="attention-kernels-and-backends">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section></div>
+    </section>
+    <nav class="pager" aria-label="목차 순서대로 이동">
+      <a class="pager-link" href="../01-transformer-inference/" data-chapter-link><span>목차상 이전</span><strong>Transformer Inference</strong></a>
+      <a class="pager-link" href="../03-prefill-vs-decode/" data-chapter-link><span>목차상 다음</span><strong>Prefill vs Decode</strong></a>
     </nav>
-    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/">Transformer Inference</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/">Prefill vs Decode</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/">Quantization Basics</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/">GPU vs NPU Mental Model</a></li></ul></div><div><h3>연관 개념</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/">어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</a><span>메모리 IO와 타일링</span></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">On This Page</p>
-      <div class="toc" data-toc>
-        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#part-1-첫-질문은-몇-flops냐가-아니라-몇-바이트를-옮겼냐다">Part 1. 첫 질문은 &quot;몇 FLOPs냐&quot;가 아니라 &quot;몇 바이트를 옮겼냐&quot;다</a><a class="toc-link sub" href="#part-2-roofline은-성능-그림이-아니라-중단-신호를-주는-도구다">Part 2. Roofline은 성능 그림이 아니라 &quot;중단 신호&quot;를 주는 도구다</a><a class="toc-link sub" href="#part-3-prefill과-decode는-입문-용어가-아니라-서로-다른-비용표다">Part 3. prefill과 decode는 입문 용어가 아니라 서로 다른 비용표다</a><a class="toc-link sub" href="#part-4-compute-최적화를-멈추고-bytes-moved를-다시-볼-신호">Part 4. compute 최적화를 멈추고 bytes moved를 다시 볼 신호</a><a class="toc-link sub" href="#part-5-실패-사례로-보면-판단-프레임이-더-선명해진다">Part 5. 실패 사례로 보면 판단 프레임이 더 선명해진다</a><a class="toc-link sub" href="#part-6-최신-문서는-이론-증명이-아니라-운영-기준선이다">Part 6. 최신 문서는 이론 증명이 아니라 운영 기준선이다</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link sub" href="#사례-1-계약-검토-보조의-잘못된-첫-처방">사례 1. 계약 검토 보조의 잘못된 첫 처방</a><a class="toc-link sub" href="#사례-2-메일-제목-라우터의-과한-decode-집착">사례 2. 메일 제목 라우터의 과한 decode 집착</a><a class="toc-link sub" href="#사례-3-라이브-자막-후편집기의-후반-토큰-흔들림">사례 3. 라이브 자막 후편집기의 후반 토큰 흔들림</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#참고-이미지">참고 이미지</a><a class="toc-link" href="#출처">출처</a>
+    <div class="sidebar-panel surface chapter-sidebar" data-chapter-navigation>
+      <div class="chapter-tabs" data-chapter-tabs role="tablist" aria-label="챕터 탐색">
+        <button type="button" role="tab" id="tab-toc" aria-controls="panel-toc" aria-selected="true">목차</button>
+        <button type="button" role="tab" id="tab-connections" aria-controls="panel-connections" aria-selected="false" tabindex="-1">지식 연결</button>
+      </div>
+      <div class="toc chapter-tab-panel" id="panel-toc" role="tabpanel" aria-labelledby="tab-toc" data-toc>
+        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#part-1-첫-질문은-몇-flops냐가-아니라-몇-바이트를-옮겼냐다">Part 1. 첫 질문은 &quot;몇 FLOPs냐&quot;가 아니라 &quot;몇 바이트를 옮겼냐&quot;다</a><a class="toc-link sub" href="#part-2-roofline은-성능-그림이-아니라-중단-신호를-주는-도구다">Part 2. Roofline은 성능 그림이 아니라 &quot;중단 신호&quot;를 주는 도구다</a><a class="toc-link sub" href="#part-3-prefill과-decode는-입문-용어가-아니라-서로-다른-비용표다">Part 3. prefill과 decode는 입문 용어가 아니라 서로 다른 비용표다</a><a class="toc-link sub" href="#part-4-compute-최적화를-멈추고-bytes-moved를-다시-볼-신호">Part 4. compute 최적화를 멈추고 bytes moved를 다시 볼 신호</a><a class="toc-link sub" href="#part-5-실패-사례로-보면-판단-프레임이-더-선명해진다">Part 5. 실패 사례로 보면 판단 프레임이 더 선명해진다</a><a class="toc-link sub" href="#part-6-최신-문서는-이론-증명이-아니라-운영-기준선이다">Part 6. 최신 문서는 이론 증명이 아니라 운영 기준선이다</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link sub" href="#사례-1-계약-검토-보조의-잘못된-첫-처방">사례 1. 계약 검토 보조의 잘못된 첫 처방</a><a class="toc-link sub" href="#사례-2-메일-제목-라우터의-과한-decode-집착">사례 2. 메일 제목 라우터의 과한 decode 집착</a><a class="toc-link sub" href="#사례-3-라이브-자막-후편집기의-후반-토큰-흔들림">사례 3. 라이브 자막 후편집기의 후반 토큰 흔들림</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#참고-이미지">참고 이미지</a><a class="toc-link" href="#출처">출처</a><a class="toc-link" href="#memory-bandwidth-latency-quiz">복습 문제</a><a class="toc-link" href="#next-learning">이어서 학습하기</a>
+      </div>
+      <div class="chapter-tab-panel chapter-sidebar-connections" id="panel-connections" role="tabpanel" aria-labelledby="tab-connections">
+        <section class="chapter-relation-group"><h3>선수 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/" data-chapter-link data-chapter-node="transformer-inference" data-required="[&quot;transformer-and-autoregressive-lm&quot;]" data-relation-group="prerequisites"><strong>Transformer Inference</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="transformer-inference">미완료</span></span></a></li></ul></section><section class="chapter-relation-group"><h3>이어지는 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/" data-chapter-link data-chapter-node="prefill-vs-decode" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;transformer-inference&quot;]" data-relation-group="next"><strong>Prefill vs Decode</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="prefill-vs-decode">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/" data-chapter-link data-chapter-node="quantization-basics" data-required="[&quot;memory-bandwidth-latency&quot;]" data-relation-group="next"><strong>Quantization Basics</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="quantization-basics">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/" data-chapter-link data-chapter-node="gpu-vs-npu-mental-model" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>GPU vs NPU Mental Model</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="gpu-vs-npu-mental-model">미완료</span></span></a></li></ul></section><section class="chapter-relation-group"><h3>연관 개념</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/08-attention-kernels-and-backends/" data-chapter-link data-chapter-node="attention-kernels-and-backends" data-required="[&quot;kv-cache-and-paged-attention&quot;]" data-relation-group="related"><strong>어텐션 커널과 백엔드: FlashAttention, FlashInfer, FlexAttention</strong><span class="chapter-node-label">메모리 IO와 타일링</span><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="attention-kernels-and-backends">미완료</span></span></a></li></ul></section>
       </div>
     </div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261218"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

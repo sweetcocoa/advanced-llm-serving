@@ -70,7 +70,10 @@ export async function initKnowledgeMap(readProgress) {
   let scope = nodes.has(params.get("scope")) ? params.get("scope") : app.dataset.scope;
   if (!nodes.has(scope) || nodes.get(scope).kind === "chapter") scope = "root";
   let selected = nodes.has(params.get("node")) ? params.get("node") : scope;
-  if (nodes.get(selected).kind === "chapter" && !isDescendant(selected, scope)) {
+  const visiblePrerequisite = view === "tree" && links.some(edge =>
+    edge.kind === "requires" && edge.source === selected && isDescendant(edge.target, scope)
+  );
+  if (nodes.get(selected).kind === "chapter" && !isDescendant(selected, scope) && !visiblePrerequisite) {
     scope = nodes.get(selected).parent;
   } else if (nodes.get(selected).kind === "chapter" && view === "mindmap" && scope === "root") {
     scope = nodes.get(selected).parent;
@@ -93,6 +96,14 @@ export async function initKnowledgeMap(readProgress) {
     const list = node.kind === "chapter" ? [node] : descendants(node.id);
     const state = readProgress();
     return { total: list.length, done: list.filter(chapter => state[chapter.progressId]).length };
+  }
+
+  function chapterHref(node) {
+    const url = new URL(prefix + node.href, location.href);
+    url.searchParams.set("mapView", view);
+    url.searchParams.set("mapScope", scope);
+    url.searchParams.set("mapNode", node.id);
+    return url;
   }
 
   function saveLocation() {
@@ -319,7 +330,7 @@ export async function initKnowledgeMap(readProgress) {
       button.append(element("span", "map-node-status", status));
       if (progress.total && progress.done === progress.total) button.classList.add("node-complete");
       button.addEventListener("click", () => selectNode(id));
-      button.addEventListener("dblclick", () => node.kind === "chapter" ? location.assign(prefix + node.href) : focusScope(id));
+      button.addEventListener("dblclick", () => node.kind === "chapter" ? location.assign(chapterHref(node)) : focusScope(id));
       plane.append(button);
       buttonMap.set(id, button);
     }
@@ -369,7 +380,7 @@ export async function initKnowledgeMap(readProgress) {
     const actions = element("div", "map-detail-actions");
     if (node.kind === "chapter") {
       const link = element("a", "map-open-chapter", "챕터 읽기 →");
-      link.href = prefix + node.href;
+      link.href = chapterHref(node);
       actions.append(link);
       inspector.append(element("p", "map-meta", [node.readingTime, node.updatedAt, progress.done ? "학습 완료" : "미완료"].filter(Boolean).join(" · ")));
     } else {

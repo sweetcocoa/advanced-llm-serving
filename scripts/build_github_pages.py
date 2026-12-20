@@ -10,6 +10,7 @@ import re
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
+from chapter_navigation import ChapterNavigation
 from knowledge_map import build_graph
 
 
@@ -18,7 +19,7 @@ COURSE_ROOT = REPO_ROOT / "study" / "llm-serving-npu-roadmap"
 DOCS_ROOT = REPO_ROOT / "docs"
 STATIC_ROOT = REPO_ROOT / "site" / "static"
 LEGACY_ROUTES_PATH = COURSE_ROOT / "legacy-routes.json"
-ASSET_VERSION = "20261218"
+ASSET_VERSION = "20261220"
 NUMBERED_DIR = re.compile(r"^\d{2}-")
 PUBLIC_MODULE_DIR = re.compile(r"^(0[1-9]|[1-9]\d)-")
 CITATION_REF = re.compile(r"\[(S|I)(\d+)\]")
@@ -303,15 +304,17 @@ def parse_citations(markdown_text: str) -> dict[str, Citation]:
 
 
 class MarkdownRenderer:
-    def __init__(self, citations: dict[str, Citation] | None = None) -> None:
+    def __init__(self, citations: dict[str, Citation] | None = None, navigation: ChapterNavigation | None = None) -> None:
         self.headings: list[Heading] = []
         self._used_ids: dict[str, int] = {}
         self.citations = citations or {}
+        self.navigation = navigation
 
     def render(self, markdown_text: str) -> tuple[str, list[Heading]]:
         lines = markdown_text.splitlines()
         chunks: list[str] = []
         index = 0
+        link_concepts = True
 
         while index < len(lines):
             line = lines[index]
@@ -369,6 +372,8 @@ class MarkdownRenderer:
             if heading_match:
                 level = len(heading_match.group(1))
                 title = heading_match.group(2).strip()
+                if level == 2:
+                    link_concepts = title not in ("출처", "참고 이미지", "참고 문헌")
                 anchor = self._unique_anchor(title)
                 if 2 <= level <= 3:
                     self.headings.append(Heading(level=level, title=strip_markdown(title), anchor=anchor))
@@ -453,7 +458,7 @@ class MarkdownRenderer:
                             f'<li{item_id} class="task-item {marker}"><span class="task-box" aria-hidden="true"></span>{item_body}</li>'
                         )
                     else:
-                        items.append(f"<li{item_id}>{self._inline(item_text)}</li>")
+                        items.append(f"<li{item_id}>{self._inline(item_text, link_concepts=link_concepts)}</li>")
                     index += 1
                 chunks.append(f"<{kind}>" + "".join(items) + f"</{kind}>")
                 continue
@@ -475,7 +480,7 @@ class MarkdownRenderer:
                 paragraph_lines.append(candidate)
                 index += 1
             paragraph = " ".join(paragraph_lines)
-            chunks.append(f"<p>{self._inline(paragraph)}</p>")
+            chunks.append(f"<p>{self._inline(paragraph, link_concepts=link_concepts)}</p>")
 
         return "\n".join(chunks), self.headings
 
@@ -487,7 +492,7 @@ class MarkdownRenderer:
             return base
         return f"{base}-{count + 1}"
 
-    def _inline(self, text: str) -> str:
+    def _inline(self, text: str, *, link_concepts: bool = False) -> str:
         placeholders: dict[str, str] = {}
 
         def reserve(value: str) -> str:
@@ -515,6 +520,12 @@ class MarkdownRenderer:
         def link_replace(match: re.Match[str]) -> str:
             label = match.group(1)
             href = html.escape(rewrite_link(match.group(2)))
+            if self.navigation:
+                node = self.navigation.chapter_node(href)
+                if node and link_concepts:
+                    return reserve(self.navigation.concept_link(node, label, href))
+                if node:
+                    return reserve(f'<a href="{href}" data-chapter-link>{label}</a>')
             external = " target=\"_blank\" rel=\"noreferrer\"" if href.startswith(("http://", "https://")) else ""
             return reserve(f'<a href="{href}"{external}>{label}</a>')
 
@@ -532,6 +543,10 @@ class MarkdownRenderer:
             ) + trailing
 
         escaped = re.sub(r"https?://[^\s<]+", bare_url_replace, escaped)
+        if link_concepts and self.navigation:
+            # Preserve inline math and all previously reserved Markdown elements.
+            escaped = re.sub(r"(?<!\\)\$[^$\n]+(?<!\\)\$", lambda match: reserve(match[0]), escaped)
+            escaped = self.navigation.link_terms(escaped, reserve)
         escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
         escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
 
@@ -585,8 +600,9 @@ def render_quiz(markdown_text: str) -> str:
         html_body, _ = MarkdownRenderer().render(markdown_text)
         return html_body
     body, answer = markdown_text.split(answer_heading, 1)
-    body_html, _ = MarkdownRenderer().render(body.strip())
-    answer_html, _ = MarkdownRenderer().render(("## 정답 및 해설" + answer).strip())
+    renderer = MarkdownRenderer()
+    body_html, _ = renderer.render(body.strip())
+    answer_html, _ = renderer.render(("## 정답 및 해설" + answer).strip())
     return (
         body_html
         + "<details class=\"answer-key\"><summary>정답 및 해설 보기</summary>"
@@ -595,8 +611,13 @@ def render_quiz(markdown_text: str) -> str:
     )
 
 
-def nav_markup(modules: list[Module], current_slug: str | None, page_dir: Path) -> str:
-    items = [f'<a class="top-nav-link" href="{root_prefix(page_dir)}">지식 지도</a>']
+def nav_markup(modules: list[Module], current_slug: str | None, page_dir: Path, chapter_id: str | None = None) -> str:
+    map_href = root_prefix(page_dir)
+    map_attrs = ""
+    if chapter_id:
+        map_href += f"?node=chapter:{html.escape(chapter_id)}"
+        map_attrs = " data-map-return"
+    items = [f'<a class="top-nav-link" href="{map_href}"{map_attrs}>지식 지도</a>']
     for module in modules:
         href = rel_href(page_dir, module.output_dir)
         active = " is-active" if current_slug == module.slug else ""
@@ -634,7 +655,7 @@ def page_shell(
 ) -> str:
     assets = asset_prefix(page_dir)
     root = root_prefix(page_dir)
-    navigation = nav_markup(modules, current_module_slug, page_dir)
+    navigation = nav_markup(modules, current_module_slug, page_dir, page_id if page_kind == "chapter" else None)
     sidebar_markup = f"<aside class=\"page-sidebar\">{sidebar}</aside>" if sidebar else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -986,103 +1007,89 @@ def render_section_page(section: Section, modules: list[Module]) -> str:
     )
 
 
-def chapter_connections(chapter: Chapter, graph: dict) -> str:
-    node_id = f"chapter:{chapter.progress_id}"
-    nodes = {node["id"]: node for node in graph["nodes"]}
-    groups = {"선수 학습": [], "이어지는 학습": [], "연관 개념": []}
-    for edge in graph["edges"]:
-        source, target = edge["source"], edge["target"]
-        if edge["kind"] == "requires" and target == node_id:
-            groups["선수 학습"].append((source, ""))
-        elif edge["kind"] == "requires" and source == node_id:
-            groups["이어지는 학습"].append((target, ""))
-        elif edge["kind"] == "related" and node_id in (source, target):
-            groups["연관 개념"].append((target if source == node_id else source, edge["label"]))
-    root = root_prefix(chapter.output_dir)
-    blocks = []
-    for title, items in groups.items():
-        links = "".join(
-            f'<li><a href="{root}{html.escape(nodes[other]["href"])}">{html.escape(nodes[other]["title"])}</a>'
-            + (f'<span>{html.escape(label)}</span>' if label else "") + "</li>"
-            for other, label in items
-        )
-        if title == "선수 학습":
-            links += "".join(f"<li>{html.escape(item)} <span>외부 기초 지식</span></li>" for item in nodes[node_id]["externalPrerequisites"])
-        if links:
-            blocks.append(f'<div><h3>{title}</h3><ul>{links}</ul></div>')
-    return f'<section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid">{"".join(blocks)}</div></section>'
-
-
 def render_chapter_page(chapter: Chapter, modules: list[Module], graph: dict) -> str:
     readme_text = (chapter.source_dir / "README.md").read_text(encoding="utf-8")
     _, body = parse_frontmatter(readme_text)
-    renderer = MarkdownRenderer(parse_citations(body))
+    navigation = ChapterNavigation(graph, chapter.progress_id, root_prefix(chapter.output_dir))
+    renderer = MarkdownRenderer(parse_citations(body), navigation)
     content_html, headings = renderer.render(body)
-    summary_html = renderer._inline(chapter.summary)
+    # Move the existing title anchor to the chapter header, where it remains linkable.
+    title_match = re.match(r'<h1 id="([^"]+)">.*?</h1>\n?', content_html)
+    title_attr = f' id="{title_match[1]}"' if title_match else ""
+    if title_match:
+        content_html = content_html[title_match.end():]
     chapter.content_html = content_html
     chapter.toc = headings
 
     quiz_html = ""
+    quiz_id = "chapter-quiz"
     if chapter.quiz_path:
         quiz_text = (REPO_ROOT / chapter.quiz_path).read_text(encoding="utf-8")
         quiz_html = render_quiz(quiz_text)
+        quiz_title = re.match(r'<h1 id="([^"]+)">.*?</h1>\n?', quiz_html)
+        if quiz_title:
+            quiz_id = quiz_title[1]
+            quiz_html = quiz_html[quiz_title.end():]
         chapter.quiz_html = quiz_html
 
     prev_link = (
-        f'<a class="pager-link" href="{rel_href(chapter.output_dir, chapter.prev_output_dir)}"><span>이전</span><strong>{html.escape(chapter.prev_title or "")}</strong></a>'
+        f'<a class="pager-link" href="{rel_href(chapter.output_dir, chapter.prev_output_dir)}" data-chapter-link><span>목차상 이전</span><strong>{html.escape(chapter.prev_title or "")}</strong></a>'
         if chapter.prev_output_dir and chapter.prev_title
         else "<span class=\"pager-link is-empty\"></span>"
     )
     next_link = (
-        f'<a class="pager-link" href="{rel_href(chapter.output_dir, chapter.next_output_dir)}"><span>다음</span><strong>{html.escape(chapter.next_title or "")}</strong></a>'
+        f'<a class="pager-link" href="{rel_href(chapter.output_dir, chapter.next_output_dir)}" data-chapter-link><span>목차상 다음</span><strong>{html.escape(chapter.next_title or "")}</strong></a>'
         if chapter.next_output_dir and chapter.next_title
         else "<span class=\"pager-link is-empty\"></span>"
     )
 
     hero = f"""
-    <section class="hero">
+    <section class="hero chapter-hero {navigation.node_class(navigation.current)}">
       <div class="hero-copy">
         <nav class="chapter-breadcrumb" aria-label="학습 위치">
-          <a href="{root_prefix(chapter.output_dir)}?node=chapter:{html.escape(chapter.progress_id)}">지식 지도</a>
+          <a href="{navigation.map_href()}" data-map-return>← 지식 지도</a>
           <a href="../../">{html.escape(chapter.module_title)}</a>
           <a href="../">{html.escape(chapter.section_title)}</a>
         </nav>
-        <h1>{html.escape(chapter.title)}</h1>
-        <p class="hero-summary">{summary_html}</p>
+        <h1{title_attr}>{html.escape(chapter.title)}</h1>
+        <div class="chapter-hero-meta"><span>{html.escape(chapter.reading_time or '시간 미정')}</span><span>업데이트 {html.escape(chapter.updated_at or '-')}</span></div>
       </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>{html.escape(chapter.reading_time or '시간 미정')}</strong><span>reading time</span></div>
-        <div class="stat-card"><strong>{html.escape(chapter.updated_at or '-')}</strong><span>updated</span></div>
-        <div class="stat-card"><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="{html.escape(chapter.progress_id)}">완료로 표시</button></div>
-      </div>
+      <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="{html.escape(chapter.progress_id)}">학습 완료로 표시</button></div>
     </section>
     """
     main = f"""
-    <article class="content-panel surface prose" data-reading-target>
+    {navigation.local_map()}
+    <article class="content-panel surface prose" id="chapter-content" data-reading-target>
       {chapter.content_html}
     </article>
     <section class="content-panel surface quiz-panel">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Quiz</p>
-          <h2>복습 문제</h2>
+          <h2 id="{quiz_id}">복습 문제</h2>
         </div>
       </div>
       <div class="prose">
         {quiz_html or '<p>이 챕터에는 별도 퀴즈가 없습니다.</p>'}
       </div>
     </section>
-    <nav class="pager">
+    {navigation.recommendations()}
+    <nav class="pager" aria-label="목차 순서대로 이동">
       {prev_link}
       {next_link}
     </nav>
-    {chapter_connections(chapter, graph)}
     """
+    extra_toc = f'<a class="toc-link" href="#{quiz_id}">복습 문제</a><a class="toc-link" href="#next-learning">이어서 학습하기</a>'
     sidebar = f"""
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">On This Page</p>
-      <div class="toc" data-toc>
-        {toc_markup(chapter.toc)}
+    <div class="sidebar-panel surface chapter-sidebar" data-chapter-navigation>
+      <div class="chapter-tabs" data-chapter-tabs role="tablist" aria-label="챕터 탐색">
+        <button type="button" role="tab" id="tab-toc" aria-controls="panel-toc" aria-selected="true">목차</button>
+        <button type="button" role="tab" id="tab-connections" aria-controls="panel-connections" aria-selected="false" tabindex="-1">지식 연결</button>
+      </div>
+      <div class="toc chapter-tab-panel" id="panel-toc" role="tabpanel" aria-labelledby="tab-toc" data-toc>
+        {toc_markup(chapter.toc)}{extra_toc}
+      </div>
+      <div class="chapter-tab-panel chapter-sidebar-connections" id="panel-connections" role="tabpanel" aria-labelledby="tab-connections">
+        {navigation.relation_lists()}
       </div>
     </div>
     """
