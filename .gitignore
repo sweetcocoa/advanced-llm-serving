@@ -8,6 +8,7 @@ __pycache__/
 scripts/*
 !scripts/build_github_pages.py
 !scripts/knowledge_map.py
+!scripts/chapter_navigation.py
 scripts/__pycache__/
 study/llm-serving-npu-roadmap/00-guide/
 study/**/authoring-attempt-*.md

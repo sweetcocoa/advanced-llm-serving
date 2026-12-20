@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="system-design-scenarios" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -19,7 +19,7 @@
       <span class="brand-kicker">LLM STUDY ATLAS</span>
       <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link" href="../../../02-serving-systems/">서빙 시스템 설계</a><a class="top-nav-link is-active" href="../../">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../?node=chapter:system-design-scenarios" data-map-return>지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link" href="../../../02-serving-systems/">서빙 시스템 설계</a><a class="top-nav-link is-active" href="../../">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -27,30 +27,43 @@
   </header>
   <main class="page-frame">
 
-    <section class="hero">
+    <section class="hero chapter-hero design">
       <div class="hero-copy">
         <nav class="chapter-breadcrumb" aria-label="학습 위치">
-          <a href="../../../?node=chapter:system-design-scenarios">지식 지도</a>
+          <a href="../../../?node=chapter:system-design-scenarios" data-map-return>← 지식 지도</a>
           <a href="../../">종합 시스템 설계</a>
           <a href="../">Deployment Scenarios</a>
         </nav>
-        <h1>System Design Scenarios</h1>
-        <p class="hero-summary">이 챕터는 &quot;무슨 프레임워크가 제일 좋나요?&quot;라는 질문을 &quot;어떤 workload와 제약을 만족해야 하나요?&quot;라는 질문으로 바꾸는 연습이다. 같은 LLM이라도 긴 프롬프트가 몰리는 클라우드 서비스, 배터리와 발열이 중요한 Windows PC, 여러 칩 벤더가 섞인 기업 배포 환경은 출발점이 다르다. 그래서 범용 플랫폼을 먼저 깔고 갈지, 특정 시나리오에 맞춰 더 깊게 최적화할지를 사례 중심으로 정리한다.</p>
+        <h1 id="system-design-scenarios">System Design Scenarios</h1>
+        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
       </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>35-50 min</strong><span>reading time</span></div>
-        <div class="stat-card"><strong>2026-03-08</strong><span>updated</span></div>
-        <div class="stat-card"><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="system-design-scenarios">완료로 표시</button></div>
-      </div>
+      <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="system-design-scenarios">학습 완료로 표시</button></div>
     </section>
 
     <div class="page-layout">
       <section class="page-main content-shell">
 
-    <article class="content-panel surface prose" data-reading-target>
-      <h1 id="system-design-scenarios">System Design Scenarios</h1>
-<h2 id="수업-개요">수업 개요</h2>
-<p>이 챕터는 &quot;무슨 프레임워크가 제일 좋나요?&quot;라는 질문을 &quot;어떤 workload와 제약을 만족해야 하나요?&quot;라는 질문으로 바꾸는 연습이다. 같은 LLM이라도 긴 프롬프트가 몰리는 클라우드 서비스, 배터리와 발열이 중요한 Windows PC, 여러 칩 벤더가 섞인 기업 배포 환경은 출발점이 다르다. 그래서 범용 플랫폼을 먼저 깔고 갈지, 특정 시나리오에 맞춰 더 깊게 최적화할지를 사례 중심으로 정리한다.</p>
+
+    <details class="chapter-local-map" data-chapter-navigation open>
+      <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">2개 챕터 연결</span></summary>
+      <div class="chapter-map-body">
+        <div class="chapter-map-flow">
+          <div class="chapter-map-branch prerequisites"><h3>선수 학습</h3><ul><li><a class="chapter-node design" href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/" data-chapter-link data-chapter-node="cloud-vs-edge-inference-tradeoffs" data-required="[&quot;gpu-vs-npu-mental-model&quot;, &quot;serving-stack-overview&quot;]" data-relation-group="prerequisites"><strong>Cloud vs Edge Inference Tradeoffs</strong><span class="chapter-node-meta"><span class="chapter-node-track">종합 시스템 설계</span><span class="chapter-node-status" data-chapter-status="cloud-vs-edge-inference-tradeoffs">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/" data-chapter-link data-chapter-node="scheduling-and-admission-control" data-required="[&quot;continuous-batching&quot;, &quot;llm-inference-metrics&quot;]" data-relation-group="prerequisites"><strong>Scheduling and Admission Control</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="scheduling-and-admission-control">미완료</span></span></a></li></ul></div>
+          <div class="chapter-map-center">
+            <div class="chapter-map-current design">
+              <span>현재 챕터</span><strong>System Design Scenarios</strong><span class="chapter-node-status" data-chapter-status="system-design-scenarios">미완료</span>
+            </div>
+          </div>
+          <div class="chapter-map-branch next no-nodes"><h3>이어지는 학습</h3><p>연결된 챕터 없음</p></div>
+        </div>
+
+      </div>
+      <div class="chapter-map-footer"><div class="map-legend"><span><i class="map-line prerequisite"></i>선수·후속 학습</span><span><i class="map-line related"></i>연관 개념</span></div>
+        <a href="../../../?node=chapter:system-design-scenarios" data-map-focus>전체 지도에서 보기 ↗</a></div>
+    </details>
+    <article class="content-panel surface prose" id="chapter-content" data-reading-target>
+      <h2 id="수업-개요">수업 개요</h2>
+<p>이 챕터는 &quot;무슨 프레임워크가 제일 좋나요?&quot;라는 질문을 &quot;어떤 workload와 제약을 만족해야 하나요?&quot;라는 질문으로 바꾸는 연습이다. 같은 LLM이라도 긴 프롬프트가 몰리는 <a class="concept-link design" href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/" data-chapter-link data-concept-title="Cloud vs Edge Inference Tradeoffs" data-concept-summary="이번 챕터의 질문은 단순하다. &quot;이 토큰을 어디에서 만들 것인가?&quot; 같은 모델이라도 데이터센터 GPU에서 생성할지, 사용자 PC나 디바이스의 NPU에서 생성할지, 아니면 둘을 섞을지에 따라 지연 시간, 프라이버시, 운영비, 전력 예산이 전부 달라진다. 2026년 시점에는 클라우드 최적화가 멈춘 것이 아니라 더…" data-concept-relation="선수 학습">클라우드 서비스</a>, 배터리와 발열이 중요한 Windows PC, 여러 칩 벤더가 섞인 기업 배포 환경은 출발점이 다르다. 그래서 범용 플랫폼을 먼저 깔고 갈지, 특정 시나리오에 맞춰 더 깊게 최적화할지를 사례 중심으로 정리한다.</p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul><li>제품 요구사항을 <code>latency</code>, <code>privacy</code>, <code>cost</code>, <code>portability</code>, <code>operations risk</code>로 나눠 적을 수 있다.</li><li>클라우드 serving 기능과 on-device runtime 기능을 시나리오에 맞춰 연결할 수 있다.</li><li>범용 런타임과 벤더별 최적화 경로 중 무엇을 먼저 택해야 하는지 설명할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
@@ -141,8 +154,7 @@ $$</div>
     <section class="content-panel surface quiz-panel">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Quiz</p>
-          <h2>복습 문제</h2>
+          <h2 id="chapter-quiz">복습 문제</h2>
         </div>
       </div>
       <div class="prose">
@@ -179,24 +191,35 @@ $$</div>
 <ul><li>심화 설명형 1: 좋은 답안은 <code>T_e2e = T_prefill + T_decode + T_transfer + T_fallback</code> 관점으로 병목을 나눈다. 먼저 범용 serving 위에서 계측을 잡고, 긴 프롬프트 때문에 <code>prefill</code>이 지배적이면 disaggregated prefill을 검토한다고 말해야 한다. speculative decoding은 생성 단계가 병목일 때만 후보로 올리고, draft model 운영비와 acceptance 조건을 함께 따져야 한다. 운영팀이 작다면 기능을 한꺼번에 켜기보다 병목이 큰 항부터 순차적으로 줄이는 접근이 적절하다. <sup class="citation-ref">[S1]</sup> <sup class="citation-ref">[S2]</sup></li><li>심화 설명형 2: 좋은 답안은 Windows ML 같은 공통 경로를 먼저 두고, Qualcomm 장치에는 QNN EP, AMD 장치에는 hybrid workflow, Intel 장치에는 OpenVINO NPU를 후속 경로로 연결하는 순서를 제시한다. 또한 &quot;NPU 실행&quot;만 확인하지 말고 fallback이 어디서 발생하는지 계측해야 한다고 써야 한다. 하이브리드 실행은 순수 NPU만 고집할 때보다 응답성, 전력, 사용자 경험이 더 안정적일 수 있으므로 부정적으로만 볼 필요가 없다는 점을 설명하면 좋다. <sup class="citation-ref">[S3]</sup> <sup class="citation-ref">[S4]</sup> <sup class="citation-ref">[S5]</sup> <sup class="citation-ref">[S6]</sup></li></ul></details>
       </div>
     </section>
-    <nav class="pager">
-      <a class="pager-link" href="../01-cloud-vs-edge-inference-tradeoffs/"><span>이전</span><strong>Cloud vs Edge Inference Tradeoffs</strong></a>
-      <a class="pager-link" href="../../02-frontier-and-evaluation/01-2026-trend-watch/"><span>다음</span><strong>2026 Trend Watch</strong></a>
+
+    <section class="chapter-recommendations surface" data-chapter-navigation id="next-learning">
+      <div class="chapter-recommendation-heading"><div><h2>이어서 학습하기</h2><p>선수 지식과 학습 완료 상태에 따라 다음에 읽을 내용을 확인하세요.</p></div>
+        <button class="progress-toggle" type="button" data-progress-toggle data-progress-id="system-design-scenarios">학습 완료로 표시</button></div>
+      <div class="chapter-recommendation-grid"><section class="chapter-relation-group" data-recommendation-group="prerequisites"><h3>먼저 복습할 지식</h3><ul><li><a class="chapter-node design" href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/" data-chapter-link data-chapter-node="cloud-vs-edge-inference-tradeoffs" data-required="[&quot;gpu-vs-npu-mental-model&quot;, &quot;serving-stack-overview&quot;]" data-relation-group="prerequisites"><strong>Cloud vs Edge Inference Tradeoffs</strong><span class="chapter-node-meta"><span class="chapter-node-track">종합 시스템 설계</span><span class="chapter-node-status" data-chapter-status="cloud-vs-edge-inference-tradeoffs">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/" data-chapter-link data-chapter-node="scheduling-and-admission-control" data-required="[&quot;continuous-batching&quot;, &quot;llm-inference-metrics&quot;]" data-relation-group="prerequisites"><strong>Scheduling and Admission Control</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="scheduling-and-admission-control">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section></div>
+    </section>
+    <nav class="pager" aria-label="목차 순서대로 이동">
+      <a class="pager-link" href="../01-cloud-vs-edge-inference-tradeoffs/" data-chapter-link><span>목차상 이전</span><strong>Cloud vs Edge Inference Tradeoffs</strong></a>
+      <a class="pager-link" href="../../02-frontier-and-evaluation/01-2026-trend-watch/" data-chapter-link><span>목차상 다음</span><strong>2026 Trend Watch</strong></a>
     </nav>
-    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/">Cloud vs Edge Inference Tradeoffs</a></li><li><a href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/">Scheduling and Admission Control</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">On This Page</p>
-      <div class="toc" data-toc>
-        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#part-1-스택을-고르기-전에-적어야-할-것">Part 1. 스택을 고르기 전에 적어야 할 것</a><a class="toc-link sub" href="#part-2-시나리오-a-긴-문서가-몰리는-클라우드-요약-서비스">Part 2. 시나리오 A: 긴 문서가 몰리는 클라우드 요약 서비스</a><a class="toc-link sub" href="#part-3-시나리오-b-windows-노트북에서-돌아가는-회의-요약-도우미">Part 3. 시나리오 B: Windows 노트북에서 돌아가는 회의 요약 도우미</a><a class="toc-link sub" href="#part-4-시나리오-c-npu를-썼는데-왜-더-느리죠라는-디버깅">Part 4. 시나리오 C: &quot;NPU를 썼는데 왜 더 느리죠?&quot;라는 디버깅</a><a class="toc-link sub" href="#part-5-세-줄-정리">Part 5. 세 줄 정리</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#출처">출처</a>
+    <div class="sidebar-panel surface chapter-sidebar" data-chapter-navigation>
+      <div class="chapter-tabs" data-chapter-tabs role="tablist" aria-label="챕터 탐색">
+        <button type="button" role="tab" id="tab-toc" aria-controls="panel-toc" aria-selected="true">목차</button>
+        <button type="button" role="tab" id="tab-connections" aria-controls="panel-connections" aria-selected="false" tabindex="-1">지식 연결</button>
+      </div>
+      <div class="toc chapter-tab-panel" id="panel-toc" role="tabpanel" aria-labelledby="tab-toc" data-toc>
+        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#part-1-스택을-고르기-전에-적어야-할-것">Part 1. 스택을 고르기 전에 적어야 할 것</a><a class="toc-link sub" href="#part-2-시나리오-a-긴-문서가-몰리는-클라우드-요약-서비스">Part 2. 시나리오 A: 긴 문서가 몰리는 클라우드 요약 서비스</a><a class="toc-link sub" href="#part-3-시나리오-b-windows-노트북에서-돌아가는-회의-요약-도우미">Part 3. 시나리오 B: Windows 노트북에서 돌아가는 회의 요약 도우미</a><a class="toc-link sub" href="#part-4-시나리오-c-npu를-썼는데-왜-더-느리죠라는-디버깅">Part 4. 시나리오 C: &quot;NPU를 썼는데 왜 더 느리죠?&quot;라는 디버깅</a><a class="toc-link sub" href="#part-5-세-줄-정리">Part 5. 세 줄 정리</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#출처">출처</a><a class="toc-link" href="#chapter-quiz">복습 문제</a><a class="toc-link" href="#next-learning">이어서 학습하기</a>
+      </div>
+      <div class="chapter-tab-panel chapter-sidebar-connections" id="panel-connections" role="tabpanel" aria-labelledby="tab-connections">
+        <section class="chapter-relation-group"><h3>선수 학습</h3><ul><li><a class="chapter-node design" href="../../../03-system-design/01-deployment-scenarios/01-cloud-vs-edge-inference-tradeoffs/" data-chapter-link data-chapter-node="cloud-vs-edge-inference-tradeoffs" data-required="[&quot;gpu-vs-npu-mental-model&quot;, &quot;serving-stack-overview&quot;]" data-relation-group="prerequisites"><strong>Cloud vs Edge Inference Tradeoffs</strong><span class="chapter-node-meta"><span class="chapter-node-track">종합 시스템 설계</span><span class="chapter-node-status" data-chapter-status="cloud-vs-edge-inference-tradeoffs">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/" data-chapter-link data-chapter-node="scheduling-and-admission-control" data-required="[&quot;continuous-batching&quot;, &quot;llm-inference-metrics&quot;]" data-relation-group="prerequisites"><strong>Scheduling and Admission Control</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="scheduling-and-admission-control">미완료</span></span></a></li></ul></section>
       </div>
     </div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261218"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

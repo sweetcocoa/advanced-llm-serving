@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="quantization-basics" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -19,7 +19,7 @@
       <span class="brand-kicker">LLM STUDY ATLAS</span>
       <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../?node=chapter:quantization-basics" data-map-return>지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -27,29 +27,42 @@
   </header>
   <main class="page-frame">
 
-    <section class="hero">
+    <section class="hero chapter-hero serving">
       <div class="hero-copy">
         <nav class="chapter-breadcrumb" aria-label="학습 위치">
-          <a href="../../../?node=chapter:quantization-basics">지식 지도</a>
+          <a href="../../../?node=chapter:quantization-basics" data-map-return>← 지식 지도</a>
           <a href="../../">서빙 시스템 설계</a>
           <a href="../">Optimization and Accelerators</a>
         </nav>
-        <h1>Quantization Basics</h1>
-        <p class="hero-summary">이번 챕터는 &quot;몇 비트가 더 작으냐&quot;보다 &quot;어떤 형식이 실제 서빙 경로를 끝까지 통과하느냐&quot;를 먼저 묻는다. 근거도 둘로 나눠서 본다. 메모리 예산과 품질 위험은 [식 1], [식 2], 그리고 양자화 오차를 시각화한 <sup class="citation-ref"><a href="#source-i1" title="Quantization error block diagram | 참고 이미지 | 이미지 근거 | 이미지 출처와 사용 맥락" aria-label="[I1] Quantization error block diagram 출처로 이동" data-citation-role="이미지 근거">[I1]<span class="citation-popover" role="tooltip"><strong>[I1] Quantization error block diagram</strong><span>이미지 근거</span><span>참고 이미지</span><em>이미지 출처와 사용 맥락</em></span></a></sup>로 설명하고, backend 호환성은 서버 엔진 문맥의 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | 서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용</em></span></a></sup>, offload의 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | execution provider와 offload/fallback 경로 설명" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>execution provider와 offload/fallback 경로 설명</em></span></a></sup>, compile 산출물의 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | compile 산출물과 배포 단계 설명" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>compile 산출물과 배포 단계 설명</em></span></a></sup>, device target의 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | device target과 NPU 실행 모드 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>device target과 NPU 실행 모드 설명</em></span></a></sup>로 설명한다. 이 분리를 지키면 &quot;INT4가 더 작으니 무조건 더 좋다&quot; 같은 단정이 왜 위험한지 보인다.</p>
+        <h1 id="quantization-basics">Quantization Basics</h1>
+        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
       </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>35-50 min</strong><span>reading time</span></div>
-        <div class="stat-card"><strong>2026-03-08</strong><span>updated</span></div>
-        <div class="stat-card"><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="quantization-basics">완료로 표시</button></div>
-      </div>
+      <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="quantization-basics">학습 완료로 표시</button></div>
     </section>
 
     <div class="page-layout">
       <section class="page-main content-shell">
 
-    <article class="content-panel surface prose" data-reading-target>
-      <h1 id="quantization-basics">Quantization Basics</h1>
-<h2 id="수업-개요">수업 개요</h2>
+
+    <details class="chapter-local-map" data-chapter-navigation open>
+      <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
+      <div class="chapter-map-body">
+        <div class="chapter-map-flow">
+          <div class="chapter-map-branch prerequisites"><h3>선수 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/" data-chapter-link data-chapter-node="memory-bandwidth-latency" data-required="[&quot;transformer-inference&quot;]" data-relation-group="prerequisites"><strong>Memory, Bandwidth, Latency</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="memory-bandwidth-latency">미완료</span></span></a></li></ul></div>
+          <div class="chapter-map-center">
+            <div class="chapter-map-current serving">
+              <span>현재 챕터</span><strong>Quantization Basics</strong><span class="chapter-node-status" data-chapter-status="quantization-basics">미완료</span>
+            </div>
+          </div>
+          <div class="chapter-map-branch next"><h3>이어지는 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/" data-chapter-link data-chapter-node="gpu-vs-npu-mental-model" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>GPU vs NPU Mental Model</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="gpu-vs-npu-mental-model">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/" data-chapter-link data-chapter-node="npu-friendly-quantization" data-required="[&quot;npu-architecture-basics&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>NPU-Friendly Quantization</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="npu-friendly-quantization">미완료</span></span></a></li></ul></div>
+        </div>
+
+      </div>
+      <div class="chapter-map-footer"><div class="map-legend"><span><i class="map-line prerequisite"></i>선수·후속 학습</span><span><i class="map-line related"></i>연관 개념</span></div>
+        <a href="../../../?node=chapter:quantization-basics" data-map-focus>전체 지도에서 보기 ↗</a></div>
+    </details>
+    <article class="content-panel surface prose" id="chapter-content" data-reading-target>
+      <h2 id="수업-개요">수업 개요</h2>
 <p>이번 챕터는 &quot;몇 비트가 더 작으냐&quot;보다 &quot;어떤 형식이 실제 서빙 경로를 끝까지 통과하느냐&quot;를 먼저 묻는다. 근거도 둘로 나눠서 본다. 메모리 예산과 품질 위험은 [식 1], [식 2], 그리고 양자화 오차를 시각화한 <sup class="citation-ref"><a href="#source-i1" title="Quantization error block diagram | 참고 이미지 | 이미지 근거 | 이미지 출처와 사용 맥락" aria-label="[I1] Quantization error block diagram 출처로 이동" data-citation-role="이미지 근거">[I1]<span class="citation-popover" role="tooltip"><strong>[I1] Quantization error block diagram</strong><span>이미지 근거</span><span>참고 이미지</span><em>이미지 출처와 사용 맥락</em></span></a></sup>로 설명하고, backend 호환성은 서버 엔진 문맥의 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | 서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용</em></span></a></sup>, offload의 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | execution provider와 offload/fallback 경로 설명" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>execution provider와 offload/fallback 경로 설명</em></span></a></sup>, compile 산출물의 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | compile 산출물과 배포 단계 설명" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>compile 산출물과 배포 단계 설명</em></span></a></sup>, device target의 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | device target과 NPU 실행 모드 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>device target과 NPU 실행 모드 설명</em></span></a></sup>로 설명한다. 이 분리를 지키면 &quot;INT4가 더 작으니 무조건 더 좋다&quot; 같은 단정이 왜 위험한지 보인다.</p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul><li>INT8, INT4, FP8의 weight 메모리 예산 차이를 직접 계산할 수 있다.</li><li>INT4가 품질과 latency에서 왜 더 공격적인 선택인지 식과 실행 경로 관점으로 설명할 수 있다.</li><li>서버 GPU와 NPU 배포에서 양자화 형식을 고르는 우선순서가 왜 달라지는지 말할 수 있다.</li></ul>
@@ -92,7 +105,7 @@ $$</div>
 <p><strong>교수자:</strong> 사실 1. [식 1]만 보면 FP16 8B 모델은 16GB, 8비트 계열은 8GB, INT4는 4GB입니다. 사실 2. [식 2]만 보면 INT4는 같은 범위에서 INT8보다 훨씬 거친 눈금을 씁니다. 이 두 사실을 합치면, 품질 민감한 서버 서비스에서는 8비트 계열이 첫 기준선이 되기 쉽다는 운영적 추론이 나옵니다. 특히 vLLM 문서처럼 서버 서빙 엔진이 양자화 경로를 기능으로 제공하는 환경에서는 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | 서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용</em></span></a></sup> 8비트 계열 실험이 운영 기본선이 되기 쉽습니다. 여기서 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | 서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용</em></span></a></sup>은 &quot;서버 엔진 문맥&quot;을 받치는 출처이지, INT8이 보편적으로 최고라는 품질 논문이 아닙니다.</p>
 <p><strong>학습자:</strong> 그럼 서버에서는 INT8을 먼저 보고, FP8은 그다음 후보로 둔다는 뜻인가요?</p>
 <p><strong>교수자:</strong> 품질 보수성이 중요하고 backend 제약이 없지 않다면 그렇게 정리하는 편이 안전합니다. INT8은 FP16 대비 weight 메모리를 절반으로 줄이면서도, [식 2] 기준으로 4비트만큼 공격적으로 눈금을 넓히지 않습니다. FP8은 8비트 예산을 유지하는 다른 후보이므로, backend가 지원되고 품질 테스트에서 이득이 보일 때 비교군으로 올립니다. 반대로 메모리 압박이 매우 강하면 INT4를 볼 수 있지만, 그때는 품질과 fallback 비용을 더 빡빡하게 검증해야 합니다.</p>
-<p><strong>교수자:</strong> NPU 쪽은 순서가 더 엄격합니다. QNN EP는 어떤 graph를 backend로 넘길지 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | execution provider와 offload/fallback 경로 설명" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>execution provider와 offload/fallback 경로 설명</em></span></a></sup>, AI Hub는 어떤 compile 산출물을 만들어야 하는지 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | compile 산출물과 배포 단계 설명" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>compile 산출물과 배포 단계 설명</em></span></a></sup>, OpenVINO는 어떤 device target과 모드로 실행해야 하는지 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | device target과 NPU 실행 모드 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>device target과 NPU 실행 모드 설명</em></span></a></sup>를 설명합니다. 따라서 NPU-friendly quantization의 첫 질문은 &quot;가장 작은 형식이 무엇인가&quot;가 아니라 &quot;어떤 형식이 offload, compile, target을 통과하는가&quot;입니다.</p>
+<p><strong>교수자:</strong> NPU 쪽은 순서가 더 엄격합니다. QNN EP는 어떤 graph를 backend로 넘길지 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | execution provider와 offload/fallback 경로 설명" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>execution provider와 offload/fallback 경로 설명</em></span></a></sup>, AI Hub는 어떤 compile 산출물을 만들어야 하는지 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | compile 산출물과 배포 단계 설명" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>compile 산출물과 배포 단계 설명</em></span></a></sup>, OpenVINO는 어떤 device target과 모드로 실행해야 하는지 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | device target과 NPU 실행 모드 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>device target과 NPU 실행 모드 설명</em></span></a></sup>를 설명합니다. 따라서 <a class="concept-link serving" href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/" data-chapter-link data-concept-title="NPU-Friendly Quantization" data-concept-summary="이 챕터는 양자화를 몇 비트까지 줄였는가 보다 runtime이 그대로 읽을 수 있는 quantized artifact를 만들었는가 라는 질문으로 다시 본다. ONNX Runtime 문서는 양자화된 ONNX 표현을 QOperator 와 QDQ 로 나눠 설명하고 정적/동적 양자화를 구분한다. OpenVINO NNCF…" data-concept-relation="이어지는 학습">NPU-friendly quantization</a>의 첫 질문은 &quot;가장 작은 형식이 무엇인가&quot;가 아니라 &quot;어떤 형식이 offload, compile, target을 통과하는가&quot;입니다.</p>
 <h4 id="시각-자료-2-서버-판단과-npu-판단의-출발점-차이">시각 자료 2. 서버 판단과 NPU 판단의 출발점 차이</h4>
 <div class="mermaid-wrap"><pre class="mermaid">flowchart TD
     A[&quot;서버 GPU 서빙&quot;] --&gt; B[&quot;메모리 예산 계산&lt;br/&gt;[식 1]&quot;]
@@ -141,13 +154,11 @@ $$</div>
     <section class="content-panel surface quiz-panel">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Quiz</p>
-          <h2>복습 문제</h2>
+          <h2 id="quantization-basics-퀴즈">복습 문제</h2>
         </div>
       </div>
       <div class="prose">
-        <h1 id="quantization-basics-퀴즈">Quantization Basics 퀴즈</h1>
-<h2 id="객관식-1">객관식 1</h2>
+        <h2 id="객관식-1">객관식 1</h2>
 <p>8B 모델을 서버 GPU에 올리려는데 현재 비어 있는 메모리가 10GB이고, 서비스는 고객지원 챗봇이라 품질 흔들림에 민감하다. 본문 기준으로 가장 먼저 둘 기본선은 무엇인가?</p>
 <ol><li>FP16, 품질 손실이 없으니 무조건 우선이다</li><li>INT8, [식 1]상 예산을 맞추면서 INT4보다 덜 공격적인 8비트 계열이기 때문이다</li><li>INT4, 가장 작으니 다른 조건을 볼 필요가 없다</li><li>아무 형식이나 괜찮다. 서버에서는 backend를 보지 않아도 된다</li></ol>
 <h2 id="객관식-2">객관식 2</h2>
@@ -169,24 +180,35 @@ $$</div>
 <ul><li>객관식 1 정답: 2. [식 1]상 8B 모델의 INT8은 약 8GB라 10GB 예산 안에 들어가고, [식 2] 관점에서는 INT4보다 덜 공격적인 8비트 계열이라 품질 민감 서비스의 기본선으로 두기 쉽다. 서버 엔진 문맥은 <sup class="citation-ref">[S1]</sup>이 받친다.</li><li>객관식 2 정답: 2. NPU 배포에서는 형식 비교 전에 execution provider의 offload 경로 <sup class="citation-ref">[S2]</sup>, compile 산출물 <sup class="citation-ref">[S3]</sup>, device target <sup class="citation-ref">[S4]</sup>을 먼저 확인해야 한다.</li><li>객관식 3 정답: 3. 품질 리스크 비교의 직접 근거는 backend 문서가 아니라 [식 2]다. 같은 범위를 가정하면 INT4의 눈금이 INT8보다 훨씬 거칠다.</li><li>짧은 서술형 1 예시 답안: 8B 모델이면 FP16은 약 16GB, INT8은 약 8GB, FP8도 약 8GB, INT4는 약 4GB다. 이 계산은 형식을 평가하기 전에 장치에 실을 수 있는 후보를 빠르게 거르는 데 유용하다. 그래서 실험 순서를 정할 때 첫 필터로 쓰기 좋다.</li><li>짧은 서술형 2 예시 답안: INT4는 weight 메모리를 줄이더라도 execution provider가 해당 경로를 충분히 offload하지 못하면 fallback이 생길 수 있다 <sup class="citation-ref">[S2]</sup>. 또 dequantize 같은 추가 변환이 붙으면 kernel 이득이 end-to-end latency 개선으로 이어지지 않을 수 있다. 따라서 속도는 bit-width만으로 결정되지 않는다.</li><li>심화 설명형 1 해설 포인트: 좋은 답안은 INT8을 우선 검토한다. 이유는 [식 1]상 8GB로 예산을 맞추고, backend 문맥에서도 INT8만 offload와 compile이 안정적이기 때문이다 <sup class="citation-ref">[S2]</sup><sup class="citation-ref">[S3]</sup><sup class="citation-ref">[S4]</sup>. 품질 요구가 높으므로, [식 2]상 더 공격적인 INT4를 fallback이 많은 상태로 쓰는 선택은 불리하다고 설명하면 좋다.</li><li>심화 설명형 2 해설 포인트: 좋은 답안은 1) execution provider가 실제로 어떤 연산을 맡는지 확인 <sup class="citation-ref">[S2]</sup>, 2) compile 산출물이 타깃 장치용으로 생성됐는지 확인 <sup class="citation-ref">[S3]</sup>, 3) device target과 실행 모드 확인 <sup class="citation-ref">[S4]</sup>, 4) fallback 발생 위치 추적, 5) kernel/dequant/fallback을 나눈 실측 latency 비교의 흐름을 가진다.</li></ul></details>
       </div>
     </section>
-    <nav class="pager">
-      <a class="pager-link" href="../../03-distributed-serving/05-rack-scale-hardware-and-networking/"><span>이전</span><strong>Rack-Scale Hardware and Networking</strong></a>
-      <a class="pager-link" href="../02-gpu-vs-npu-mental-model/"><span>다음</span><strong>GPU vs NPU Mental Model</strong></a>
+
+    <section class="chapter-recommendations surface" data-chapter-navigation id="next-learning">
+      <div class="chapter-recommendation-heading"><div><h2>이어서 학습하기</h2><p>선수 지식과 학습 완료 상태에 따라 다음에 읽을 내용을 확인하세요.</p></div>
+        <button class="progress-toggle" type="button" data-progress-toggle data-progress-id="quantization-basics">학습 완료로 표시</button></div>
+      <div class="chapter-recommendation-grid"><section class="chapter-relation-group" data-recommendation-group="prerequisites"><h3>먼저 복습할 지식</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/" data-chapter-link data-chapter-node="memory-bandwidth-latency" data-required="[&quot;transformer-inference&quot;]" data-relation-group="prerequisites"><strong>Memory, Bandwidth, Latency</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="memory-bandwidth-latency">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section><section class="chapter-relation-group" data-recommendation-group="next"><h3>다음 학습 후보</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/" data-chapter-link data-chapter-node="gpu-vs-npu-mental-model" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>GPU vs NPU Mental Model</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="gpu-vs-npu-mental-model">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/" data-chapter-link data-chapter-node="npu-friendly-quantization" data-required="[&quot;npu-architecture-basics&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>NPU-Friendly Quantization</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="npu-friendly-quantization">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section></div>
+    </section>
+    <nav class="pager" aria-label="목차 순서대로 이동">
+      <a class="pager-link" href="../../03-distributed-serving/05-rack-scale-hardware-and-networking/" data-chapter-link><span>목차상 이전</span><strong>Rack-Scale Hardware and Networking</strong></a>
+      <a class="pager-link" href="../02-gpu-vs-npu-mental-model/" data-chapter-link><span>목차상 다음</span><strong>GPU vs NPU Mental Model</strong></a>
     </nav>
-    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/">Memory, Bandwidth, Latency</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/">GPU vs NPU Mental Model</a></li><li><a href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/">NPU-Friendly Quantization</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">On This Page</p>
-      <div class="toc" data-toc>
-        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#장면-1-먼저-예산표를-펼친다">장면 1. 먼저 예산표를 펼친다</a><a class="toc-link sub" href="#장면-2-품질-손실은-눈금-간격으로-읽는다">장면 2. 품질 손실은 눈금 간격으로 읽는다</a><a class="toc-link sub" href="#장면-3-속도는-bit-width-하나로-닫히지-않는다">장면 3. 속도는 bit width 하나로 닫히지 않는다</a><a class="toc-link sub" href="#장면-4-왜-서버에서는-8비트-계열부터-npu에서는-backend부터-보나">장면 4. 왜 서버에서는 8비트 계열부터, NPU에서는 backend부터 보나</a><a class="toc-link sub" href="#장면-5-디버깅은-숫자보다-경로를-먼저-본다">장면 5. 디버깅은 숫자보다 경로를 먼저 본다</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link sub" href="#사례-1-8b-고객지원-모델을-10gb-남은-서버-gpu에-올려야-한다">사례 1. 8B 고객지원 모델을 10GB 남은 서버 GPU에 올려야 한다</a><a class="toc-link sub" href="#사례-2-온디바이스-회의-요약-앱에서-int4가-오히려-흔들린다">사례 2. 온디바이스 회의 요약 앱에서 INT4가 오히려 흔들린다</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#참고-이미지">참고 이미지</a><a class="toc-link sub" href="#참고-이미지-1-quantization-error-block-diagram">참고 이미지 1. Quantization error block diagram</a><a class="toc-link sub" href="#참고-이미지-2-비트폭-선택-요약표">참고 이미지 2. 비트폭 선택 요약표</a><a class="toc-link" href="#출처">출처</a>
+    <div class="sidebar-panel surface chapter-sidebar" data-chapter-navigation>
+      <div class="chapter-tabs" data-chapter-tabs role="tablist" aria-label="챕터 탐색">
+        <button type="button" role="tab" id="tab-toc" aria-controls="panel-toc" aria-selected="true">목차</button>
+        <button type="button" role="tab" id="tab-connections" aria-controls="panel-connections" aria-selected="false" tabindex="-1">지식 연결</button>
+      </div>
+      <div class="toc chapter-tab-panel" id="panel-toc" role="tabpanel" aria-labelledby="tab-toc" data-toc>
+        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#장면-1-먼저-예산표를-펼친다">장면 1. 먼저 예산표를 펼친다</a><a class="toc-link sub" href="#장면-2-품질-손실은-눈금-간격으로-읽는다">장면 2. 품질 손실은 눈금 간격으로 읽는다</a><a class="toc-link sub" href="#장면-3-속도는-bit-width-하나로-닫히지-않는다">장면 3. 속도는 bit width 하나로 닫히지 않는다</a><a class="toc-link sub" href="#장면-4-왜-서버에서는-8비트-계열부터-npu에서는-backend부터-보나">장면 4. 왜 서버에서는 8비트 계열부터, NPU에서는 backend부터 보나</a><a class="toc-link sub" href="#장면-5-디버깅은-숫자보다-경로를-먼저-본다">장면 5. 디버깅은 숫자보다 경로를 먼저 본다</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link sub" href="#사례-1-8b-고객지원-모델을-10gb-남은-서버-gpu에-올려야-한다">사례 1. 8B 고객지원 모델을 10GB 남은 서버 GPU에 올려야 한다</a><a class="toc-link sub" href="#사례-2-온디바이스-회의-요약-앱에서-int4가-오히려-흔들린다">사례 2. 온디바이스 회의 요약 앱에서 INT4가 오히려 흔들린다</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#참고-이미지">참고 이미지</a><a class="toc-link sub" href="#참고-이미지-1-quantization-error-block-diagram">참고 이미지 1. Quantization error block diagram</a><a class="toc-link sub" href="#참고-이미지-2-비트폭-선택-요약표">참고 이미지 2. 비트폭 선택 요약표</a><a class="toc-link" href="#출처">출처</a><a class="toc-link" href="#quantization-basics-퀴즈">복습 문제</a><a class="toc-link" href="#next-learning">이어서 학습하기</a>
+      </div>
+      <div class="chapter-tab-panel chapter-sidebar-connections" id="panel-connections" role="tabpanel" aria-labelledby="tab-connections">
+        <section class="chapter-relation-group"><h3>선수 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/" data-chapter-link data-chapter-node="memory-bandwidth-latency" data-required="[&quot;transformer-inference&quot;]" data-relation-group="prerequisites"><strong>Memory, Bandwidth, Latency</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="memory-bandwidth-latency">미완료</span></span></a></li></ul></section><section class="chapter-relation-group"><h3>이어지는 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/02-gpu-vs-npu-mental-model/" data-chapter-link data-chapter-node="gpu-vs-npu-mental-model" data-required="[&quot;memory-bandwidth-latency&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>GPU vs NPU Mental Model</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="gpu-vs-npu-mental-model">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/04-optimization-and-accelerators/04-npu-friendly-quantization/" data-chapter-link data-chapter-node="npu-friendly-quantization" data-required="[&quot;npu-architecture-basics&quot;, &quot;quantization-basics&quot;]" data-relation-group="next"><strong>NPU-Friendly Quantization</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="npu-friendly-quantization">미완료</span></span></a></li></ul></section>
       </div>
     </div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261218"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

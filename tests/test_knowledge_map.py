@@ -2,11 +2,14 @@ import json
 import sys
 import tempfile
 import unittest
+from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_github_pages import COURSE_ROOT, DOCS_ROOT, load_modules
+from build_github_pages import COURSE_ROOT, DOCS_ROOT, MarkdownRenderer, load_modules, render_chapter_page, root_prefix
+from chapter_navigation import ChapterNavigation
 from knowledge_map import build_graph
 
 
@@ -35,6 +38,65 @@ class KnowledgeMapTests(unittest.TestCase):
             if edge["kind"] == "requires":
                 self.assertLess(a["level"], b["level"])
         self.assertTrue(any(edge["kind"] == "related" and nodes[edge["source"]]["track"] != nodes[edge["target"]]["track"] for edge in graph["edges"]))
+
+    def test_chapter_navigation_uses_the_same_graph_and_preserves_anchors(self):
+        _, _, modules = load_modules()
+        graph = build_graph(modules, DOCS_ROOT, COURSE_ROOT / "related-chapters.json")
+
+        class ChapterHTML(HTMLParser):
+            def __init__(self, source):
+                super().__init__()
+                self.ids = []
+                self.chapter_links = []
+                self.previews = []
+                self.toc_links = []
+                self.feed(source)
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if "id" in attrs:
+                    self.ids.append(attrs["id"])
+                if tag == "a" and "data-chapter-node" in attrs:
+                    self.chapter_links.append(attrs)
+                if tag == "a" and "data-concept-title" in attrs:
+                    self.previews.append(attrs)
+                if tag == "a" and "toc-link" in attrs.get("class", "").split():
+                    self.toc_links.append(attrs["href"][1:])
+
+        for chapter in (chapter for module in modules for chapter in module.chapters):
+            with self.subTest(chapter=chapter.progress_id):
+                parsed = ChapterHTML(render_chapter_page(chapter, modules, graph))
+                current_id = f"chapter:{chapter.progress_id}"
+                expected = Counter()
+                for edge in graph["edges"]:
+                    if edge["kind"] == "requires" and edge["target"] == current_id:
+                        expected[("prerequisites", edge["source"].removeprefix("chapter:"))] += 3
+                    elif edge["kind"] == "requires" and edge["source"] == current_id:
+                        expected[("next", edge["target"].removeprefix("chapter:"))] += 3
+                    elif edge["kind"] == "related" and current_id in (edge["source"], edge["target"]):
+                        other = edge["target"] if edge["source"] == current_id else edge["source"]
+                        expected[("related", other.removeprefix("chapter:"))] += 3
+                actual = Counter((link["data-relation-group"], link["data-chapter-node"]) for link in parsed.chapter_links)
+                self.assertEqual(actual, expected)
+                for link in parsed.chapter_links:
+                    target = f'chapter:{link["data-chapter-node"]}'
+                    required = {edge["source"].removeprefix("chapter:") for edge in graph["edges"] if edge["kind"] == "requires" and edge["target"] == target}
+                    self.assertEqual(set(json.loads(link["data-required"])), required)
+                self.assertTrue(parsed.previews)
+                self.assertEqual(len(parsed.ids), len(set(parsed.ids)))
+                self.assertTrue(set(parsed.toc_links) <= set(parsed.ids))
+
+    def test_concept_links_leave_markdown_code_math_and_sources_untouched(self):
+        _, _, modules = load_modules()
+        graph = build_graph(modules, DOCS_ROOT, COURSE_ROOT / "related-chapters.json")
+        chapter = next(chapter for module in modules for chapter in module.chapters if chapter.progress_id == "kv-cache-and-paged-attention")
+        navigation = ChapterNavigation(graph, chapter.progress_id, root_prefix(chapter.output_dir))
+        renderer = MarkdownRenderer(navigation=navigation)
+        content, _ = renderer.render("`GQA` and $GQA$\n\nGQA and GQA again.\n\n## 출처\n\nFlashAttention is a source.")
+        self.assertIn("<code>GQA</code> and $GQA$", content)
+        self.assertEqual(content.count("data-concept-title="), 1)
+        self.assertIn(">GQA</a> and GQA again.", content)
+        self.assertIn("<p>FlashAttention is a source.</p>", content)
 
     def test_invalid_prerequisite_and_cycle_fail_the_build(self):
         with tempfile.TemporaryDirectory() as temp:

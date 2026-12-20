@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261218">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261218">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="speculative-decoding" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -19,7 +19,7 @@
       <span class="brand-kicker">LLM STUDY ATLAS</span>
       <strong>LLM Knowledge Atlas</strong>
     </a>
-    <nav class="top-nav"><a class="top-nav-link" href="../../../">지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
+    <nav class="top-nav"><a class="top-nav-link" href="../../../?node=chapter:speculative-decoding" data-map-return>지식 지도</a><a class="top-nav-link" href="../../../01-llm-models/">LLM 모델 이론</a><a class="top-nav-link is-active" href="../../">서빙 시스템 설계</a><a class="top-nav-link" href="../../../03-system-design/">종합 시스템 설계</a></nav>
     <div class="search-shell">
       <input type="search" placeholder="챕터, 섹션, 트랙 검색" aria-label="검색" data-global-search>
       <div class="search-results" data-search-results hidden></div>
@@ -27,30 +27,43 @@
   </header>
   <main class="page-frame">
 
-    <section class="hero">
+    <section class="hero chapter-hero serving">
       <div class="hero-copy">
         <nav class="chapter-breadcrumb" aria-label="학습 위치">
-          <a href="../../../?node=chapter:speculative-decoding">지식 지도</a>
+          <a href="../../../?node=chapter:speculative-decoding" data-map-return>← 지식 지도</a>
           <a href="../../">서빙 시스템 설계</a>
           <a href="../">Cache, Batching, and Generation</a>
         </nav>
-        <h1>Speculative Decoding</h1>
-        <p class="hero-summary">이 챕터는 &quot;더 작은 모델이 먼저 몇 토큰을 써 보고, 큰 모델이 그 묶음을 한 번에 검사한다&quot;는 speculative decoding의 운영 관점을 다룬다. 핵심 질문은 알고리즘 자체보다 단순하다. draft model을 한 번 더 돌리는 비용 보다 target model 호출 횟수를 줄여 얻는 이익 이 더 큰가, 그리고 그 차이를 좌우하는 승인율이 workload마다 어떻게 달라지는가다 <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup>. 2026년 기준 serving 엔진은 speculative decoding을 별도 backend 기능으로 드러내는 흐름이며, 동시에 structured outputs와 tool calling 같은 제약된 decoding 경로와 함께 운영해야 한다 <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="Structured Outputs | vLLM project | 핵심 근거 | 형식 제약이 speculative decoding 승인율에 주는 영향 설명" aria-label="[S5] Structured Outputs 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Structured Outputs</strong><span>핵심 근거</span><span>vLLM project</span><em>형식 제약이 speculative decoding 승인율에 주는 영향 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Tool Calling | vLLM project | 핵심 근거 | tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명" aria-label="[S6] Tool Calling 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Tool Calling</strong><span>핵심 근거</span><span>vLLM project</span><em>tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명</em></span></a></sup>. 그래서 이 주제는 &quot;속도 꼼수&quot;가 아니라 route별 정책 설계 문제다.</p>
+        <h1 id="speculative-decoding">Speculative Decoding</h1>
+        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-12-18</span></div>
       </div>
-      <div class="hero-stats">
-        <div class="stat-card"><strong>35-50 min</strong><span>reading time</span></div>
-        <div class="stat-card"><strong>2026-12-18</strong><span>updated</span></div>
-        <div class="stat-card"><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="speculative-decoding">완료로 표시</button></div>
-      </div>
+      <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="speculative-decoding">학습 완료로 표시</button></div>
     </section>
 
     <div class="page-layout">
       <section class="page-main content-shell">
 
-    <article class="content-panel surface prose" data-reading-target>
-      <h1 id="speculative-decoding">Speculative Decoding</h1>
-<h2 id="수업-개요">수업 개요</h2>
-<p>이 챕터는 &quot;더 작은 모델이 먼저 몇 토큰을 써 보고, 큰 모델이 그 묶음을 한 번에 검사한다&quot;는 speculative decoding의 운영 관점을 다룬다. 핵심 질문은 알고리즘 자체보다 단순하다. <code>draft model을 한 번 더 돌리는 비용</code>보다 <code>target model 호출 횟수를 줄여 얻는 이익</code>이 더 큰가, 그리고 그 차이를 좌우하는 승인율이 workload마다 어떻게 달라지는가다 <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup>. 2026년 기준 serving 엔진은 speculative decoding을 별도 backend 기능으로 드러내는 흐름이며, 동시에 structured outputs와 tool calling 같은 제약된 decoding 경로와 함께 운영해야 한다 <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="Structured Outputs | vLLM project | 핵심 근거 | 형식 제약이 speculative decoding 승인율에 주는 영향 설명" aria-label="[S5] Structured Outputs 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Structured Outputs</strong><span>핵심 근거</span><span>vLLM project</span><em>형식 제약이 speculative decoding 승인율에 주는 영향 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Tool Calling | vLLM project | 핵심 근거 | tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명" aria-label="[S6] Tool Calling 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Tool Calling</strong><span>핵심 근거</span><span>vLLM project</span><em>tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명</em></span></a></sup>. 그래서 이 주제는 &quot;속도 꼼수&quot;가 아니라 route별 정책 설계 문제다.</p>
+
+    <details class="chapter-local-map" data-chapter-navigation open>
+      <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
+      <div class="chapter-map-body">
+        <div class="chapter-map-flow">
+          <div class="chapter-map-branch prerequisites"><h3>선수 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/" data-chapter-link data-chapter-node="continuous-batching" data-required="[&quot;kv-cache-and-paged-attention&quot;, &quot;llm-inference-metrics&quot;]" data-relation-group="prerequisites"><strong>Continuous Batching</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="continuous-batching">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/" data-chapter-link data-chapter-node="transformer-inference" data-required="[&quot;transformer-and-autoregressive-lm&quot;]" data-relation-group="prerequisites"><strong>Transformer Inference</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="transformer-inference">미완료</span></span></a></li></ul></div>
+          <div class="chapter-map-center">
+            <div class="chapter-map-current serving">
+              <span>현재 챕터</span><strong>Speculative Decoding</strong><span class="chapter-node-status" data-chapter-status="speculative-decoding">미완료</span>
+            </div>
+          </div>
+          <div class="chapter-map-branch next"><h3>이어지는 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/05-structured-outputs-and-tool-calling/" data-chapter-link data-chapter-node="structured-outputs-and-tool-calling" data-required="[&quot;continuous-batching&quot;, &quot;speculative-decoding&quot;]" data-relation-group="next"><strong>Structured Outputs and Tool Calling</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="structured-outputs-and-tool-calling">미완료</span></span></a></li></ul></div>
+        </div>
+
+      </div>
+      <div class="chapter-map-footer"><div class="map-legend"><span><i class="map-line prerequisite"></i>선수·후속 학습</span><span><i class="map-line related"></i>연관 개념</span></div>
+        <a href="../../../?node=chapter:speculative-decoding" data-map-focus>전체 지도에서 보기 ↗</a></div>
+    </details>
+    <article class="content-panel surface prose" id="chapter-content" data-reading-target>
+      <h2 id="수업-개요">수업 개요</h2>
+<p>이 챕터는 &quot;더 작은 모델이 먼저 몇 토큰을 써 보고, 큰 모델이 그 묶음을 한 번에 검사한다&quot;는 speculative decoding의 운영 관점을 다룬다. 핵심 질문은 알고리즘 자체보다 단순하다. <code>draft model을 한 번 더 돌리는 비용</code>보다 <code>target model 호출 횟수를 줄여 얻는 이익</code>이 더 큰가, 그리고 그 차이를 좌우하는 승인율이 workload마다 어떻게 달라지는가다 <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup>. 2026년 기준 serving 엔진은 speculative decoding을 별도 backend 기능으로 드러내는 흐름이며, 동시에 structured outputs와 <a class="concept-link serving" href="../../../02-serving-systems/02-cache-batching-and-generation/05-structured-outputs-and-tool-calling/" data-chapter-link data-concept-title="Structured Outputs and Tool Calling" data-concept-summary="이 챕터는 structured output과 tool calling을 &quot;출력 포맷 옵션&quot;이 아니라 decode 경로와 세션 구조를 바꾸는 serving 기능으로 다룬다. vLLM은 Structured Outputs 와 Tool Calling 을 독립 기능으로 문서화하고 있고, 같은 시기 serving 엔진 문서들은…" data-concept-relation="이어지는 학습">tool calling</a> 같은 제약된 decoding 경로와 함께 운영해야 한다 <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="Structured Outputs | vLLM project | 핵심 근거 | 형식 제약이 speculative decoding 승인율에 주는 영향 설명" aria-label="[S5] Structured Outputs 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Structured Outputs</strong><span>핵심 근거</span><span>vLLM project</span><em>형식 제약이 speculative decoding 승인율에 주는 영향 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Tool Calling | vLLM project | 핵심 근거 | tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명" aria-label="[S6] Tool Calling 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Tool Calling</strong><span>핵심 근거</span><span>vLLM project</span><em>tool route에서 rollback과 route별 정책 분기가 필요한 이유 설명</em></span></a></sup>. 그래서 이 주제는 &quot;속도 꼼수&quot;가 아니라 route별 정책 설계 문제다.</p>
 <p><strong>교수자:</strong> 여기서 draft와 target은 논리적 역할입니다. 별도 engine 두 개가 필수라는 뜻은 아닙니다. TensorRT-LLM 1.3의 release note는 Eagle3, MTP-Eagle, Draft-Target의 별도 draft-engine 경로를 제거하고 drafter를 submodule로 둔 one-model 구현을 사용한다고 명시합니다. 기존 옵션을 그대로 복사하지 말고 설치 버전의 설정과 지원 조합을 확인해야 합니다. DFlash처럼 target hidden state를 이용해 여러 draft token을 준비하는 방식도 있으므로 비용식의 draft 항은 실제 제안 경로의 비용으로 읽습니다. <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s7" title="TensorRT LLM Release Notes | NVIDIA | 최신성 근거 | legacy two model speculative 실행 제거 및 one model 경로 확인" aria-label="[S7] TensorRT LLM Release Notes 출처로 이동" data-citation-role="최신성 근거">[S7]<span class="citation-popover" role="tooltip"><strong>[S7] TensorRT LLM Release Notes</strong><span>최신성 근거</span><span>NVIDIA</span><em>legacy two model speculative 실행 제거 및 one model 경로 확인</em></span></a></sup></p>
 <p><strong>교수자:</strong> 12월 3일 DStreamer 논문은 target KV를 공유하는 단일 pass diffusion adapter를 제안합니다. AR verification을 유지하므로 text dLLM endpoint와 구분해야 합니다. 별도 draft KV의 절감과 높은 concurrency에서의 acceptance를 분석한 연구이며, 엔진 기본 기능이나 일반적인 처리량 보장으로 읽지 않습니다. <sup class="citation-ref"><a href="#source-s8" title="DStreamer: Acceptance Aligned Diffusion Streaming for High Throughput Serving and Online RLVR | Bhendawade et al. | 핵심 근거 | target KV를 공유하는 diffusion drafter 연구" aria-label="[S8] DStreamer: Acceptance Aligned Diffusion Streaming for High Throughput Serving and Online RLVR 출처로 이동" data-citation-role="핵심 근거">[S8]<span class="citation-popover" role="tooltip"><strong>[S8] DStreamer: Acceptance Aligned Diffusion Streaming for High Throughput Serving and Online RLVR</strong><span>핵심 근거</span><span>Bhendawade et al.</span><em>target KV를 공유하는 diffusion drafter 연구</em></span></a></sup></p>
 <h2 id="학습-목표">학습 목표</h2>
@@ -152,13 +165,11 @@ $$</div>
     <section class="content-panel surface quiz-panel">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Quiz</p>
-          <h2>복습 문제</h2>
+          <h2 id="speculative-decoding-퀴즈">복습 문제</h2>
         </div>
       </div>
       <div class="prose">
-        <h1 id="speculative-decoding-퀴즈">Speculative Decoding 퀴즈</h1>
-<h2 id="객관식-1">객관식 1</h2>
+        <h2 id="객관식-1">객관식 1</h2>
 <p>다음 중 speculative decoding의 성능 이득을 가장 직접적으로 결정하는 조합은 무엇인가?</p>
 <ol><li>cache hit율과 eviction 주기</li><li>승인율, draft 비용, target 검증 비용</li><li>prefill 길이와 prompt 템플릿 버전</li><li>retrieval 문서 개수와 namespace 개수</li></ol>
 <h2 id="객관식-2">객관식 2</h2>
@@ -183,24 +194,35 @@ $$</div>
 <ul><li>객관식 1 정답: 2. speculative decoding은 승인율이 높을수록 유리하지만, draft를 추가로 돌린 비용과 target 검증 비용을 같이 봐야 실제 이득을 판단할 수 있다.</li><li>객관식 2 정답: 3. JSON schema와 tool calling은 형식 제약이 강해 rollback이 잦아질 수 있으므로 route별로 <code>k</code>를 줄이거나 비활성화를 검토할 가능성이 크다.</li><li>객관식 3 정답: 3. 긴 입력에 짧은 출력이면 prefill 병목일 가능성이 커서 speculative decoding보다 prefix caching, KV cache reuse, disaggregated prefill/decode가 먼저일 수 있다.</li><li>짧은 서술형 1 예시: structured output과 tool calling은 허용되는 다음 토큰의 집합이 좁다. draft가 중괄호, key, enum 값, 인자 구조를 조금만 어겨도 target이 즉시 reject해 rollback이 생기므로 승인율이 낮아질 수 있다.</li><li>짧은 서술형 2 예시: 승인율이 높아도 draft 자체가 너무 비싸거나 <code>k</code>가 과도하면 추가 계산 비용이 커진다. 또 workload가 decode-heavy가 아니라 prefill-heavy면 speculative decoding이 줄여 주는 구간이 작아 체감 개선이 약할 수 있다.</li><li>심화 설명형 1 해설: 토큰당 기대 비용은 <code>(12 + 18) / (0.75 * 4 + 1) = 30 / 4 = 7.5ms</code>다. baseline 14ms보다 작으므로 속도 개선이 있다. 승인율이 0.35로 떨어지면 같은 설정의 효율이 급락하므로 먼저 <code>k</code> 축소, route별 비활성화, structured route 분리, draft 비용 재점검을 검토하는 편이 합리적이다.</li><li>심화 설명형 2 해설: 1번은 반복되는 긴 prefix가 핵심이므로 prefix caching과 KV cache reuse가 우선이고, 필요하면 disaggregated prefill/decode를 본다. 2번은 decode-heavy 장문 생성이므로 speculative decoding 우선순위가 가장 높다. 3번은 tool calling과 JSON 제약이 강해 speculative decoding을 보수적으로 적용해야 하며, route별 정책 분리와 낮은 <code>k</code> 설정이 중요하다. disaggregated prefill/decode는 자원 배치 전략, KV cache reuse는 재사용 전략으로 각 workload의 병목에 따라 보조적으로 결합한다.</li></ul></details>
       </div>
     </section>
-    <nav class="pager">
-      <a class="pager-link" href="../03-prefix-caching/"><span>이전</span><strong>Prefix Caching</strong></a>
-      <a class="pager-link" href="../05-structured-outputs-and-tool-calling/"><span>다음</span><strong>Structured Outputs and Tool Calling</strong></a>
+
+    <section class="chapter-recommendations surface" data-chapter-navigation id="next-learning">
+      <div class="chapter-recommendation-heading"><div><h2>이어서 학습하기</h2><p>선수 지식과 학습 완료 상태에 따라 다음에 읽을 내용을 확인하세요.</p></div>
+        <button class="progress-toggle" type="button" data-progress-toggle data-progress-id="speculative-decoding">학습 완료로 표시</button></div>
+      <div class="chapter-recommendation-grid"><section class="chapter-relation-group" data-recommendation-group="prerequisites"><h3>먼저 복습할 지식</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/" data-chapter-link data-chapter-node="continuous-batching" data-required="[&quot;kv-cache-and-paged-attention&quot;, &quot;llm-inference-metrics&quot;]" data-relation-group="prerequisites"><strong>Continuous Batching</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="continuous-batching">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/" data-chapter-link data-chapter-node="transformer-inference" data-required="[&quot;transformer-and-autoregressive-lm&quot;]" data-relation-group="prerequisites"><strong>Transformer Inference</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="transformer-inference">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section><section class="chapter-relation-group" data-recommendation-group="next"><h3>다음 학습 후보</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/05-structured-outputs-and-tool-calling/" data-chapter-link data-chapter-node="structured-outputs-and-tool-calling" data-required="[&quot;continuous-batching&quot;, &quot;speculative-decoding&quot;]" data-relation-group="next"><strong>Structured Outputs and Tool Calling</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="structured-outputs-and-tool-calling">미완료</span></span></a></li></ul><p class="chapter-recommendation-empty" hidden>이미 모두 학습했어요.</p></section></div>
+    </section>
+    <nav class="pager" aria-label="목차 순서대로 이동">
+      <a class="pager-link" href="../03-prefix-caching/" data-chapter-link><span>목차상 이전</span><strong>Prefix Caching</strong></a>
+      <a class="pager-link" href="../05-structured-outputs-and-tool-calling/" data-chapter-link><span>목차상 다음</span><strong>Structured Outputs and Tool Calling</strong></a>
     </nav>
-    <section class="chapter-connections"><h2>지식 연결</h2><div class="chapter-connection-grid"><div><h3>선수 학습</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/">Continuous Batching</a></li><li><a href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/">Transformer Inference</a></li></ul></div><div><h3>이어지는 학습</h3><ul><li><a href="../../../02-serving-systems/02-cache-batching-and-generation/05-structured-outputs-and-tool-calling/">Structured Outputs and Tool Calling</a></li></ul></div></div></section>
 
       </section>
       <aside class="page-sidebar">
-    <div class="sidebar-panel surface">
-      <p class="eyebrow">On This Page</p>
-      <div class="toc" data-toc>
-        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#part-1-speculative-decoding이-실제로-줄이는-것은-무엇인가">Part 1. Speculative Decoding이 실제로 줄이는 것은 무엇인가</a><a class="toc-link sub" href="#part-2-승인율이-높은-route와-낮은-route는-왜-이렇게-다르게-보이나">Part 2. 승인율이 높은 route와 낮은 route는 왜 이렇게 다르게 보이나</a><a class="toc-link sub" href="#part-3-어떤-workload에서-먼저-적용해야-하나">Part 3. 어떤 workload에서 먼저 적용해야 하나</a><a class="toc-link sub" href="#part-4-디버깅은-어떤-순서로-해야-하나">Part 4. 디버깅은 어떤 순서로 해야 하나</a><a class="toc-link sub" href="#part-5-다른-serving-패턴과의-관계">Part 5. 다른 serving 패턴과의 관계</a><a class="toc-link sub" href="#part-6-참고-이미지와-성능-감각-연결">Part 6. 참고 이미지와 성능 감각 연결</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link sub" href="#사례-1-장문-보고서-assistant">사례 1. 장문 보고서 assistant</a><a class="toc-link sub" href="#사례-2-주문-처리-agent의-json-응답">사례 2. 주문 처리 agent의 JSON 응답</a><a class="toc-link sub" href="#사례-3-긴-회의록-요약-서비스">사례 3. 긴 회의록 요약 서비스</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#참고-이미지">참고 이미지</a><a class="toc-link" href="#출처">출처</a>
+    <div class="sidebar-panel surface chapter-sidebar" data-chapter-navigation>
+      <div class="chapter-tabs" data-chapter-tabs role="tablist" aria-label="챕터 탐색">
+        <button type="button" role="tab" id="tab-toc" aria-controls="panel-toc" aria-selected="true">목차</button>
+        <button type="button" role="tab" id="tab-connections" aria-controls="panel-connections" aria-selected="false" tabindex="-1">지식 연결</button>
+      </div>
+      <div class="toc chapter-tab-panel" id="panel-toc" role="tabpanel" aria-labelledby="tab-toc" data-toc>
+        <a class="toc-link" href="#수업-개요">수업 개요</a><a class="toc-link" href="#학습-목표">학습 목표</a><a class="toc-link" href="#수업-전에-생각할-질문">수업 전에 생각할 질문</a><a class="toc-link" href="#강의-스크립트">강의 스크립트</a><a class="toc-link sub" href="#part-1-speculative-decoding이-실제로-줄이는-것은-무엇인가">Part 1. Speculative Decoding이 실제로 줄이는 것은 무엇인가</a><a class="toc-link sub" href="#part-2-승인율이-높은-route와-낮은-route는-왜-이렇게-다르게-보이나">Part 2. 승인율이 높은 route와 낮은 route는 왜 이렇게 다르게 보이나</a><a class="toc-link sub" href="#part-3-어떤-workload에서-먼저-적용해야-하나">Part 3. 어떤 workload에서 먼저 적용해야 하나</a><a class="toc-link sub" href="#part-4-디버깅은-어떤-순서로-해야-하나">Part 4. 디버깅은 어떤 순서로 해야 하나</a><a class="toc-link sub" href="#part-5-다른-serving-패턴과의-관계">Part 5. 다른 serving 패턴과의 관계</a><a class="toc-link sub" href="#part-6-참고-이미지와-성능-감각-연결">Part 6. 참고 이미지와 성능 감각 연결</a><a class="toc-link" href="#자주-헷갈리는-포인트">자주 헷갈리는 포인트</a><a class="toc-link" href="#사례로-다시-보기">사례로 다시 보기</a><a class="toc-link sub" href="#사례-1-장문-보고서-assistant">사례 1. 장문 보고서 assistant</a><a class="toc-link sub" href="#사례-2-주문-처리-agent의-json-응답">사례 2. 주문 처리 agent의 JSON 응답</a><a class="toc-link sub" href="#사례-3-긴-회의록-요약-서비스">사례 3. 긴 회의록 요약 서비스</a><a class="toc-link" href="#핵심-정리">핵심 정리</a><a class="toc-link" href="#복습-체크리스트">복습 체크리스트</a><a class="toc-link" href="#대안과-비교">대안과 비교</a><a class="toc-link" href="#참고-이미지">참고 이미지</a><a class="toc-link" href="#출처">출처</a><a class="toc-link" href="#speculative-decoding-퀴즈">복습 문제</a><a class="toc-link" href="#next-learning">이어서 학습하기</a>
+      </div>
+      <div class="chapter-tab-panel chapter-sidebar-connections" id="panel-connections" role="tabpanel" aria-labelledby="tab-connections">
+        <section class="chapter-relation-group"><h3>선수 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/" data-chapter-link data-chapter-node="continuous-batching" data-required="[&quot;kv-cache-and-paged-attention&quot;, &quot;llm-inference-metrics&quot;]" data-relation-group="prerequisites"><strong>Continuous Batching</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="continuous-batching">미완료</span></span></a></li><li><a class="chapter-node serving" href="../../../02-serving-systems/01-inference-foundations/01-transformer-inference/" data-chapter-link data-chapter-node="transformer-inference" data-required="[&quot;transformer-and-autoregressive-lm&quot;]" data-relation-group="prerequisites"><strong>Transformer Inference</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="transformer-inference">미완료</span></span></a></li></ul></section><section class="chapter-relation-group"><h3>이어지는 학습</h3><ul><li><a class="chapter-node serving" href="../../../02-serving-systems/02-cache-batching-and-generation/05-structured-outputs-and-tool-calling/" data-chapter-link data-chapter-node="structured-outputs-and-tool-calling" data-required="[&quot;continuous-batching&quot;, &quot;speculative-decoding&quot;]" data-relation-group="next"><strong>Structured Outputs and Tool Calling</strong><span class="chapter-node-meta"><span class="chapter-node-track">서빙 시스템 설계</span><span class="chapter-node-status" data-chapter-status="structured-outputs-and-tool-calling">미완료</span></span></a></li></ul></section>
       </div>
     </div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261218"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({
