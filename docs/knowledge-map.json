@@ -37,7 +37,7 @@
       "progressId": "transformer-and-autoregressive-lm",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "autoregressive transformer",
         "autoregressive LM",
@@ -61,7 +61,7 @@
       "progressId": "long-context-sparse-attention",
       "readingTime": "25-35 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "sparse attention",
         "DSA",
@@ -83,7 +83,7 @@
       "progressId": "attention-heads-and-kv-representations",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "KV head",
         "MHA",
@@ -106,7 +106,7 @@
       "progressId": "linear-and-hybrid-attention",
       "readingTime": "20-30 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "linear attention",
         "hybrid attention",
@@ -137,7 +137,7 @@
       "progressId": "moe-architecture-and-conditional-computation",
       "readingTime": "35-45 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "mixture of experts",
         "MoE"
@@ -166,7 +166,7 @@
       "progressId": "diffusion-llm-lineage-and-principles",
       "readingTime": "60-80 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "diffusion LLM",
         "dLLM",
@@ -187,7 +187,7 @@
       "progressId": "looped-transformers-and-recurrent-depth",
       "readingTime": "60-80 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "looped transformer",
         "recurrent depth"
@@ -207,7 +207,7 @@
       "progressId": "convergence-as-iterative-refinement",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "iterative refinement",
         "반복 정제",
@@ -228,7 +228,7 @@
       "progressId": "iterative-model-frontier",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [],
       "shortTitle": "",
       "externalPrerequisites": [],
@@ -263,7 +263,7 @@
       "progressId": "transformer-inference",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "Transformer inference",
         "Transformer 추론"
@@ -283,7 +283,7 @@
       "progressId": "memory-bandwidth-latency",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "memory bandwidth",
         "메모리 대역폭",
@@ -305,7 +305,7 @@
       "progressId": "prefill-vs-decode",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "prefill/decode",
         "prefill vs decode",
@@ -326,7 +326,7 @@
       "progressId": "llm-inference-metrics",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "TTFT",
         "TPOT",
@@ -347,7 +347,7 @@
       "progressId": "serving-stack-overview",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "serving stack",
         "서빙 스택"
@@ -376,7 +376,7 @@
       "progressId": "kv-cache-and-paged-attention",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-11-20",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "PagedAttention",
         "KV cache",
@@ -397,7 +397,7 @@
       "progressId": "continuous-batching",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "continuous batching",
         "연속 배칭"
@@ -417,7 +417,7 @@
       "progressId": "prefix-caching",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "prefix caching",
         "prefix reuse",
@@ -438,7 +438,7 @@
       "progressId": "speculative-decoding",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "speculative decoding",
         "draft model"
@@ -458,7 +458,7 @@
       "progressId": "structured-outputs-and-tool-calling",
       "readingTime": "35-50 min",
       "updatedAt": "2026-07-14",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "structured output",
         "tool calling",
@@ -479,7 +479,7 @@
       "progressId": "long-context-serving-and-kv-memory",
       "readingTime": "35-50 min",
       "updatedAt": "2026-11-20",
-      "editedAt": "2026-11-20",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "long-context serving",
         "KV memory",
@@ -500,7 +500,7 @@
       "progressId": "iterative-generation-serving",
       "readingTime": "55-75 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "iterative generation serving",
         "반복 생성 서빙"
@@ -520,7 +520,7 @@
       "progressId": "attention-kernels-and-backends",
       "readingTime": "20-30 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "FlashAttention",
         "FlashInfer",
@@ -551,7 +551,7 @@
       "progressId": "disaggregated-prefill-decode",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "disaggregated serving",
         "disaggregated prefill",
@@ -572,7 +572,7 @@
       "progressId": "moe-serving-and-expert-parallelism",
       "readingTime": "35-50 min",
       "updatedAt": "2026-08-14",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "expert parallelism",
         "expert parallel"
@@ -594,7 +594,7 @@
       "progressId": "scheduling-and-admission-control",
       "readingTime": "35-50 min",
       "updatedAt": "2026-08-14",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "admission control",
         "scheduler"
@@ -614,7 +614,7 @@
       "progressId": "model-parallelism-tp-pp-ep",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "tensor parallelism",
         "pipeline parallelism",
@@ -635,7 +635,7 @@
       "progressId": "rack-scale-hardware-and-networking",
       "readingTime": "35-50 min",
       "updatedAt": "2026-06-16",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "rack-scale",
         "NVLink",
@@ -665,7 +665,7 @@
       "progressId": "quantization-basics",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "quantization",
         "양자화"
@@ -685,7 +685,7 @@
       "progressId": "gpu-vs-npu-mental-model",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "GPU vs NPU"
       ],
@@ -704,7 +704,7 @@
       "progressId": "npu-architecture-basics",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "NPU architecture",
         "NPU 아키텍처"
@@ -724,7 +724,7 @@
       "progressId": "npu-friendly-quantization",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "NPU quantization",
         "NPU 양자화"
@@ -753,7 +753,7 @@
       "progressId": "onnx-graph-and-lowering",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "ONNX graph",
         "graph lowering"
@@ -773,7 +773,7 @@
       "progressId": "runtime-and-execution-provider",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "execution provider",
         "execution providers",
@@ -796,7 +796,7 @@
       "progressId": "onnx-runtime-qnn",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "ONNX Runtime QNN",
         "QNN EP",
@@ -817,7 +817,7 @@
       "progressId": "windows-ml",
       "readingTime": "35-50 min",
       "updatedAt": "2026-08-14",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "Windows ML"
       ],
@@ -836,7 +836,7 @@
       "progressId": "ryzen-ai-oga",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "Ryzen AI",
         "OGA"
@@ -856,7 +856,7 @@
       "progressId": "openvino-npu",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "OpenVINO"
       ],
@@ -875,7 +875,7 @@
       "progressId": "mlir-stablehlo-iree",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "MLIR",
         "StableHLO",
@@ -896,7 +896,7 @@
       "progressId": "vllm-tensorrt-llm-neuron-comparison",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "TensorRT-LLM",
         "Neuron",
@@ -917,7 +917,7 @@
       "progressId": "server-npu-serving",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "server NPU",
         "Ascend"
@@ -946,7 +946,7 @@
       "progressId": "benchmarking-and-observability",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "benchmarking",
         "benchmark",
@@ -971,7 +971,7 @@
       "progressId": "profiling-debugging-and-bottlenecks",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "profiling",
         "프로파일링",
@@ -993,7 +993,7 @@
       "progressId": "vendor-case-studies-and-comparison",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [],
       "shortTitle": "",
       "externalPrerequisites": [],
@@ -1028,7 +1028,7 @@
       "progressId": "cloud-vs-edge-inference-tradeoffs",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [
         "cloud vs edge",
         "edge inference",
@@ -1051,7 +1051,7 @@
       "progressId": "system-design-scenarios",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
-      "editedAt": "2026-08-14",
+      "editedAt": "2026-12-20",
       "conceptTerms": [],
       "shortTitle": "",
       "externalPrerequisites": [],
@@ -1077,7 +1077,7 @@
       "progressId": "2026-trend-watch",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [],
       "shortTitle": "",
       "externalPrerequisites": [],
@@ -1094,7 +1094,7 @@
       "progressId": "iterative-model-evaluation-and-adoption",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
-      "editedAt": "2026-12-18",
+      "editedAt": "2026-12-20",
       "conceptTerms": [],
       "shortTitle": "",
       "externalPrerequisites": [],
