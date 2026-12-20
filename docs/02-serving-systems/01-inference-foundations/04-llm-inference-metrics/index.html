@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="llm-inference-metrics" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Inference Foundations</a>
         </nav>
         <h1 id="llm-inference-metrics">LLM Inference Metrics</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="llm-inference-metrics">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:23:40+09:00">2026-06-18<small>17:23 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/9cca62578f0e07eb751faee9d8248f3543475e5d" target="_blank" rel="noreferrer">Add citation context popovers ↗</a></strong><span>본문 · <code>9cca625</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">7개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>이 챕터는 <code>TTFT</code>, <code>TPOT</code>, <code>request throughput</code>, <code>output-token throughput</code>, <code>utilization</code>을 따로 외우지 않고, 요청이 들어온 뒤 첫 토큰이 나오고 응답이 끝날 때까지의 시간축 위에 다시 배치한다. 출처 기반 사실은 네 가지다. Transformer의 출력은 autoregressive하게 한 토큰씩 이어진다 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | autoregressive 생성과 Transformer 추론 경로의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>autoregressive 생성과 Transformer 추론 경로의 기본 배경</em></span></a></sup>. Roofline은 성능을 <code>peak FLOPs</code>만이 아니라 bandwidth ceiling과 arithmetic intensity로도 읽게 만든다 <sup class="citation-ref"><a href="#source-s2" title="Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 합성 근거 | bandwidth ceiling, arithmetic intensity, data movement 관점의 성능 해석" aria-label="[S2] Roofline: an insightful visual performance model for multicore architectures 출처로 이동" data-citation-role="합성 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Roofline: an insightful visual performance model for multicore architectures</strong><span>합성 근거</span><span>Communications of the ACM</span><em>bandwidth ceiling, arithmetic intensity, data movement 관점의 성능 해석</em></span></a></sup>. vLLM 같은 serving runtime 문서는 <a class="concept-link serving" href="../../../02-serving-systems/03-distributed-serving/03-scheduling-and-admission-control/" data-chapter-link data-concept-title="Scheduling and Admission Control" data-concept-summary="이 챕터는 &quot;모델이 얼마나 빠른가&quot;보다 &quot;지금 누구를 먼저 통과시킬 것인가&quot;를 다룬다. LLM serving에서는 request scheduler가 순서를 정하고, admission control이 새 요청의 진입을 막거나 늦춘다. 둘은 분리된 기능처럼 보이지만, 실제 운영에서는 같은 queue와 같은 자원 예산을…" data-concept-relation="이어지는 학습">scheduler</a>, batching, KV cache 같은 실행 계층을 드러낸다 <sup class="citation-ref"><a href="#source-s3" title="vLLM Documentation | vLLM project | 보조 근거 | scheduler, batching, KV cache 등 serving runtime 관점에서 지표를 읽는 기준선" aria-label="[S3] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>scheduler, batching, KV cache 등 serving runtime 관점에서 지표를 읽는 기준선</em></span></a></sup>. 그리고 AWS Neuron 같은 벤더 runtime은 기능과 제약 변경을 release note 문맥으로 계속 공지한다 <sup class="citation-ref"><a href="#source-s4" title="AWS Neuron release notes 2.26.0 | AWS Neuron | 최신성 근거 | 런타임 기능과 배포 경로가 버전 문맥에서 관리된다는 최신성 보조 사례" aria-label="[S4] AWS Neuron release notes 2.26.0 출처로 이동" data-citation-role="최신성 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] AWS Neuron release notes 2.26.0</strong><span>최신성 근거</span><span>AWS Neuron</span><em>런타임 기능과 배포 경로가 버전 문맥에서 관리된다는 최신성 보조 사례</em></span></a></sup>.</p>
 <p>운영 해석은 그다음이다. long context와 structured output workload에서는 단일 <code>TPS</code> 숫자 하나로는 체감 지연과 장비 효율을 같이 설명하기 어렵다. 그래서 이 수업은 <code>request throughput</code>과 <code>output-token throughput</code>을 분리하고, <code>TTFT</code>와 <code>TPOT</code>을 같은 대시보드에서 읽는 습관을 만든다. 이 문장은 <code><sup class="citation-ref"><a href="#source-s4" title="AWS Neuron release notes 2.26.0 | AWS Neuron | 최신성 근거 | 런타임 기능과 배포 경로가 버전 문맥에서 관리된다는 최신성 보조 사례" aria-label="[S4] AWS Neuron release notes 2.26.0 출처로 이동" data-citation-role="최신성 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] AWS Neuron release notes 2.26.0</strong><span>최신성 근거</span><span>AWS Neuron</span><em>런타임 기능과 배포 경로가 버전 문맥에서 관리된다는 최신성 보조 사례</em></span></a></sup></code>의 직접 사실이 아니라 <code><sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | autoregressive 생성과 Transformer 추론 경로의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>autoregressive 생성과 Transformer 추론 경로의 기본 배경</em></span></a></sup></code>과 <code><sup class="citation-ref"><a href="#source-s3" title="vLLM Documentation | vLLM project | 보조 근거 | scheduler, batching, KV cache 등 serving runtime 관점에서 지표를 읽는 기준선" aria-label="[S3] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>scheduler, batching, KV cache 등 serving runtime 관점에서 지표를 읽는 기준선</em></span></a></sup></code>가 주는 생성 구조와 runtime 맥락을 바탕으로 한 운영 해석이다.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> TTFT, TPOT, 요청·토큰 처리량, utilization 등 inference 지표의 정의와 단계별 진단을 다룬다.</p>
 <ul><li><code>TTFT</code>를 <code>queue</code>, <code>prefill</code>, <code>schedule</code>, <code>first decode</code>로 나눠 설명할 수 있다.</li><li><code>TPOT</code>이 첫 토큰 이후의 decode 리듬을 나타낸다는 점을 설명할 수 있다.</li><li><code>throughput</code>을 <code>request throughput</code>과 <code>output-token throughput</code>으로 나눠 정의하고 각각의 쓰임을 말할 수 있다.</li><li><code>utilization</code>이 중요한 운영 지표이지만 목표 함수 그 자체는 아니라는 점을 설명할 수 있다.</li><li>출처 기반 사실과 교수자의 운영 해석을 구분해 사례별 우선 지표를 정할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>같은 시간에 완료한 요청 수가 늘었는데도 사용자가 더 답답하다고 느끼는 경우는 왜 생길까?</li><li><code>output-token throughput</code>이 높은데 <code>TTFT</code>가 나쁜 시스템은 어떤 사용자에게 특히 거슬릴까?</li><li>장문 계약서를 읽고 JSON을 반환하는 API라면 <code>request throughput</code>, <code>output-token throughput</code>, <code>TTFT</code> 중 무엇을 먼저 봐야 할까?</li></ul>
@@ -237,7 +248,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

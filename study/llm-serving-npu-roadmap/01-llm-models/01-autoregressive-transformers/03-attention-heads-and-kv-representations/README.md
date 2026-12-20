@@ -1,16 +1,11 @@
 ---
 title: "어텐션 헤드와 KV 표현: MHA, MQA, GQA, MLA"
-module: "LLM 모델 이론"
-chapter: "어텐션 헤드와 KV 표현: MHA, MQA, GQA, MLA"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "45-60 min"
-prerequisites: ["Transformer와 Autoregressive Language Model"]
+prerequisites: ["transformer-and-autoregressive-lm"]
 visuals:
   formulas: 5
   mermaid: 0
   local_images: 0
-updated_at: "2026-12-18"
 source_count: 6
 ---
 
@@ -22,10 +17,7 @@ source_count: 6
 
 ## 학습 목표
 
-- 배치, 시퀀스 길이, head 개수, head 차원으로 Q·K·V의 모양을 적고, prefill과 decode에서 각각 어떤 축이 달라지는지 추적한다.
-- MHA·MQA·GQA의 head 배정과 KV cache 크기를 직접 계산하고, head를 공유해도 query마다 읽은 결과가 달라지는 이유를 설명한다.
-- MLA에서 latent와 위치용 key를 캐시하는 이유를 projection 이동과 RoPE의 위치 의존성으로 설명한다.
-- 체크포인트의 논리적 캐시 크기와 런타임에서 관찰한 메모리·지연을 구분해 해석한다.
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 한 토큰에서 여러 헤드가 나오는 과정
 

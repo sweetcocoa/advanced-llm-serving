@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LLM Knowledge Atlas chapter metadata",
+  "description": "Metadata assembled from the chapter contract, lesson and technical updates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "scope", "objectives", "title", "estimated_reading_time", "prerequisites", "reviewed_at"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "scope": {"type": "string", "minLength": 1},
+    "objectives": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "title": {"type": "string", "minLength": 1},
+    "estimated_reading_time": {"type": "string", "minLength": 1},
+    "prerequisites": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*|external:\\S.*)$"}},
+    "reviewed_at": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+  }
+}

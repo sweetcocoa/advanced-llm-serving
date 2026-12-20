@@ -1,16 +1,11 @@
 ---
 title: "System Design Scenarios"
-module: "종합 시스템 설계"
-chapter: "System Design Scenarios"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Cloud vs Edge Inference Tradeoffs", "Scheduling and Admission Control"]
+prerequisites: ["cloud-vs-edge-inference-tradeoffs", "scheduling-and-admission-control"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 6
 ---
 
@@ -20,9 +15,8 @@ source_count: 6
 이 챕터는 "무슨 프레임워크가 제일 좋나요?"라는 질문을 "어떤 workload와 제약을 만족해야 하나요?"라는 질문으로 바꾸는 연습이다. 같은 LLM이라도 긴 프롬프트가 몰리는 클라우드 서비스, 배터리와 발열이 중요한 Windows PC, 여러 칩 벤더가 섞인 기업 배포 환경은 출발점이 다르다. 그래서 범용 플랫폼을 먼저 깔고 갈지, 특정 시나리오에 맞춰 더 깊게 최적화할지를 사례 중심으로 정리한다.
 
 ## 학습 목표
-- 제품 요구사항을 `latency`, `privacy`, `cost`, `portability`, `operations risk`로 나눠 적을 수 있다.
-- 클라우드 serving 기능과 on-device runtime 기능을 시나리오에 맞춰 연결할 수 있다.
-- 범용 런타임과 벤더별 최적화 경로 중 무엇을 먼저 택해야 하는지 설명할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 사용자가 기다리는 시간은 `TTFT`가 문제인가, 토큰 생성 속도가 문제인가?

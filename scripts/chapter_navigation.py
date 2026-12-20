@@ -13,53 +13,6 @@ TRACK_CLASSES = {
     "track:03-system-design": "design",
 }
 
-# Terms that unambiguously refer to a chapter in the surrounding graph.
-# Only terms for directly connected chapters are eligible for automatic links.
-CONCEPT_TERMS = {
-    "transformer-and-autoregressive-lm": ("autoregressive transformer", "autoregressive LM", "Transformer"),
-    "attention-heads-and-kv-representations": ("KV head", "MHA", "MQA", "GQA", "MLA"),
-    "long-context-sparse-attention": ("sparse attention", "DSA", "Lightning Indexer", "KPool"),
-    "linear-and-hybrid-attention": ("linear attention", "hybrid attention", "DeltaNet", "Kimi Linear"),
-    "moe-architecture-and-conditional-computation": ("mixture of experts", "MoE"),
-    "diffusion-llm-lineage-and-principles": ("diffusion LLM", "dLLM", "diffusion language model"),
-    "looped-transformers-and-recurrent-depth": ("looped transformer", "recurrent depth"),
-    "convergence-as-iterative-refinement": ("iterative refinement", "반복 정제", "수렴"),
-    "transformer-inference": ("Transformer inference", "Transformer 추론"),
-    "memory-bandwidth-latency": ("memory bandwidth", "메모리 대역폭", "HBM bandwidth", "Roofline"),
-    "prefill-vs-decode": ("prefill/decode", "prefill vs decode", "prefill과 decode"),
-    "llm-inference-metrics": ("TTFT", "TPOT", "goodput"),
-    "serving-stack-overview": ("serving stack", "서빙 스택"),
-    "kv-cache-and-paged-attention": ("PagedAttention", "KV cache", "KV 캐시"),
-    "continuous-batching": ("continuous batching", "연속 배칭"),
-    "prefix-caching": ("prefix caching", "prefix reuse", "prefix cache"),
-    "speculative-decoding": ("speculative decoding", "draft model"),
-    "structured-outputs-and-tool-calling": ("structured output", "tool calling", "grammar constrained decoding"),
-    "long-context-serving-and-kv-memory": ("long-context serving", "KV memory", "memory pressure"),
-    "iterative-generation-serving": ("iterative generation serving", "반복 생성 서빙"),
-    "attention-kernels-and-backends": ("FlashAttention", "FlashInfer", "FlexAttention", "attention backend"),
-    "disaggregated-prefill-decode": ("disaggregated serving", "disaggregated prefill", "prefill/decode 분리"),
-    "moe-serving-and-expert-parallelism": ("expert parallelism", "expert parallel"),
-    "scheduling-and-admission-control": ("admission control", "scheduler"),
-    "model-parallelism-tp-pp-ep": ("tensor parallelism", "pipeline parallelism", "model parallelism"),
-    "rack-scale-hardware-and-networking": ("rack-scale", "NVLink", "InfiniBand"),
-    "quantization-basics": ("quantization", "양자화"),
-    "gpu-vs-npu-mental-model": ("GPU vs NPU",),
-    "npu-architecture-basics": ("NPU architecture", "NPU 아키텍처"),
-    "npu-friendly-quantization": ("NPU quantization", "NPU 양자화"),
-    "onnx-graph-and-lowering": ("ONNX graph", "graph lowering"),
-    "runtime-and-execution-provider": ("execution provider", "execution providers", "vendor runtime", "runtime graph", "runtime 경로"),
-    "onnx-runtime-qnn": ("ONNX Runtime QNN", "QNN EP", "QNN"),
-    "windows-ml": ("Windows ML",),
-    "ryzen-ai-oga": ("Ryzen AI", "OGA"),
-    "openvino-npu": ("OpenVINO",),
-    "mlir-stablehlo-iree": ("MLIR", "StableHLO", "IREE"),
-    "vllm-tensorrt-llm-neuron-comparison": ("TensorRT-LLM", "Neuron", "vLLM"),
-    "server-npu-serving": ("server NPU", "Ascend"),
-    "benchmarking-and-observability": ("benchmarking", "benchmark", "observability", "벤치마크", "관측 가능성", "관측 도구", "관측"),
-    "profiling-debugging-and-bottlenecks": ("profiling", "프로파일링", "디버깅", "관측 도구"),
-    "cloud-vs-edge-inference-tradeoffs": ("cloud vs edge", "edge inference", "엣지 추론", "클라우드 서비스", "on-device AI"),
-}
-
 GROUP_TITLES = {
     "prerequisites": "선수 학습",
     "next": "이어지는 학습",
@@ -101,7 +54,7 @@ class ChapterNavigation:
         for group, items in self.groups.items():
             for node, label in items:
                 self.relation_labels[node["id"]] = label or GROUP_TITLES[group]
-                for term in (node["title"], *CONCEPT_TERMS.get(node["progressId"], ())):
+                for term in (node["title"], *node.get("conceptTerms", ())):
                     self.concepts.setdefault(term.casefold(), node)
         terms = sorted(self.concepts, key=len, reverse=True)
         self.term_pattern = re.compile(

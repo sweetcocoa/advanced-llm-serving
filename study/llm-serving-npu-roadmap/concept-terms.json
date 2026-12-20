@@ -1,0 +1,318 @@
+{
+  "transformer-and-autoregressive-lm": {
+    "aliases": [
+      "autoregressive transformer",
+      "autoregressive LM",
+      "Transformer"
+    ],
+    "shortTitle": "Transformer · AR LM"
+  },
+  "long-context-sparse-attention": {
+    "aliases": [
+      "sparse attention",
+      "DSA",
+      "Lightning Indexer",
+      "KPool"
+    ],
+    "shortTitle": "DSA · Indexer · KPool"
+  },
+  "attention-heads-and-kv-representations": {
+    "aliases": [
+      "KV head",
+      "MHA",
+      "MQA",
+      "GQA",
+      "MLA"
+    ],
+    "shortTitle": "MHA · MQA · GQA · MLA"
+  },
+  "linear-and-hybrid-attention": {
+    "aliases": [
+      "linear attention",
+      "hybrid attention",
+      "DeltaNet",
+      "Kimi Linear"
+    ],
+    "shortTitle": "Linear · Hybrid Attention"
+  },
+  "moe-architecture-and-conditional-computation": {
+    "aliases": [
+      "mixture of experts",
+      "MoE"
+    ],
+    "shortTitle": "MoE Architecture"
+  },
+  "diffusion-llm-lineage-and-principles": {
+    "aliases": [
+      "diffusion LLM",
+      "dLLM",
+      "diffusion language model"
+    ],
+    "shortTitle": "Diffusion LLM"
+  },
+  "looped-transformers-and-recurrent-depth": {
+    "aliases": [
+      "looped transformer",
+      "recurrent depth"
+    ],
+    "shortTitle": "Looped Transformer"
+  },
+  "convergence-as-iterative-refinement": {
+    "aliases": [
+      "iterative refinement",
+      "반복 정제",
+      "수렴"
+    ],
+    "shortTitle": "반복 정제와 수렴"
+  },
+  "iterative-model-frontier": {
+    "aliases": []
+  },
+  "transformer-inference": {
+    "aliases": [
+      "Transformer inference",
+      "Transformer 추론"
+    ]
+  },
+  "memory-bandwidth-latency": {
+    "aliases": [
+      "memory bandwidth",
+      "메모리 대역폭",
+      "HBM bandwidth",
+      "Roofline"
+    ]
+  },
+  "prefill-vs-decode": {
+    "aliases": [
+      "prefill/decode",
+      "prefill vs decode",
+      "prefill과 decode"
+    ]
+  },
+  "llm-inference-metrics": {
+    "aliases": [
+      "TTFT",
+      "TPOT",
+      "goodput"
+    ]
+  },
+  "serving-stack-overview": {
+    "aliases": [
+      "serving stack",
+      "서빙 스택"
+    ]
+  },
+  "kv-cache-and-paged-attention": {
+    "aliases": [
+      "PagedAttention",
+      "KV cache",
+      "KV 캐시"
+    ],
+    "shortTitle": "KV Cache · PagedAttention"
+  },
+  "continuous-batching": {
+    "aliases": [
+      "continuous batching",
+      "연속 배칭"
+    ]
+  },
+  "prefix-caching": {
+    "aliases": [
+      "prefix caching",
+      "prefix reuse",
+      "prefix cache"
+    ]
+  },
+  "speculative-decoding": {
+    "aliases": [
+      "speculative decoding",
+      "draft model"
+    ]
+  },
+  "structured-outputs-and-tool-calling": {
+    "aliases": [
+      "structured output",
+      "tool calling",
+      "grammar constrained decoding"
+    ]
+  },
+  "long-context-serving-and-kv-memory": {
+    "aliases": [
+      "long-context serving",
+      "KV memory",
+      "memory pressure"
+    ],
+    "shortTitle": "Long-Context Serving"
+  },
+  "iterative-generation-serving": {
+    "aliases": [
+      "iterative generation serving",
+      "반복 생성 서빙"
+    ],
+    "shortTitle": "반복 생성 서빙"
+  },
+  "attention-kernels-and-backends": {
+    "aliases": [
+      "FlashAttention",
+      "FlashInfer",
+      "FlexAttention",
+      "attention backend"
+    ],
+    "shortTitle": "FlashAttention · FlashInfer"
+  },
+  "disaggregated-prefill-decode": {
+    "aliases": [
+      "disaggregated serving",
+      "disaggregated prefill",
+      "prefill/decode 분리"
+    ]
+  },
+  "moe-serving-and-expert-parallelism": {
+    "aliases": [
+      "expert parallelism",
+      "expert parallel"
+    ]
+  },
+  "scheduling-and-admission-control": {
+    "aliases": [
+      "admission control",
+      "scheduler"
+    ]
+  },
+  "model-parallelism-tp-pp-ep": {
+    "aliases": [
+      "tensor parallelism",
+      "pipeline parallelism",
+      "model parallelism"
+    ]
+  },
+  "rack-scale-hardware-and-networking": {
+    "aliases": [
+      "rack-scale",
+      "NVLink",
+      "InfiniBand"
+    ]
+  },
+  "quantization-basics": {
+    "aliases": [
+      "quantization",
+      "양자화"
+    ]
+  },
+  "gpu-vs-npu-mental-model": {
+    "aliases": [
+      "GPU vs NPU"
+    ]
+  },
+  "npu-architecture-basics": {
+    "aliases": [
+      "NPU architecture",
+      "NPU 아키텍처"
+    ]
+  },
+  "npu-friendly-quantization": {
+    "aliases": [
+      "NPU quantization",
+      "NPU 양자화"
+    ]
+  },
+  "onnx-graph-and-lowering": {
+    "aliases": [
+      "ONNX graph",
+      "graph lowering"
+    ]
+  },
+  "runtime-and-execution-provider": {
+    "aliases": [
+      "execution provider",
+      "execution providers",
+      "vendor runtime",
+      "runtime graph",
+      "runtime 경로"
+    ]
+  },
+  "onnx-runtime-qnn": {
+    "aliases": [
+      "ONNX Runtime QNN",
+      "QNN EP",
+      "QNN"
+    ]
+  },
+  "windows-ml": {
+    "aliases": [
+      "Windows ML"
+    ]
+  },
+  "ryzen-ai-oga": {
+    "aliases": [
+      "Ryzen AI",
+      "OGA"
+    ]
+  },
+  "openvino-npu": {
+    "aliases": [
+      "OpenVINO"
+    ]
+  },
+  "mlir-stablehlo-iree": {
+    "aliases": [
+      "MLIR",
+      "StableHLO",
+      "IREE"
+    ]
+  },
+  "vllm-tensorrt-llm-neuron-comparison": {
+    "aliases": [
+      "TensorRT-LLM",
+      "Neuron",
+      "vLLM"
+    ],
+    "shortTitle": "vLLM · TensorRT · Neuron"
+  },
+  "server-npu-serving": {
+    "aliases": [
+      "server NPU",
+      "Ascend"
+    ]
+  },
+  "benchmarking-and-observability": {
+    "aliases": [
+      "benchmarking",
+      "benchmark",
+      "observability",
+      "벤치마크",
+      "관측 가능성",
+      "관측 도구",
+      "관측"
+    ]
+  },
+  "profiling-debugging-and-bottlenecks": {
+    "aliases": [
+      "profiling",
+      "프로파일링",
+      "디버깅",
+      "관측 도구"
+    ]
+  },
+  "vendor-case-studies-and-comparison": {
+    "aliases": []
+  },
+  "cloud-vs-edge-inference-tradeoffs": {
+    "aliases": [
+      "cloud vs edge",
+      "edge inference",
+      "엣지 추론",
+      "클라우드 서비스",
+      "on-device AI"
+    ]
+  },
+  "system-design-scenarios": {
+    "aliases": []
+  },
+  "2026-trend-watch": {
+    "aliases": []
+  },
+  "iterative-model-evaluation-and-adoption": {
+    "aliases": []
+  }
+}

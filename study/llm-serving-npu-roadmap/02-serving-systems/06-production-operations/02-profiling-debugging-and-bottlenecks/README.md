@@ -1,16 +1,11 @@
 ---
 title: "Profiling, Debugging, and Bottlenecks"
-module: "서빙 시스템 설계"
-chapter: "Profiling, Debugging, and Bottlenecks"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Benchmarking and Observability"]
+prerequisites: ["benchmarking-and-observability"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-03-08"
 source_count: 5
 ---
 
@@ -20,11 +15,8 @@ source_count: 5
 대시보드에는 NPU activity가 분명히 찍히는데 p95 latency는 그대로인 장면이 있다. 이 장은 그런 상황에서 utilization 수치보다 먼저 trace의 partition, host fallback, cast/QDQ, transfer 경계를 읽는 법을 다룬다 [S1][S2][S3]. 런타임이 추상화를 많이 제공할수록 사용은 쉬워지지만, 병목을 잡을 때는 어떤 구간이 host에 남았는지와 request 설정이 어떤 지연을 추가했는지를 더 직접적으로 확인해야 한다 [S4][S5].
 
 ## 학습 목표
-- ORT profiling trace에서 `NPU 사용 중`과 `실제 핵심 경로 offload`를 구분할 수 있다 [S1][S3].
-- logging/tracing을 써서 fallback 이유와 세션 성립 조건을 trace 위에 덧붙여 읽을 수 있다 [S2][S3].
-- cast, QDQ, transfer가 각각 작은 이벤트여도 boundary cost로 합쳐질 수 있음을 설명할 수 있다 [S1][S3].
-- OpenVINO benchmark 결과와 request/performance hint 해석을 분리해 layer 병목과 orchestration 병목을 따로 진단할 수 있다 [S4][S5].
-- 첫 요청 지연과 steady-state 지연을 섞지 않고 해석할 수 있다 [S4][S5].
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - trace에 NPU partition이 보이는데도 p95가 안 내려가면, 가장 먼저 어느 경계를 의심해야 할까?

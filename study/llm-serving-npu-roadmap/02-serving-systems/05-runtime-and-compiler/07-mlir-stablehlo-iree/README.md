@@ -1,16 +1,11 @@
 ---
 title: "MLIR, StableHLO, IREE"
-module: "서빙 시스템 설계"
-chapter: "MLIR, StableHLO, IREE"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["ONNX Graph and Lowering", "Runtime and Execution Provider"]
+prerequisites: ["onnx-graph-and-lowering", "runtime-and-execution-provider"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -24,11 +19,7 @@ ONNX는 모델 교환 형식과 operator ecosystem의 기준점이고 [S4], Stab
 
 ## 학습 목표
 
-- ONNX, StableHLO, MLIR, IREE가 서로 다른 층위의 답을 준다는 점을 설명할 수 있다 [S1][S2][S3][S4].
-- `ONNX import 성공`과 `lowering 준비 완료`가 다른 상태라는 점을 `R_lowering`으로 설명할 수 있다 [합성: S1,S2,S4].
-- 더 이른 decomposition이 왜 dispatch 수 증가로 이어질 수 있는지 `G_net` 관점으로 말할 수 있다 [합성: S1,S2,S3].
-- IREE를 볼 때 compiler만이 아니라 runtime artifact path까지 같이 봐야 하는 이유를 설명할 수 있다 [S2].
-- 디버깅 순서를 `입력 의미 -> dialect legality -> dispatch/artifact -> backend 세부 조정`으로 정리할 수 있다 [합성: S1,S2,S3,S4].
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 

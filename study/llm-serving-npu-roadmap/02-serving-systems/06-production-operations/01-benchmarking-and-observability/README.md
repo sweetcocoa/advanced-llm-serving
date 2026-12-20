@@ -1,16 +1,11 @@
 ---
 title: "Benchmarking and Observability"
-module: "서빙 시스템 설계"
-chapter: "Benchmarking and Observability"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["LLM Inference Metrics", "Scheduling and Admission Control"]
+prerequisites: ["llm-inference-metrics", "scheduling-and-admission-control"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 2
 ---
 
@@ -24,11 +19,7 @@ source_count: 2
 
 ## 학습 목표
 
-- benchmark scorecard와 observability dashboard가 서로 다른 질문에 답한다는 점을 설명할 수 있다.
-- 단일 평균 latency가 workload mix 변화를 가릴 수 있다는 점을 설명할 수 있다.
-- `TTFT`를 queue, prefill, first-token 단계로 분해해 병목 가설을 세울 수 있다.
-- TensorRT-LLM의 disaggregated serving 관점을 prefill/decode 분리 계측의 직접 근거와 연결할 수 있다 [S2].
-- structured output 서비스에서 `schema-valid rate` 같은 보조 지표를 별도로 두는 이유를 교수자 운영 휴리스틱 수준에서 설명할 수 있다.
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 

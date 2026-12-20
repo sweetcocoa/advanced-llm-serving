@@ -1,17 +1,12 @@
 ---
 title: "GPU vs NPU Mental Model"
-module: "서빙 시스템 설계"
-chapter: "GPU vs NPU Mental Model"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Quantization Basics", "Memory, Bandwidth, Latency"]
+prerequisites: ["quantization-basics", "memory-bandwidth-latency"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 1
   local_images: 1
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -21,11 +16,8 @@ source_count: 4
 이 챕터는 GPU와 NPU를 성능표 두 칸으로 비교하지 않고, `어떤 블록을 어느 runtime에 맡길 것인가`라는 실행 모델 문제로 다룬다. Transformer가 attention과 feed-forward 블록을 반복한다는 사실은 [S1]이 준다. Roofline은 그 블록이 계산보다 데이터 이동에 더 묶여 있을 수 있음을 보여 준다 [S2]. vLLM 문서는 serving이 커널 하나가 아니라 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락을 준다 [S3]. AWS Neuron release note는 특정 NPU runtime의 지원 범위가 버전과 기능 단위로 관리된다는 사례를 준다 [S4]. 이 네 가지를 합치면, 장치 선택의 핵심 질문은 `누가 더 센가`보다 `어디서 끊으면 handoff와 escape path가 폭발하는가`, 그리고 `언제 전력 효율이 실제 배터리·발열 이득으로 남는가`가 된다.
 
 ## 학습 목표
-- GPU와 NPU를 연산 장치 이름이 아니라 서로 다른 실행 계약으로 설명할 수 있다.
-- `[S3]가 직접 말하는 runtime 사실`과 `교수자가 거기서 끌어낸 설계 해석`을 구분할 수 있다.
-- `stable block`, `variable decode`, `unsupported-op escape path`를 기준으로 partition을 고를 수 있다.
-- sustained decode 길이, thermal budget, battery target, compile amortization, handoff 횟수, escape 확률을 함께 적어 `유연성`과 `전력 효율`을 동시에 평가할 수 있다.
-- hybrid 구성이 빨라 보이는데도 실제 latency와 총 시스템 전력이 함께 나빠지는 경계를 설명할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 Transformer 블록인데 왜 어떤 부분은 NPU 후보이고 어떤 부분은 GPU에 남겨 두는가?

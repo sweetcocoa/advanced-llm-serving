@@ -1,5 +1,5 @@
-import { initKnowledgeMap } from "./knowledge-map.js?v=20261220";
-import { initChapterNavigation, withMapContext } from "./chapter-navigation.js?v=20261220";
+import { initKnowledgeMap } from "./knowledge-map.js?v=20261220-history";
+import { initChapterNavigation, withMapContext } from "./chapter-navigation.js?v=20261220-history";
 
 const PROGRESS_STORAGE_KEY = "advanced-llm-serving:progress:v1";
 

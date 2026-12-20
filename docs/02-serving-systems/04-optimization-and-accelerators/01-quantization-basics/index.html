@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="quantization-basics" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Optimization and Accelerators</a>
         </nav>
         <h1 id="quantization-basics">Quantization Basics</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="quantization-basics">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>이미지·출처 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
@@ -65,6 +75,7 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>이번 챕터는 &quot;몇 비트가 더 작으냐&quot;보다 &quot;어떤 형식이 실제 서빙 경로를 끝까지 통과하느냐&quot;를 먼저 묻는다. 근거도 둘로 나눠서 본다. 메모리 예산과 품질 위험은 [식 1], [식 2], 그리고 양자화 오차를 시각화한 <sup class="citation-ref"><a href="#source-i1" title="Quantization error block diagram | 참고 이미지 | 이미지 근거 | 이미지 출처와 사용 맥락" aria-label="[I1] Quantization error block diagram 출처로 이동" data-citation-role="이미지 근거">[I1]<span class="citation-popover" role="tooltip"><strong>[I1] Quantization error block diagram</strong><span>이미지 근거</span><span>참고 이미지</span><em>이미지 출처와 사용 맥락</em></span></a></sup>로 설명하고, backend 호환성은 서버 엔진 문맥의 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | 서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>서버 서빙 엔진 문맥에서 양자화 경로를 설명할 때 사용</em></span></a></sup>, offload의 <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | execution provider와 offload/fallback 경로 설명" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>execution provider와 offload/fallback 경로 설명</em></span></a></sup>, compile 산출물의 <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | compile 산출물과 배포 단계 설명" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>compile 산출물과 배포 단계 설명</em></span></a></sup>, device target의 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | device target과 NPU 실행 모드 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>device target과 NPU 실행 모드 설명</em></span></a></sup>로 설명한다. 이 분리를 지키면 &quot;INT4가 더 작으니 무조건 더 좋다&quot; 같은 단정이 왜 위험한지 보인다.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> 저정밀 표현의 메모리·계산·정확도 비용과 hardware 지원 및 배포 trade-off를 다룬다.</p>
 <ul><li>INT8, INT4, FP8의 weight 메모리 예산 차이를 직접 계산할 수 있다.</li><li>INT4가 품질과 latency에서 왜 더 공격적인 선택인지 식과 실행 경로 관점으로 설명할 수 있다.</li><li>서버 GPU와 NPU 배포에서 양자화 형식을 고르는 우선순서가 왜 달라지는지 말할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>8B 모델을 10GB 남은 장치에 올려야 한다면, 어떤 형식이 수식상으로 먼저 후보가 되는가?</li><li>INT4 모델을 만들었는데 속도가 그대로라면, bit-width 외에 어떤 항목을 먼저 의심해야 하는가?</li><li>FP8을 &quot;중간값&quot;이 아니라 &quot;별도 후보군&quot;으로 봐야 하는 이유는 무엇인가?</li></ul>
@@ -208,7 +219,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

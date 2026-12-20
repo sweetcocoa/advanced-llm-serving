@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="rack-scale-hardware-and-networking" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Distributed Serving</a>
         </nav>
         <h1 id="rack-scale-hardware-and-networking">Rack-Scale Hardware and Networking</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-06-16</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-06-16">2026-06-16</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="rack-scale-hardware-and-networking">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · <code>1d98caa</code></span></div></li><li><time datetime="2026-06-16T22:36:24+09:00">2026-06-16<small>22:36 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/a36bfc2a4d2a4f74338f790bef86bfbc2f00b242" target="_blank" rel="noreferrer">Improve Korean readability and update serving roadmap ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>a36bfc2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">4개 챕터 연결</span></summary>
@@ -65,6 +75,7 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>이 챕터는 LLM serving을 <code>한 서버에서 돌아가는 엔진</code>이 아니라 <code>rack, GPU fabric, network, memory hierarchy, power/cooling</code>이 함께 만드는 시스템으로 다시 본다. 2026년 상반기의 중요한 신호는 분명하다. vLLM의 disaggregated prefilling은 prefill 인스턴스와 decode 인스턴스 사이에서 KV cache를 옮기는 구조를 공식 기능으로 다루고 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefilling (experimental) | vLLM project | 핵심 근거 | prefill/decode 인스턴스와 KV cache transfer 구조의 직접 근거" aria-label="[S1] Disaggregated Prefilling (experimental) 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefilling (experimental)</strong><span>핵심 근거</span><span>vLLM project</span><em>prefill/decode 인스턴스와 KV cache transfer 구조의 직접 근거</em></span></a></sup>, NVIDIA NIXL은 분산 inference에서 point-to-point data transfer를 별도 라이브러리 문제로 끌어올렸다 <sup class="citation-ref"><a href="#source-s2" title="Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library | NVIDIA Developer Blog | 핵심 근거 | NIXL, RDMA, point to point transfer를 KV 이동 병목과 연결" aria-label="[S2] Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Enhancing Distributed Inference Performance with the NVIDIA Inference Transfer Library</strong><span>핵심 근거</span><span>NVIDIA Developer Blog</span><em>NIXL, RDMA, point to point transfer를 KV 이동 병목과 연결</em></span></a></sup>. 동시에 GB300 NVL72 같은 rack-scale 시스템은 72개 GPU, NVLink switch, liquid cooling, rack 단위 scheduling을 전면에 둔다 <sup class="citation-ref"><a href="#source-s3" title="System Hardware &amp; Components: NVIDIA NVL72 AI Factory | NVIDIA Enterprise Reference Architecture | 핵심 근거 | GB300 NVL72 rack의 NVLink switch tray와 72 GPU L1 domain 설명" aria-label="[S3] System Hardware &amp; Components: NVIDIA NVL72 AI Factory 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] System Hardware &amp; Components: NVIDIA NVL72 AI Factory</strong><span>핵심 근거</span><span>NVIDIA Enterprise Reference Architecture</span><em>GB300 NVL72 rack의 NVLink switch tray와 72 GPU L1 domain 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="NVIDIA GB300 NVL72 | NVIDIA | 보조 근거 | liquid cooled rack scale architecture, reasoning inference, per MW 성능 맥락" aria-label="[S4] NVIDIA GB300 NVL72 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NVIDIA GB300 NVL72</strong><span>보조 근거</span><span>NVIDIA</span><em>liquid cooled rack scale architecture, reasoning inference, per MW 성능 맥락</em></span></a></sup><sup class="citation-ref"><a href="#source-s5" title="How NVIDIA Dynamo 1.0 Powers Multi Node Inference at Production Scale | NVIDIA Developer Blog | 핵심 근거 | disaggregated serving과 wide expert parallel 조합이 production scale inference 이슈로 올라온 근거" aria-label="[S5] How NVIDIA Dynamo 1.0 Powers Multi Node Inference at Production Scale 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] How NVIDIA Dynamo 1.0 Powers Multi Node Inference at Production Scale</strong><span>핵심 근거</span><span>NVIDIA Developer Blog</span><em>disaggregated serving과 wide expert parallel 조합이 production scale inference 이슈로 올라온 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Running AI Workloads on Rack Scale Supercomputers | NVIDIA Developer Blog | 핵심 근거 | topology aware scheduling, NVLink domain/partition, scheduler abstraction 보강" aria-label="[S6] Running AI Workloads on Rack Scale Supercomputers 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Running AI Workloads on Rack Scale Supercomputers</strong><span>핵심 근거</span><span>NVIDIA Developer Blog</span><em>topology aware scheduling, NVLink domain/partition, scheduler abstraction 보강</em></span></a></sup>. 따라서 LLM serving을 제대로 이해하려면 <code>어떤 커널이 빠른가</code> 옆에 <code>어떤 fabric 안에 배치됐는가</code>를 함께 물어야 한다.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> 장치 간 fabric, scale-out network, KV transfer, topology-aware 배치와 전력·냉각 제약을 다룬다.</p>
 <ul><li>scale-up fabric, scale-out network, KV transfer가 LLM serving SLO에 어떻게 연결되는지 설명할 수 있다.</li><li>prefill/decode disaggregation이 왜 네트워크와 memory ownership 문제를 만든다는 점을 말할 수 있다.</li><li>rack-scale 시스템에서 GPU 개수보다 topology-aware placement가 중요한 이유를 설명할 수 있다.</li><li>power, cooling, HBM capacity, RDMA 같은 하드웨어 조건을 <code>운영 지표</code>로 바꿔 읽을 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>같은 16 GPU 요청이라도 한 NVLink domain 안에 놓였는지, 서로 다른 rack에 흩어졌는지에 따라 왜 결과가 달라질까?</li><li>KV cache transfer가 빠르지 않으면 disaggregated prefill/decode는 어떤 방식으로 tail latency를 악화시킬까?</li><li>&quot;GPU가 남아 있다&quot;는 말과 &quot;그 요청을 넣어도 SLO가 유지된다&quot;는 말은 왜 다른가?</li></ul>
@@ -184,7 +195,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

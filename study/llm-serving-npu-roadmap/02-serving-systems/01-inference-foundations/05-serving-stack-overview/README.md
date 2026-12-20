@@ -1,16 +1,11 @@
 ---
 title: "Serving Stack Overview"
-module: "서빙 시스템 설계"
-chapter: "Serving Stack Overview"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["LLM Inference Metrics"]
+prerequisites: ["llm-inference-metrics"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,10 +15,8 @@ source_count: 4
 이 챕터는 서빙 스택을 제품 이름 목록으로 외우지 않고, 장애 티켓이 어느 계층으로 흘러가야 하는지 보여 주는 운영 지도처럼 정리한다. 2026년 기준으로 많은 팀은 위로는 OpenAI-compatible API를 요구하고, 아래로는 PagedAttention, KV cache reuse, disaggregated serving 같은 backend-specific 최적화를 검토한다. 따라서 핵심 질문은 "무엇이 더 고성능인가" 하나가 아니라 "어느 계층까지 공통화하고, 어느 계층부터 직접 책임질 것인가"다. [S1] [S2] [S3] [S4]
 
 ## 학습 목표
-- API layer, runtime, backend optimization, observability를 서로 다른 책임 계층으로 설명할 수 있다.
-- 같은 `/v1/chat/completions` 엔드포인트라도 내부 스택 선택에 따라 운영 복잡도가 달라지는 이유를 말할 수 있다.
-- TTFT 저하를 만났을 때 API, queue, prefill, backend 순서로 좁혀 가는 진단 흐름을 설명할 수 있다.
-- vLLM 계열의 범용 runtime 선택과 TensorRT-LLM 계열의 backend-specific 선택이 각각 어떤 조직에 맞는지 비교할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 클라이언트 SDK는 같은데 어떤 서비스는 첫 토큰이 빠르고 어떤 서비스는 느린 이유가 정말 모델 하나 때문일까?

@@ -1,16 +1,11 @@
 ---
 title: "OpenVINO NPU"
-module: "서빙 시스템 설계"
-chapter: "OpenVINO NPU"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Runtime and Execution Provider", "NPU Architecture Basics"]
+prerequisites: ["runtime-and-execution-provider", "npu-architecture-basics"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-12-18"
 source_count: 6
 ---
 
@@ -24,11 +19,7 @@ source_count: 6
 
 ## 학습 목표
 
-- `compile_model(..., "NPU")`, `AUTO`, `HETERO`의 차이를 설명할 수 있다 [S1].
-- 일반 OpenVINO graph 경로의 shape 제약과 GenAI NPU LLM pipeline의 dynamic prompt mode를 구분할 수 있다 [S1][S5].
-- 첫 실행 지연을 steady-state 성능과 분리해 FEIL/FIL, model caching 관점으로 해석할 수 있다 [S1].
-- supported data types와 feature support 제한이 왜 CPU/GPU 대안을 다시 열어 두게 만드는지 설명할 수 있다 [S1].
-- OpenVINO NPU, Intel NPU Acceleration Library, Windows ML이 서로 다른 제어면이라는 점을 구분할 수 있다 [S1][S2][S4].
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 

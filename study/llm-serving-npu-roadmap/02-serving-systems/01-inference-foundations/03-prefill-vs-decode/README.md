@@ -1,16 +1,11 @@
 ---
 title: "Prefill vs Decode"
-module: "서빙 시스템 설계"
-chapter: "Prefill vs Decode"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Transformer Inference", "Memory, Bandwidth, Latency"]
+prerequisites: ["transformer-inference", "memory-bandwidth-latency"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,10 +15,8 @@ source_count: 4
 이번 챕터는 "모델이 응답한다"를 두 조각으로 잘라 보는 수업이다. 사용자가 보낸 입력 전체를 읽어 상태를 만드는 구간이 `prefill`, 그 상태를 바탕으로 다음 토큰을 한 개씩 이어 붙이는 반복 구간이 `decode`다. 둘을 분리해서 보면 왜 어떤 서비스는 첫 글자가 늦고, 어떤 서비스는 시작은 빠른데 길게 생성할수록 답답해지는지 설명할 수 있다. vLLM 계열 자료는 serving 효율을 메모리 관리와 스케줄링 관점에서 다루고 [S1][S2], NVIDIA TensorRT-LLM 자료는 KV cache 재사용과 분리형 serving이 이 문제를 어떻게 운영 설계로 연결하는지 보여 준다 [S3][S4].
 
 ## 학습 목표
-- 한 요청을 `prefill`과 `decode`라는 두 workload로 나눠 설명할 수 있다.
-- 긴 입력 중심 서비스와 긴 출력 중심 서비스가 서로 다른 병목을 가진다는 점을 구분할 수 있다.
-- `TTFT`, 토큰당 생성 지연, prefix 재사용 가능성을 같이 보며 진단 순서를 세울 수 있다.
-- 단일 serving 풀과 분리형 serving 중 무엇이 더 자연스러운지 workload 기준으로 말할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 10,000토큰짜리 문서를 읽고 50토큰만 답하는 챗봇이 느리다면, 가장 먼저 줄여야 할 것은 무엇일까?

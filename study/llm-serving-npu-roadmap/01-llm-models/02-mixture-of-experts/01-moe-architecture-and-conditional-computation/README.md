@@ -1,16 +1,11 @@
 ---
 title: "MoE Architecture and Conditional Computation"
-module: "LLM 모델 이론"
-chapter: "MoE Architecture and Conditional Computation"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-45 min"
-prerequisites: ["Transformer 모델 구조", "Feed-Forward Network"]
+prerequisites: ["transformer-and-autoregressive-lm"]
 visuals:
   formulas: 4
   mermaid: 1
   local_images: 0
-updated_at: "2026-12-18"
 source_count: 5
 ---
 
@@ -22,13 +17,8 @@ Dense Transformer의 FFN은 모든 token에 같은 파라미터를 적용한다.
 이 장에서는 MoE를 분산 통신 기법이 아니라 모델 architecture로 읽는다. 총 파라미터와 활성 파라미터, router의 top-k 선택, capacity와 load-balancing objective를 차례로 살펴본다. 마지막에는 모델이 serving runtime에 넘겨야 할 contract를 명시한다. 실제 dispatch, all-to-all, placement와 EPLB는 `MoE Serving and Expert Parallelism` 장의 주제다.
 
 ## 학습 목표
-- Dense FFN과 sparse MoE layer의 차이를 conditional computation 관점에서 설명할 수 있다.
-- 총 파라미터 수와 token당 활성 파라미터 수를 구분할 수 있다.
-- Router score, top-k gating, weighted combine의 forward path를 설명할 수 있다.
-- Expert capacity와 overflow semantics가 모델 동작을 어떻게 바꾸는지 말할 수 있다.
-- Load-balancing objective가 필요한 이유와 한계를 설명할 수 있다.
-- GShard top-2와 Switch Transformer top-1을 구조적 trade-off로 비교할 수 있다.
-- Runtime이 알아야 할 serving contract를 작성할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 파라미터가 열 배 많은 모델이 token당 계산량은 비슷할 수 있는가?

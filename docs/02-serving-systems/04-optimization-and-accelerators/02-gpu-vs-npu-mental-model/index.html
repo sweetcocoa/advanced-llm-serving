@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="gpu-vs-npu-mental-model" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Optimization and Accelerators</a>
         </nav>
         <h1 id="gpu-vs-npu-mental-model">GPU vs NPU Mental Model</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="gpu-vs-npu-mental-model">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">3건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">4개 챕터 연결</span></summary>
@@ -65,7 +75,8 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>이 챕터는 GPU와 NPU를 성능표 두 칸으로 비교하지 않고, <code>어떤 블록을 어느 runtime에 맡길 것인가</code>라는 실행 모델 문제로 다룬다. Transformer가 attention과 feed-forward 블록을 반복한다는 사실은 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Google Research / arXiv | 핵심 근거 | Transformer의 반복 블록 구조와 autoregressive 생성 경로의 기본 배경" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>Transformer의 반복 블록 구조와 autoregressive 생성 경로의 기본 배경</em></span></a></sup>이 준다. <a class="concept-link serving" href="../../../02-serving-systems/01-inference-foundations/02-memory-bandwidth-latency/" data-chapter-link data-concept-title="Memory, Bandwidth, Latency" data-concept-summary="이 챕터는 Transformer 입문을 반복하지 않고, 왜 FLOPs를 줄였는데도 latency가 그대로인가 를 판단하는 틀을 만든다. Self attention은 모델의 기본 구조를 설명해 주지만, 실제 지연은 종종 얼마나 계산했는가 보다 토큰 하나를 만들기 위해 몇 바이트를 읽고 썼는가 에 더 민감하다. 그래서…" data-concept-relation="선수 학습">Roofline</a>은 그 블록이 계산보다 데이터 이동에 더 묶여 있을 수 있음을 보여 준다 <sup class="citation-ref"><a href="#source-s2" title="Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 보조 근거 | arithmetic intensity, bandwidth ceiling, 경계 비용 해석의 보조 기준" aria-label="[S2] Roofline: an insightful visual performance model for multicore architectures 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Roofline: an insightful visual performance model for multicore architectures</strong><span>보조 근거</span><span>Communications of the ACM</span><em>arithmetic intensity, bandwidth ceiling, 경계 비용 해석의 보조 기준</em></span></a></sup>. vLLM 문서는 serving이 커널 하나가 아니라 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락을 준다 <sup class="citation-ref"><a href="#source-s3" title="vLLM Documentation | vLLM project | 보조 근거 | serving이 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락" aria-label="[S3] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>serving이 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락</em></span></a></sup>. AWS Neuron release note는 특정 NPU runtime의 지원 범위가 버전과 기능 단위로 관리된다는 사례를 준다 <sup class="citation-ref"><a href="#source-s4" title="AWS Neuron release notes 2.26.0 | AWS Neuron | 최신성 근거 | 특정 NPU runtime의 지원 범위와 제약이 버전 기준으로 관리된다는 사례" aria-label="[S4] AWS Neuron release notes 2.26.0 출처로 이동" data-citation-role="최신성 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] AWS Neuron release notes 2.26.0</strong><span>최신성 근거</span><span>AWS Neuron</span><em>특정 NPU runtime의 지원 범위와 제약이 버전 기준으로 관리된다는 사례</em></span></a></sup>. 이 네 가지를 합치면, 장치 선택의 핵심 질문은 <code>누가 더 센가</code>보다 <code>어디서 끊으면 handoff와 escape path가 폭발하는가</code>, 그리고 <code>언제 전력 효율이 실제 배터리·발열 이득으로 남는가</code>가 된다.</p>
 <h2 id="학습-목표">학습 목표</h2>
-<ul><li>GPU와 NPU를 연산 장치 이름이 아니라 서로 다른 실행 계약으로 설명할 수 있다.</li><li><code><sup class="citation-ref"><a href="#source-s3" title="vLLM Documentation | vLLM project | 보조 근거 | serving이 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락" aria-label="[S3] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>serving이 scheduler, batching, KV cache를 포함한 runtime 문제라는 맥락</em></span></a></sup>가 직접 말하는 runtime 사실</code>과 <code>교수자가 거기서 끌어낸 설계 해석</code>을 구분할 수 있다.</li><li><code>stable block</code>, <code>variable decode</code>, <code>unsupported-op escape path</code>를 기준으로 partition을 고를 수 있다.</li><li>sustained decode 길이, thermal budget, battery target, compile amortization, handoff 횟수, escape 확률을 함께 적어 <code>유연성</code>과 <code>전력 효율</code>을 동시에 평가할 수 있다.</li><li>hybrid 구성이 빨라 보이는데도 실제 latency와 총 시스템 전력이 함께 나빠지는 경계를 설명할 수 있다.</li></ul>
+<p><strong>학습 범위</strong> GPU와 NPU의 실행 계약, shape 및 partition 안정성, escape 경로와 전력·지연 비용을 다룬다.</p>
+<ul><li>GPU와 NPU를 연산 장치 이름이 아니라 서로 다른 실행 계약으로 설명할 수 있다.</li><li>공식 문서가 직접 말하는 runtime 사실과 설계 해석을 구분할 수 있다.</li><li><code>stable block</code>, <code>variable decode</code>, <code>unsupported-op escape path</code>를 기준으로 partition을 고를 수 있다.</li><li>sustained decode 길이, thermal budget, battery target, compile amortization, handoff 횟수, escape 확률을 함께 적어 <code>유연성</code>과 <code>전력 효율</code>을 동시에 평가할 수 있다.</li><li>hybrid 구성이 빨라 보이는데도 실제 latency와 총 시스템 전력이 함께 나빠지는 경계를 설명할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>같은 Transformer 블록인데 왜 어떤 부분은 NPU 후보이고 어떤 부분은 GPU에 남겨 두는가?</li><li><code>NPU가 있으니 저전력으로 끝내자</code>라는 말은 어느 지점부터 위험해지는가?</li><li>hybrid가 실패하는 가장 흔한 이유는 장치 성능 부족일까, 아니면 partition 경계일까?</li></ul>
 <h2 id="강의-스크립트">강의 스크립트</h2>
@@ -224,7 +235,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

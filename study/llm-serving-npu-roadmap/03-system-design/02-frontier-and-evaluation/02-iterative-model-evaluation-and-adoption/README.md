@@ -1,16 +1,11 @@
 ---
 title: "반복 생성 모델의 평가와 도입 판단"
-module: "종합 시스템 설계"
-chapter: "반복 생성 모델의 평가와 도입 판단"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "45-60 min"
-prerequisites: ["반복 생성 모델의 2026 Frontier", "반복 생성 모델의 서빙과 런타임"]
+prerequisites: ["iterative-model-frontier", "iterative-generation-serving"]
 visuals:
   formulas: 3
   mermaid: 3
   external_images: 0
-updated_at: "2026-12-18"
 source_count: 15
 ---
 
@@ -22,12 +17,8 @@ source_count: 15
 반복 생성 모델은 최종 문자열만 비교해서는 실패 원인을 찾기 어렵다. Diffusion sampler는 token을 확정하거나 되돌리는 trajectory를 가지며 [S2][S3][S4], adaptive-depth model은 입력과 token마다 다른 loop trajectory를 가진다 [S5][S6]. 따라서 모델 품질, 계산량, trajectory, runtime utilization을 함께 기록해야 한다. 이 계측을 갖춘 뒤에야 연구 checkpoint, custom runtime, production engine 가운데 어느 수준까지 채택할지 판단할 수 있다.
 
 ## 학습 목표
-- 논문의 주장을 objective, architecture, sampler/exit, runtime으로 분류할 수 있다.
-- AR, diffusion, recurrent-depth 모델을 비교하는 공정한 benchmark matrix를 설계할 수 있다.
-- Commitment, rollback, halting을 재현할 trajectory log schema를 정의할 수 있다.
-- 품질, 계산량, latency SLO를 하나의 채택 기준으로 결합할 수 있다.
-- 이론적 compute 절감과 실제 serving speedup을 구분할 수 있다.
-- 연구 결과의 evidence level에 맞춰 도입·파일럿·보류 결정을 내릴 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 8배 높은 tokens/s와 2점 낮은 정확도를 하나의 speedup으로 보고해도 되는가?

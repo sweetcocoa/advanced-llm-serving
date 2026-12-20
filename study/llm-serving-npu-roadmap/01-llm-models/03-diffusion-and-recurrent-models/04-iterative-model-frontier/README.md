@@ -1,16 +1,11 @@
 ---
 title: "반복 생성 모델의 2026 Frontier"
-module: "LLM 모델 이론"
-chapter: "반복 생성 모델의 2026 Frontier"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "45-60 min"
-prerequisites: ["Diffusion LLM 계보와 원리", "Looped Transformer와 recurrent depth", "반복 정제와 수렴"]
+prerequisites: ["diffusion-llm-lineage-and-principles", "looped-transformers-and-recurrent-depth", "convergence-as-iterative-refinement"]
 visuals:
   formulas: 1
   mermaid: 2
   external_images: 0
-updated_at: "2026-12-18"
 source_count: 17
 ---
 
@@ -22,12 +17,8 @@ source_count: 17
 핵심 변화는 반복 횟수 자체보다 반복의 역할이 세분되었다는 데 있다. Diffusion 쪽에서는 corruption state와 길이 변화, 적은 step에서의 일관성, token 확정 순서가 별도 연구 문제가 됐다 [S1][S2][S3][S4][S5]. Looped model 쪽에서는 여러 깊이에서 쓸 수 있는 trajectory, latent reasoning supervision, halting readout, fixed-point 안정성이 분리됐다 [S6][S7][S8][S9][S10]. LoopMDM은 이 두 흐름을 하나의 architecture 안에 넣어 denoising step과 recurrent depth를 독립적인 계산축으로 만들었다 [S11].
 
 ## 학습 목표
-- Diffusion frontier를 objective, state space, sampler policy 문제로 나눌 수 있다.
-- Commitment order가 denoiser와 별개의 모델·추론 설계 문제인 이유를 설명할 수 있다.
-- Looped model의 elastic depth, adaptive exit, fixed-point 안정성을 구분할 수 있다.
-- 반복 횟수 증가가 항상 품질 향상으로 이어지지 않는 이유를 설명할 수 있다.
-- LoopMDM에서 denoising step과 recurrent depth가 동일하지 않은 두 계산축임을 설명할 수 있다.
-- 2026년 scale-up 결과가 무엇을 입증했고 무엇을 아직 입증하지 못했는지 말할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - `[MASK]`를 없애면 diffusion language model의 본질도 사라지는가?
@@ -140,22 +131,7 @@ flowchart LR
 
 ### Part 8. 2026년 11~12월: 반복 예산의 효율을 높이는 네 방향
 
-**학습자:** 이제 반복 횟수를 더 늘리는 것보다, 반복 한 번의 의미를 바꾸는 연구가 중요해 보이는데요.
-
-**교수자:** 최근 연구를 읽을 때는 다음 네 가지 질문을 나눠 보면 좋습니다.
-
-| 질문 | 최근 제안 | 증거의 범위 |
-| --- | --- | --- |
-| 확정하기 전에 무엇을 더 계산할까? | dLoop [S14]: 같은 부분 마스킹 sequence에서 공유 중간층을 반복 | 수학·코딩 과제에서 loop 비용을 보정한 생성 효율과 정확도 |
-| 깊은 계산의 이득을 얕은 계산에도 옮길까? | Preference write-back [S15]: 여러 loop로 만든 continuation을 이용해 공유 block을 한 번 실행하는 학습으로 전달 | OLMo-2-1B를 retrofit한 실험이며 모든 학습 조건에서의 우위는 아님 |
-| 반복 상태가 급격하게 변하지 않게 할까? | RLT [S16]: 현재 state와 prediction을 보간하는 feedback | 조건부 이론적 bound와 연구 모델에서의 norm, perplexity, perturbation 평가 |
-| 이전 토큰의 반복 표현을 얼마나 저장할까? | Looped CED [S17]: global KV를 만드는 encoder 반복과 마지막 round KV 공유 | 작은 모델의 품질 검증과 대형 모델 설정의 별도 serving 평가 |
-
-**학습자:** dLoop에서 step이 줄고, Looped CED에서 캐시가 작아졌다면 서로 같은 성능 개선인가요?
-
-**교수자:** dLoop는 token commitment 이전에 latent를 정제해 바깥 denoising step을 줄이는 방향입니다. Looped CED는 깊이를 늘리면서 과거 토큰에 대해 보존할 KV의 수를 줄이는 방향입니다. Write-back은 더 깊은 계산에서 얻은 신호를 학습으로 되돌리는 것이고, RLT는 반복 전이를 안정화하는 것입니다. 어느 방법도 반복 수 증가, state 안정성, 정확도, 처리량 사이에 보편적인 등식을 만들지는 않습니다.
-
-12월 18일 기준으로 이 논문들은 새로운 설계의 실험적 근거입니다. 동일한 training FLOPs, 출력 품질 기준, 실제 지연·메모리 조건을 맞추기 전에는 서로의 수치로 순위를 내리지 않습니다.
+[기술 업데이트에서 읽기](./updates.md#part-8-2026년-1112월-반복-예산의-효율을-높이는-네-방향)
 
 ## 자주 헷갈리는 포인트
 - Masked diffusion은 diffusion LLM의 대표 구현이지 유일한 상태 공간이 아니다.

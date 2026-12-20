@@ -1,16 +1,11 @@
 ---
 title: "Speculative Decoding"
-module: "서빙 시스템 설계"
-chapter: "Speculative Decoding"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Continuous Batching", "Transformer Inference"]
+prerequisites: ["continuous-batching", "transformer-inference"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-12-18"
 source_count: 8
 ---
 
@@ -24,10 +19,8 @@ source_count: 8
 **교수자:** 12월 3일 DStreamer 논문은 target KV를 공유하는 단일 pass diffusion adapter를 제안합니다. AR verification을 유지하므로 text dLLM endpoint와 구분해야 합니다. 별도 draft KV의 절감과 높은 concurrency에서의 acceptance를 분석한 연구이며, 엔진 기본 기능이나 일반적인 처리량 보장으로 읽지 않습니다. [S8]
 
 ## 학습 목표
-- speculative decoding이 `draft 제안 -> target 검증 -> 승인/rollback` 흐름으로 decode latency를 줄이는 원리를 설명할 수 있다.
-- 승인율, draft 비용, rollback 길이가 속도 이득을 어떻게 바꾸는지 수식으로 설명할 수 있다.
-- free-form 생성, structured output, tool calling처럼 출력 제약이 다른 경로에서 speculative decoding의 우선순위를 구분할 수 있다.
-- 속도 향상이 안 나올 때 `decode 병목 여부 -> 승인율 -> draft 비용 -> 스케줄링` 순서로 점검할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 출력이 40토큰밖에 안 되는 JSON 응답에도 speculative decoding을 켜는 것이 항상 이득일까?

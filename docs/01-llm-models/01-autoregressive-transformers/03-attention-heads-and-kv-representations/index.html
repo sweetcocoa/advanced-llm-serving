@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="attention-heads-and-kv-representations" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Autoregressive Transformer</a>
         </nav>
         <h1 id="어텐션-헤드와-kv-표현-mha-mqa-gqa-mla">어텐션 헤드와 KV 표현: MHA, MQA, GQA, MLA</h1>
-        <div class="chapter-hero-meta"><span>45-60 min</span><span>업데이트 2026-12-18</span></div>
+        <div class="chapter-hero-meta">
+          <span>45-60 min</span>
+          <span>내용 기준일 <time datetime="2026-12-18">2026-12-18</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="attention-heads-and-kv-representations">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-12-18T12:46:42+09:00">2026-12-18<small>12:46 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e1f12450c7c196da2bbbe49c148fa12a5264f363" target="_blank" rel="noreferrer">Redesign learning site as an interactive knowledge atlas ↗</a></strong><span>본문 · <code>e1f1245</code></span></div></li><li><time datetime="2026-11-23T14:36:14+09:00">2026-11-23<small>14:36 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/a22529d6392f094308f47d5ac829334c0d3c6f49" target="_blank" rel="noreferrer">Expand attention heads and KV representations chapter ↗</a></strong><span>본문 · 복습 문제 · <code>a22529d</code></span></div></li><li><time datetime="2026-11-20T17:10:35+09:00">2026-11-20<small>17:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/cfba4e3ed7a5574ac881e25da198f8a53e5881ed" target="_blank" rel="noreferrer">Expand model and serving attention coverage ↗</a></strong><span>본문 · 복습 문제 · <code>cfba4e3</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">4개 챕터 연결</span></summary>
@@ -65,6 +75,7 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>체크포인트에 query head가 32개라고 쓰여 있다. 이 숫자만으로는 토큰 하나를 추가할 때 <a class="concept-link serving" href="../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/" data-chapter-link data-concept-title="KV Cache and PagedAttention" data-concept-summary="이번 챕터는 &quot;왜 서빙 엔진이 KV cache를 붙잡고 사는가&quot;를 메모리 관점에서 해부하는 수업이다. decode 단계에서 과거 토큰의 key/value를 다시 계산하지 않기 위해 KV cache가 필요하고, 그 cache가 커질수록 이번에는 메모리 낭비와 fragmentation이 새 병목으로 등장한다.…" data-concept-relation="KV 표현 → 캐시 용량">KV cache</a>가 얼마나 커지는지 계산할 수 없다. MHA, MQA, GQA는 <strong>몇 개의 query head가 K와 V를 공유할지</strong>를 정한다. MLA는 이후 계산에 쓸 K와 V 정보를 <strong>어떤 표현으로 저장할지</strong> 바꾼다. <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need §3.2.2 | Vaswani et al. | 핵심 근거 | MHA의 독립적인 projection과 head 출력" aria-label="[S1] Attention Is All You Need §3.2.2 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need §3.2.2</strong><span>핵심 근거</span><span>Vaswani et al.</span><em>MHA의 독립적인 projection과 head 출력</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Fast Transformer Decoding | Shazeer | 핵심 근거 | MQA의 K/V 공유와 decode 메모리 대역폭" aria-label="[S2] Fast Transformer Decoding 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Fast Transformer Decoding</strong><span>핵심 근거</span><span>Shazeer</span><em>MQA의 K/V 공유와 decode 메모리 대역폭</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="GQA §2 | Ainslie et al. | 핵심 근거 | 그룹별 K/V 공유와 MHA 체크포인트 변환 절차" aria-label="[S3] GQA §2 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] GQA §2</strong><span>핵심 근거</span><span>Ainslie et al.</span><em>그룹별 K/V 공유와 MHA 체크포인트 변환 절차</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="DeepSeek V2 §2.1, §3.1.2 | DeepSeek AI | 핵심 근거 | MLA 공동 KV 압축, decoupled RoPE, projection 흡수와 실제 모델 차원" aria-label="[S4] DeepSeek V2 §2.1, §3.1.2 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] DeepSeek V2 §2.1, §3.1.2</strong><span>핵심 근거</span><span>DeepSeek AI</span><em>MLA 공동 KV 압축, decoupled RoPE, projection 흡수와 실제 모델 차원</em></span></a></sup></p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> Query와 KV head 그룹 구성 및 KV 표현 방식이 attention 수학, 요청당 논리적 캐시 크기와 실행 비용에 미치는 영향을 다룬다.</p>
 <ul><li>배치, 시퀀스 길이, head 개수, head 차원으로 Q·K·V의 모양을 적고, prefill과 decode에서 각각 어떤 축이 달라지는지 추적한다.</li><li>MHA·MQA·GQA의 head 배정과 KV cache 크기를 직접 계산하고, head를 공유해도 query마다 읽은 결과가 달라지는 이유를 설명한다.</li><li>MLA에서 latent와 위치용 key를 캐시하는 이유를 projection 이동과 RoPE의 위치 의존성으로 설명한다.</li><li>체크포인트의 논리적 캐시 크기와 런타임에서 관찰한 메모리·지연을 구분해 해석한다.</li></ul>
 <h2 id="한-토큰에서-여러-헤드가-나오는-과정">한 토큰에서 여러 헤드가 나오는 과정</h2>
 <p><strong>학습자:</strong> head가 32개라면 입력 문장을 32조각으로 나눠서 각각 읽는 건가요?</p>
@@ -172,7 +183,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

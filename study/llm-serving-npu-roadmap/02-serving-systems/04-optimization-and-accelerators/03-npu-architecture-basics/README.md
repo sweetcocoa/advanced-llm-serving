@@ -1,16 +1,11 @@
 ---
 title: "NPU Architecture Basics"
-module: "서빙 시스템 설계"
-chapter: "NPU Architecture Basics"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["GPU vs NPU Mental Model"]
+prerequisites: ["gpu-vs-npu-mental-model"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,10 +15,8 @@ source_count: 4
 이번 장은 NPU를 스펙표로 외우기보다, runtime 문서가 직접 말하는 offload/target/cache 사실과 그 위에 얹는 수업용 해석을 분리해서 읽는 연습에 가깝다. [S2]와 [S4]는 NPU offload, device target, compile/cache 경로를 설명하는 runtime 문서이고, [S3]는 같은 모델도 target runtime과 device에 맞춰 별도 artifact로 굳어질 수 있음을 보여 준다. 그 사실 위에서 이 장은 `온칩에 얼마나 오래 머무는가`, `데이터를 다시 채우는 리듬이 얼마나 일정한가`, `여러 연산을 한 세그먼트로 오래 붙들 수 있는가`를 수업용 해석 프레임으로 쓴다 [합성] [S2] [S3] [S4].
 
 ## 학습 목표
-- SRAM, DMA, fusion을 따로 외우지 않고 `on-chip residency`라는 한 장면으로 묶어 설명한다.
-- [S2], [S3], [S4]를 근거로 `특화 효율과 범용성`의 선택 기준을 말할 수 있다.
-- GPU와 NPU를 단순 속도 비교가 아니라 execution model 차이로 구분한다.
-- 고정 shape와 긴 resident path가 있는 워크로드, 반대로 reshape·cache·host 왕복이 많은 워크로드를 가려낸다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - NPU 문서에서 제일 먼저 봐야 하는 것은 TOPS일까, 아니면 한 번 들어간 세그먼트가 얼마나 오래 유지되는지일까?

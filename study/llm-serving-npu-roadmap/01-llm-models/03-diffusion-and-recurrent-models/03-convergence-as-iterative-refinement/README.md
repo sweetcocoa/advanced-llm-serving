@@ -1,16 +1,11 @@
 ---
 title: "수렴으로 보는 반복 정제: Diffusion LLM과 Recurrent-Depth Transformer"
-module: "LLM 모델 이론"
-chapter: "수렴으로 보는 반복 정제"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "45-60 min"
-prerequisites: ["Diffusion LLM의 계보와 생성 원리", "Looped Transformer와 Recurrent Depth"]
+prerequisites: ["diffusion-llm-lineage-and-principles", "looped-transformers-and-recurrent-depth"]
 visuals:
   formulas: 7
   mermaid: 3
   external_images: 0
-updated_at: "2026-12-18"
 source_count: 11
 ---
 
@@ -24,12 +19,8 @@ Diffusion LLM과 looped/recurrent-depth Transformer는 서로 다른 계보에�
 이 챕터의 목표는 두 계열을 억지로 동일시하는 것이 아니다. 공통 상태 전이식이 무엇을 설명하고 무엇을 숨기는지, `denoising-step x recurrent-depth`의 2차원 계산 공간이 왜 생기는지, 수렴과 종료를 serving system이 어떤 계약으로 바꿔야 하는지를 정확히 구분한다. batching, cache layout, scheduler 구현은 챕터 04에서 자세히 다루고 여기서는 모델과 sampler가 serving에 요구하는 조건까지만 도출한다.
 
 ## 학습 목표
-- Diffusion LLM과 recurrent-depth Transformer를 공통 상태 전이식으로 표현할 수 있다.
-- 공통 식의 `상태`, `조건`, `시간`, `종료 조건`이 두 계열에서 어떻게 다른지 설명할 수 있다.
-- 2510.14961의 diffusion-forcing sampler가 recurrent-depth decoding을 대각선 wavefront로 병렬화하는 원리를 설명할 수 있다.
-- LoopMDM과 R-MDM이 diffusion step 내부에 recurrence를 넣는 방식과 실험 범위의 차이를 구분할 수 있다.
-- denoising step과 recurrent depth를 독립적인 test-time compute 축으로 보고 예산을 배분할 수 있다.
-- 수렴 판정, token freeze, mutable state, KV sharing이 기존 AR serving 계약을 어떻게 바꾸는지 설명할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 함수를 여러 번 호출한다는 사실만으로 그 모델을 diffusion model이라고 부를 수 있는가?

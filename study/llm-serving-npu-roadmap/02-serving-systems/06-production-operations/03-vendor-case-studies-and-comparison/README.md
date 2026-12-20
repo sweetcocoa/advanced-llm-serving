@@ -1,16 +1,11 @@
 ---
 title: "Vendor Case Studies and Comparison"
-module: "서빙 시스템 설계"
-chapter: "Vendor Case Studies and Comparison"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Profiling, Debugging, and Bottlenecks", "vLLM, TensorRT-LLM, Neuron 비교"]
+prerequisites: ["profiling-debugging-and-bottlenecks", "vllm-tensorrt-llm-neuron-comparison"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-03-08"
 source_count: 18
 ---
 
@@ -22,10 +17,8 @@ source_count: 18
 이번 장에서는 Qualcomm, AMD, Intel, Apple, Windows ML, Google TPU, Hailo, Tenstorrent를 한 줄 소개로 끝내지 않는다. 각 벤더를 `공통 계층 / 벤더 특화 계층 / 실제 배포 사례 / 실패하기 쉬운 지점`으로 나눠 읽으면서, 왜 어떤 팀은 compile log부터 보고 어떤 팀은 version table이나 topology부터 확인하는지 연결해서 정리한다. [S2] [S5] [S7] [S9] [S11] [S12] [S14] [S17]
 
 ## 학습 목표
-- Qualcomm, AMD, Intel, Apple, Windows ML, Google TPU, Hailo, Tenstorrent를 같은 비교축으로 다시 정리할 수 있다.
-- 공통 모델 계층이 끝나는 지점과 vendor-specific compile/runtime artifact가 시작되는 지점을 설명할 수 있다.
-- Windows ML의 ORT 버전 결합, TPU topology 가정, 벤더 간 artifact 재사용 오해 같은 실패 모드를 비교 관점에서 설명할 수 있다.
-- 새 벤더 문서를 읽을 때도 `first action -> next object -> observability hook` 순서로 해석할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 모델을 내보냈는데도 Qualcomm의 precompiled package, Intel의 compiled model, Tenstorrent의 TT-MLIR artifact는 왜 서로 교환되지 않을까?

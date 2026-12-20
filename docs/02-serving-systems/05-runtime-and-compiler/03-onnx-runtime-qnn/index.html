@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="onnx-runtime-qnn" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Runtime and Compiler</a>
         </nav>
         <h1 id="onnx-runtime-qnn">ONNX Runtime QNN</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="onnx-runtime-qnn">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">5건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:23:40+09:00">2026-06-18<small>17:23 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/9cca62578f0e07eb751faee9d8248f3543475e5d" target="_blank" rel="noreferrer">Add citation context popovers ↗</a></strong><span>본문 · <code>9cca625</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · 이미지·출처 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>Snapdragon PC에서 <code>QNNExecutionProvider</code> 로그는 분명 보이는데, 첫 실행은 무겁고 반복 실행도 기대만큼 줄지 않는 경우가 있다. 이 챕터는 바로 그 장면을 읽는 법을 다룬다. QNN EP는 ONNX Runtime 안에서 ONNX graph의 일부를 Qualcomm QNN backend로 넘기는 <a class="concept-link serving" href="../../../02-serving-systems/05-runtime-and-compiler/02-runtime-and-execution-provider/" data-chapter-link data-concept-title="Runtime and Execution Provider" data-concept-summary="이 챕터의 첫 질문은 세션 생성 시 runtime이 무엇을 확인하고, 이미 있는 artifact를 import할지 새로 compile할지를 어떻게 가르는가 이다. ONNX는 runtime이 읽기 시작하는 공통 입력으로 graph, operator, opset import를 제공하고, QNN Execution…" data-concept-relation="선수 학습">execution provider</a>다. 그래서 관심사는 &quot;NPU를 썼다&quot;가 아니라 &quot;어떤 subgraph가 QNN으로 갔고, 어떤 경계에서 CPU fallback과 복사가 남았는가&quot;가 된다. <sup class="citation-ref"><a href="#source-s1" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준" aria-label="[S1] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준</em></span></a></sup></p>
 <p>또 하나의 실무 질문은 portability다. QNN 친화적으로 모델을 손보면 Qualcomm 경로는 좋아질 수 있지만, 같은 ONNX 모델을 Windows ML, Ryzen AI, OpenVINO 같은 다른 창구에서도 유지해야 하는 팀에는 비용이 된다. 이 챕터의 tradeoff가 <code>표준 API와 vendor 최적화</code>인 이유가 여기에 있다. <sup class="citation-ref"><a href="#source-s1" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준" aria-label="[S1] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN 기반 NPU offload, execution provider 구조, partition과 context 관련 판단의 기준</em></span></a></sup> <sup class="citation-ref"><a href="#source-s2" title="Windows ML overview | Microsoft Learn | 보조 근거 | Windows on device inference와 OS 통합 관점 비교" aria-label="[S2] Windows ML overview 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Windows ML overview</strong><span>보조 근거</span><span>Microsoft Learn</span><em>Windows on device inference와 OS 통합 관점 비교</em></span></a></sup> <sup class="citation-ref"><a href="#source-s3" title="Hybrid On Device GenAI workflow | AMD Ryzen AI docs | 보조 근거 | AMD hybrid workflow와의 선택 질문 비교" aria-label="[S3] Hybrid On Device GenAI workflow 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Hybrid On Device GenAI workflow</strong><span>보조 근거</span><span>AMD Ryzen AI docs</span><em>AMD hybrid workflow와의 선택 질문 비교</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 보조 근거 | Intel NPU target 경로와의 선택 질문 비교" aria-label="[S4] NPU device 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>보조 근거</span><span>OpenVINO</span><em>Intel NPU target 경로와의 선택 질문 비교</em></span></a></sup></p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> ONNX Runtime QNN EP의 graph partition, context 준비, 실제 장치 실행과 fallback 진단을 다룬다.</p>
 <ul><li>QNN EP가 ONNX Runtime session 안에서 graph를 QNN subgraph와 비QNN 구간으로 나누는 구조를 설명한다.</li><li>Snapdragon PC에서 subgraph fragmentation이 왜 latency를 망칠 수 있는지 진단 순서로 설명한다.</li><li>init/context 준비 비용과 steady-state 실행 시간을 분리해 읽는다.</li><li>QNN-friendly 모델 수정이 portability와 충돌하는 지점을 비교 스택과 함께 설명한다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>로그에 NPU 사용이 찍혔는데 latency가 줄지 않았다면, 가장 먼저 볼 숫자는 무엇인가?</li><li>첫 실행만 느린가, 반복 호출도 느린가? 이 둘을 분리하지 않으면 어떤 오판이 생길까?</li><li>Qualcomm NPU를 직접 겨냥하려는 것인지, Windows 배포 창구를 우선하려는 것인지 지금 팀의 목표가 분명한가?</li></ul>
@@ -221,7 +232,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

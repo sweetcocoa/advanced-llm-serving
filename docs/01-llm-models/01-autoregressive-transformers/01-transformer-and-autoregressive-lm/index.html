@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="transformer-and-autoregressive-lm" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Autoregressive Transformer</a>
         </nav>
         <h1 id="transformer와-autoregressive-language-model">Transformer와 Autoregressive Language Model</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-12-18</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-12-18">2026-12-18</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="transformer-and-autoregressive-lm">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-12-18T12:46:42+09:00">2026-12-18<small>12:46 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e1f12450c7c196da2bbbe49c148fa12a5264f363" target="_blank" rel="noreferrer">Redesign learning site as an interactive knowledge atlas ↗</a></strong><span>본문 · <code>e1f1245</code></span></div></li><li><time datetime="2026-11-20T16:51:32+09:00">2026-11-20<small>16:51 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/3b47470b135af4077c35607ac32bd7ef72be800b" target="_blank" rel="noreferrer">Teach sparse attention indexers and KeyPool ↗</a></strong><span>본문 · <code>3b47470</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>e31f31b</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">7개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>GPT 계열 모델을 이해하려면 Transformer라는 신경망 구조와 autoregressive라는 확률 모델링 방식을 분리해서 본 뒤 다시 결합해야 한다. Transformer는 token 표현이 attention과 feed-forward network를 통과하며 갱신되는 방법을 정한다. Autoregressive language model은 문장 확률을 왼쪽에서 오른쪽 조건부 확률의 곱으로 분해한다. Decoder-only LLM은 두 선택을 결합해, 주어진 prefix 다음에 올 token의 분포를 반복해서 예측한다 <sup class="citation-ref"><a href="#source-s1" title="Attention Is All You Need | Vaswani et al. / NeurIPS | 핵심 근거 | Transformer encoder decoder, scaled dot product attention, multi head attention, causal decoder mask, position wise FFN의 원 출처" aria-label="[S1] Attention Is All You Need 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Attention Is All You Need</strong><span>핵심 근거</span><span>Vaswani et al. / NeurIPS</span><em>Transformer encoder decoder, scaled dot product attention, multi head attention, causal decoder mask, position wise FFN의 원 출처</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Improving Language Understanding by Generative Pre Training | Radford et al. / OpenAI | 핵심 근거 | Transformer 기반 autoregressive language model objective와 generative pretraining의 원 출처" aria-label="[S2] Improving Language Understanding by Generative Pre Training 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Improving Language Understanding by Generative Pre Training</strong><span>핵심 근거</span><span>Radford et al. / OpenAI</span><em>Transformer 기반 autoregressive language model objective와 generative pretraining의 원 출처</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="Language Models are Unsupervised Multitask Learners | Radford et al. / OpenAI | 보조 근거 | Decoder only next token modeling과 자연어 맥락에 따른 zero shot behavior를 설명하는 1차 기술 보고서" aria-label="[S3] Language Models are Unsupervised Multitask Learners 출처로 이동" data-citation-role="보조 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Language Models are Unsupervised Multitask Learners</strong><span>보조 근거</span><span>Radford et al. / OpenAI</span><em>Decoder only next token modeling과 자연어 맥락에 따른 zero shot behavior를 설명하는 1차 기술 보고서</em></span></a></sup>.</p>
 <p>이 챕터는 서빙 최적화를 설명하지 않는다. Transformer block의 내부, causal mask의 의미, 학습과 생성의 계산 의존성, 폭과 깊이가 표현 능력에 주는 영향을 먼저 세운다. 마지막에는 모델이 serving system에 넘기는 <strong>의미론적 계약</strong>만 정리한다. 그 계약을 어떻게 빠르게 실행할지는 서빙 시스템 설계 과정의 문제다.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> Transformer decoder의 구조, causal probability factorization, 학습과 autoregressive 생성의 차이, 런타임이 보존할 모델 의미를 다룬다.</p>
 <ul><li>Transformer decoder block에서 self-attention, MLP, residual connection, normalization의 역할을 구분할 수 있다.</li><li>causal mask가 미래 token의 정보 누출을 막으면서 모든 학습 위치의 loss를 동시에 계산하게 하는 원리를 설명할 수 있다.</li><li>sequence probability와 next-token conditional probability의 관계를 식으로 설명할 수 있다.</li><li>같은 모델도 training에서는 여러 위치를 병렬 계산하지만 generation에서는 출력 의존성 때문에 순차적으로 진행되는 이유를 말할 수 있다.</li><li>hidden width, layer depth, attention head, MLP가 표현과 capacity에 기여하는 방식을 과장 없이 설명할 수 있다.</li><li>tokenizer, position, attention semantics, logits 등 serving system이 보존해야 할 model contract를 작성할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>정답 문장을 전부 알고 학습하는데도 왜 미래 token을 가려야 할까?</li><li>한 번의 forward pass에서 모든 위치의 예측을 만들 수 있다면, 생성도 한 번에 끝낼 수 있지 않을까?</li><li>파라미터 수가 큰 모델은 정확히 무엇을 더 저장하거나 계산할 수 있는가?</li></ul>
@@ -231,7 +242,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

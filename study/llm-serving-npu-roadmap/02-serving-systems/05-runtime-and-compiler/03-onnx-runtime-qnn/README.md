@@ -1,16 +1,11 @@
 ---
 title: "ONNX Runtime QNN"
-module: "서빙 시스템 설계"
-chapter: "ONNX Runtime QNN"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Runtime and Execution Provider", "NPU Architecture Basics"]
+prerequisites: ["runtime-and-execution-provider", "npu-architecture-basics"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 7
 ---
 
@@ -22,10 +17,8 @@ Snapdragon PC에서 `QNNExecutionProvider` 로그는 분명 보이는데, 첫 �
 또 하나의 실무 질문은 portability다. QNN 친화적으로 모델을 손보면 Qualcomm 경로는 좋아질 수 있지만, 같은 ONNX 모델을 Windows ML, Ryzen AI, OpenVINO 같은 다른 창구에서도 유지해야 하는 팀에는 비용이 된다. 이 챕터의 tradeoff가 `표준 API와 vendor 최적화`인 이유가 여기에 있다. [S1] [S2] [S3] [S4]
 
 ## 학습 목표
-- QNN EP가 ONNX Runtime session 안에서 graph를 QNN subgraph와 비QNN 구간으로 나누는 구조를 설명한다.
-- Snapdragon PC에서 subgraph fragmentation이 왜 latency를 망칠 수 있는지 진단 순서로 설명한다.
-- init/context 준비 비용과 steady-state 실행 시간을 분리해 읽는다.
-- QNN-friendly 모델 수정이 portability와 충돌하는 지점을 비교 스택과 함께 설명한다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 로그에 NPU 사용이 찍혔는데 latency가 줄지 않았다면, 가장 먼저 볼 숫자는 무엇인가?

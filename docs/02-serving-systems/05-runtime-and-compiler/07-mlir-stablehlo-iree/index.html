@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="mlir-stablehlo-iree" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Runtime and Compiler</a>
         </nav>
         <h1 id="mlir-stablehlo-iree">MLIR, StableHLO, IREE</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="mlir-stablehlo-iree">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">2개 챕터 연결</span></summary>
@@ -66,7 +76,8 @@
 <p>같은 <code>matmul + elementwise tail</code> 블록도 어디까지를 StableHLO 같은 높은 수준의 의미 공간에 남기고, 어디서 MLIR lower dialect와 target-specific 단계로 내릴지에 따라 IREE runtime이 보게 되는 dispatch 경계와 최종 artifact 구성이 달라질 수 있다 [합성: S1,S2,S3]. 이 챕터는 그 판단 기준을 먼저 세운다.</p>
 <p>ONNX는 모델 교환 형식과 operator ecosystem의 기준점이고 <sup class="citation-ref"><a href="#source-s4" title="Open Neural Network Exchange | ONNX | 보조 근거 | ONNX를 interchange format과 operator ecosystem의 기준점으로 비교하기 위한 출발점" aria-label="[S4] Open Neural Network Exchange 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Open Neural Network Exchange</strong><span>보조 근거</span><span>ONNX</span><em>ONNX를 interchange format과 operator ecosystem의 기준점으로 비교하기 위한 출발점</em></span></a></sup>, StableHLO/XLA 계층은 비교적 높은 수준의 연산 의미를 보존하는 쪽에 가깝다 <sup class="citation-ref"><a href="#source-s3" title="XLA Architecture | OpenXLA | 핵심 근거 | StableHLO/XLA 계층이 높은 수준 의미를 보존하는 이유와 위치" aria-label="[S3] XLA Architecture 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] XLA Architecture</strong><span>핵심 근거</span><span>OpenXLA</span><em>StableHLO/XLA 계층이 높은 수준 의미를 보존하는 이유와 위치</em></span></a></sup>. MLIR은 dialect, dialect conversion, progressive lowering, bufferization 같은 다단계 변환 프레임워크를 제공하고 <sup class="citation-ref"><a href="#source-s1" title="MLIR Documentation | LLVM Project | 핵심 근거 | dialect, dialect conversion, progressive lowering, bufferization 같은 중간 표현 변환의 기준점" aria-label="[S1] MLIR Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] MLIR Documentation</strong><span>핵심 근거</span><span>LLVM Project</span><em>dialect, dialect conversion, progressive lowering, bufferization 같은 중간 표현 변환의 기준점</em></span></a></sup>, IREE는 그 위에서 compiler와 runtime artifact path를 연결하는 예시다 <sup class="citation-ref"><a href="#source-s2" title="IREE Documentation | IREE project | 핵심 근거 | MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시" aria-label="[S2] IREE Documentation 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] IREE Documentation</strong><span>핵심 근거</span><span>IREE project</span><em>MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시</em></span></a></sup>. 오늘의 핵심은 &quot;무슨 이름의 프로젝트가 멋진가&quot;가 아니라 &quot;어느 계층에서 무슨 문제를 풀고 있는가&quot;를 헷갈리지 않는 것이다 [합성: S1,S2,S3,S4].</p>
 <h2 id="학습-목표">학습 목표</h2>
-<ul><li>ONNX, StableHLO, MLIR, IREE가 서로 다른 층위의 답을 준다는 점을 설명할 수 있다 <sup class="citation-ref"><a href="#source-s1" title="MLIR Documentation | LLVM Project | 핵심 근거 | dialect, dialect conversion, progressive lowering, bufferization 같은 중간 표현 변환의 기준점" aria-label="[S1] MLIR Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] MLIR Documentation</strong><span>핵심 근거</span><span>LLVM Project</span><em>dialect, dialect conversion, progressive lowering, bufferization 같은 중간 표현 변환의 기준점</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="IREE Documentation | IREE project | 핵심 근거 | MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시" aria-label="[S2] IREE Documentation 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] IREE Documentation</strong><span>핵심 근거</span><span>IREE project</span><em>MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="XLA Architecture | OpenXLA | 핵심 근거 | StableHLO/XLA 계층이 높은 수준 의미를 보존하는 이유와 위치" aria-label="[S3] XLA Architecture 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] XLA Architecture</strong><span>핵심 근거</span><span>OpenXLA</span><em>StableHLO/XLA 계층이 높은 수준 의미를 보존하는 이유와 위치</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="Open Neural Network Exchange | ONNX | 보조 근거 | ONNX를 interchange format과 operator ecosystem의 기준점으로 비교하기 위한 출발점" aria-label="[S4] Open Neural Network Exchange 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Open Neural Network Exchange</strong><span>보조 근거</span><span>ONNX</span><em>ONNX를 interchange format과 operator ecosystem의 기준점으로 비교하기 위한 출발점</em></span></a></sup>.</li><li><code>ONNX import 성공</code>과 <code>lowering 준비 완료</code>가 다른 상태라는 점을 <code>R_lowering</code>으로 설명할 수 있다 [합성: S1,S2,S4].</li><li>더 이른 decomposition이 왜 dispatch 수 증가로 이어질 수 있는지 <code>G_net</code> 관점으로 말할 수 있다 [합성: S1,S2,S3].</li><li>IREE를 볼 때 compiler만이 아니라 runtime artifact path까지 같이 봐야 하는 이유를 설명할 수 있다 <sup class="citation-ref"><a href="#source-s2" title="IREE Documentation | IREE project | 핵심 근거 | MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시" aria-label="[S2] IREE Documentation 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] IREE Documentation</strong><span>핵심 근거</span><span>IREE project</span><em>MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시</em></span></a></sup>.</li><li>디버깅 순서를 <code>입력 의미 -&gt; dialect legality -&gt; dispatch/artifact -&gt; backend 세부 조정</code>으로 정리할 수 있다 [합성: S1,S2,S3,S4].</li></ul>
+<p><strong>학습 범위</strong> 중간 표현, dialect legality, decomposition/lowering, dispatch와 compiler·runtime artifact 경로를 다룬다.</p>
+<ul><li>ONNX, StableHLO, MLIR, IREE가 서로 다른 층위의 답을 준다는 점을 설명할 수 있다.</li><li><code>ONNX import 성공</code>과 <code>lowering 준비 완료</code>가 다른 상태라는 점을 <code>R_lowering</code>으로 설명할 수 있다.</li><li>더 이른 decomposition이 왜 dispatch 수 증가로 이어질 수 있는지 <code>G_net</code> 관점으로 말할 수 있다.</li><li>IREE를 볼 때 compiler만이 아니라 runtime artifact path까지 같이 봐야 하는 이유를 설명할 수 있다.</li><li>디버깅 순서를 <code>입력 의미 -&gt; dialect legality -&gt; dispatch/artifact -&gt; backend 세부 조정</code>으로 정리할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>ONNX 파일을 읽는 데 성공했다는 사실이, 왜 target backend 배포 성공을 보장하지 않을까?</li><li>StableHLO 같은 높은 수준 IR을 쓴다고 해서 왜 자동으로 최적 codegen이 보장되지는 않을까?</li><li>성능 문제처럼 보이는 현상이 사실은 dispatch 경계나 artifact packaging 문제일 가능성은 언제 커질까?</li></ul>
 <h2 id="강의-스크립트">강의 스크립트</h2>
@@ -211,7 +222,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

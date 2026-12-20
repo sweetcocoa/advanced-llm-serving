@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="npu-architecture-basics" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Optimization and Accelerators</a>
         </nav>
         <h1 id="npu-architecture-basics">NPU Architecture Basics</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="npu-architecture-basics">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">3건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">6개 챕터 연결</span></summary>
@@ -65,7 +75,8 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>이번 장은 NPU를 스펙표로 외우기보다, runtime 문서가 직접 말하는 offload/target/cache 사실과 그 위에 얹는 수업용 해석을 분리해서 읽는 연습에 가깝다. <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN 기반 NPU offload와 실행 provider 구조" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN 기반 NPU offload와 실행 provider 구조</em></span></a></sup>와 <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | Intel NPU target과 runtime mode 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel NPU target과 runtime mode 설명</em></span></a></sup>는 NPU offload, device target, compile/cache 경로를 설명하는 runtime 문서이고, <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | on device compile/deploy 파이프라인의 대표 예시" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>on device compile/deploy 파이프라인의 대표 예시</em></span></a></sup>는 같은 모델도 target runtime과 device에 맞춰 별도 artifact로 굳어질 수 있음을 보여 준다. 그 사실 위에서 이 장은 <code>온칩에 얼마나 오래 머무는가</code>, <code>데이터를 다시 채우는 리듬이 얼마나 일정한가</code>, <code>여러 연산을 한 세그먼트로 오래 붙들 수 있는가</code>를 수업용 해석 프레임으로 쓴다 [합성] <sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN 기반 NPU offload와 실행 provider 구조" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN 기반 NPU offload와 실행 provider 구조</em></span></a></sup> <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | on device compile/deploy 파이프라인의 대표 예시" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>on device compile/deploy 파이프라인의 대표 예시</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | Intel NPU target과 runtime mode 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel NPU target과 runtime mode 설명</em></span></a></sup>.</p>
 <h2 id="학습-목표">학습 목표</h2>
-<ul><li>SRAM, DMA, fusion을 따로 외우지 않고 <code>on-chip residency</code>라는 한 장면으로 묶어 설명한다.</li><li><sup class="citation-ref"><a href="#source-s2" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | QNN 기반 NPU offload와 실행 provider 구조" aria-label="[S2] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QNN 기반 NPU offload와 실행 provider 구조</em></span></a></sup>, <sup class="citation-ref"><a href="#source-s3" title="Compile examples | Qualcomm AI Hub | 핵심 근거 | on device compile/deploy 파이프라인의 대표 예시" aria-label="[S3] Compile examples 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Compile examples</strong><span>핵심 근거</span><span>Qualcomm AI Hub</span><em>on device compile/deploy 파이프라인의 대표 예시</em></span></a></sup>, <sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | Intel NPU target과 runtime mode 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel NPU target과 runtime mode 설명</em></span></a></sup>를 근거로 <code>특화 효율과 범용성</code>의 선택 기준을 말할 수 있다.</li><li>GPU와 NPU를 단순 속도 비교가 아니라 execution model 차이로 구분한다.</li><li>고정 shape와 긴 resident path가 있는 워크로드, 반대로 reshape·cache·host 왕복이 많은 워크로드를 가려낸다.</li></ul>
+<p><strong>학습 범위</strong> On-chip memory, DMA, 연산 특화와 fusion을 통해 NPU의 데이터 이동 및 실행 제약을 설명한다.</p>
+<ul><li>SRAM, DMA, fusion을 따로 외우지 않고 <code>on-chip residency</code>라는 한 장면으로 묶어 설명한다.</li><li>장치와 런타임에 관한 근거로 특화 효율과 범용성의 선택 기준을 말할 수 있다.</li><li>GPU와 NPU를 단순 속도 비교가 아니라 execution model 차이로 구분한다.</li><li>고정 shape와 긴 resident path가 있는 워크로드, 반대로 reshape·cache·host 왕복이 많은 워크로드를 가려낸다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>NPU 문서에서 제일 먼저 봐야 하는 것은 TOPS일까, 아니면 한 번 들어간 세그먼트가 얼마나 오래 유지되는지일까?</li><li>같은 모델이라도 어떤 경로는 NPU에 잘 맞고 어떤 경로는 host 왕복 때문에 범용 경로가 더 자연스러운 이유는 무엇일까?</li><li>on-device GenAI 시대에 NPU가 <code>LLM 전체</code>보다 <code>일부 반복 블록</code>의 보조 장치로 먼저 읽히는 이유는 무엇일까?</li></ul>
 <h2 id="강의-스크립트">강의 스크립트</h2>
@@ -218,7 +229,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

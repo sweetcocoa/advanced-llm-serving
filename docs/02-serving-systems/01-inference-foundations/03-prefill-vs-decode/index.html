@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="prefill-vs-decode" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Inference Foundations</a>
         </nav>
         <h1 id="prefill-vs-decode">Prefill vs Decode</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="prefill-vs-decode">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">5건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:23:40+09:00">2026-06-18<small>17:23 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/9cca62578f0e07eb751faee9d8248f3543475e5d" target="_blank" rel="noreferrer">Add citation context popovers ↗</a></strong><span>본문 · 이미지·출처 · <code>9cca625</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · 이미지·출처 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">5개 챕터 연결</span></summary>
@@ -65,6 +75,7 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>이번 챕터는 &quot;모델이 응답한다&quot;를 두 조각으로 잘라 보는 수업이다. 사용자가 보낸 입력 전체를 읽어 상태를 만드는 구간이 <code>prefill</code>, 그 상태를 바탕으로 다음 토큰을 한 개씩 이어 붙이는 반복 구간이 <code>decode</code>다. 둘을 분리해서 보면 왜 어떤 서비스는 첫 글자가 늦고, 어떤 서비스는 시작은 빠른데 길게 생성할수록 답답해지는지 설명할 수 있다. vLLM 계열 자료는 serving 효율을 메모리 관리와 스케줄링 관점에서 다루고 <sup class="citation-ref"><a href="#source-s1" title="Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 핵심 근거 | serving 효율을 메모리 관리와 KV cache 관점에서 설명하는 기본 자료" aria-label="[S1] Efficient Memory Management for Large Language Model Serving with PagedAttention 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Efficient Memory Management for Large Language Model Serving with PagedAttention</strong><span>핵심 근거</span><span>vLLM authors / arXiv</span><em>serving 효율을 메모리 관리와 KV cache 관점에서 설명하는 기본 자료</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="vLLM Documentation | vLLM project | 핵심 근거 | batching, scheduler, cache 관리가 실제 serving 엔진 기능으로 어떻게 연결되는지 확인하는 자료" aria-label="[S2] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>batching, scheduler, cache 관리가 실제 serving 엔진 기능으로 어떻게 연결되는지 확인하는 자료</em></span></a></sup>, NVIDIA TensorRT-LLM 자료는 <a class="concept-link serving" href="../../../02-serving-systems/02-cache-batching-and-generation/01-kv-cache-and-paged-attention/" data-chapter-link data-concept-title="KV Cache and PagedAttention" data-concept-summary="이번 챕터는 &quot;왜 서빙 엔진이 KV cache를 붙잡고 사는가&quot;를 메모리 관점에서 해부하는 수업이다. decode 단계에서 과거 토큰의 key/value를 다시 계산하지 않기 위해 KV cache가 필요하고, 그 cache가 커질수록 이번에는 메모리 낭비와 fragmentation이 새 병목으로 등장한다.…" data-concept-relation="이어지는 학습">KV cache</a> 재사용과 분리형 serving이 이 문제를 어떻게 운영 설계로 연결하는지 보여 준다 <sup class="citation-ref"><a href="#source-s3" title="KV Cache Reuse | NVIDIA TensorRT LLM | 핵심 근거 | 반복 prefix 재사용이 prefill 비용 절감과 연결되는 이유를 설명하는 자료" aria-label="[S3] KV Cache Reuse 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] KV Cache Reuse</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>반복 prefix 재사용이 prefill 비용 절감과 연결되는 이유를 설명하는 자료</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="Disaggregated Serving | NVIDIA TensorRT LLM | 핵심 근거 | prefill 과 decode 를 별도 자원 정책으로 다루는 분리형 serving 배경을 설명하는 자료" aria-label="[S4] Disaggregated Serving 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Disaggregated Serving</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill 과 decode 를 별도 자원 정책으로 다루는 분리형 serving 배경을 설명하는 자료</em></span></a></sup>.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> 입력 처리와 토큰 생성 단계의 workload 차이, 지연 분해, 분리형 실행 여부의 판단을 다룬다.</p>
 <ul><li>한 요청을 <code>prefill</code>과 <code>decode</code>라는 두 workload로 나눠 설명할 수 있다.</li><li>긴 입력 중심 서비스와 긴 출력 중심 서비스가 서로 다른 병목을 가진다는 점을 구분할 수 있다.</li><li><code>TTFT</code>, 토큰당 생성 지연, prefix 재사용 가능성을 같이 보며 진단 순서를 세울 수 있다.</li><li>단일 serving 풀과 분리형 serving 중 무엇이 더 자연스러운지 workload 기준으로 말할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>10,000토큰짜리 문서를 읽고 50토큰만 답하는 챗봇이 느리다면, 가장 먼저 줄여야 할 것은 무엇일까?</li><li>100토큰 지시문으로 800토큰 코드를 생성하는 서비스에서 사용자가 체감하는 병목은 어디에 가까울까?</li><li>같은 GPU 수를 써도 <code>prefill</code> 자원과 <code>decode</code> 자원을 나눠 두고 싶은 이유는 무엇일까?</li></ul>
@@ -209,7 +220,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

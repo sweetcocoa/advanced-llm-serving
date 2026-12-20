@@ -1,16 +1,11 @@
 ---
 title: "MoE Serving and Expert Parallelism"
-module: "서빙 시스템 설계"
-chapter: "MoE Serving and Expert Parallelism"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["MoE Architecture and Conditional Computation", "분산 추론과 Collective Communication"]
+prerequisites: ["moe-architecture-and-conditional-computation", "external:분산 추론과 Collective Communication"]
 visuals:
   formulas: 2
   mermaid: 1
   local_images: 2
-updated_at: "2026-08-14"
 source_count: 4
 ---
 
@@ -22,12 +17,8 @@ source_count: 4
 병목은 expert FLOPs의 합으로 결정되지 않는다. Token routing이 매 step 달라지므로 hot expert queue, cross-node all-to-all, placement, 작은 batch에서 드러나는 통신 고정비가 p95와 p99를 만든다 [S2][S3]. vLLM도 Expert Parallel Load Balancer(EPLB)를 별도 운영 기능으로 제공하며 추론 중 expert 불균형을 placement 문제로 다룬다 [S4].
 
 ## 학습 목표
-- Dispatch-all-to-all-expert-combine 실행 경로를 설명할 수 있다.
-- Expert Parallelism(EP)과 dense Tensor Parallelism(TP)을 구분할 수 있다.
-- Hot expert와 straggler가 step tail latency를 만드는 과정을 설명할 수 있다.
-- Expert placement와 EPLB의 효과와 비용을 말할 수 있다.
-- Low-batch workload에서 amortization이 깨지는 조건을 판단할 수 있다.
-- Router, queue, fabric, placement 순서로 장애를 진단할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 평균 utilization이 비슷한데 일부 요청의 p99만 길어질 수 있는가?

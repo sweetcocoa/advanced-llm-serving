@@ -1,17 +1,12 @@
 ---
 title: "LLM Inference Metrics"
-module: "서빙 시스템 설계"
-chapter: "LLM Inference Metrics"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Prefill vs Decode"]
+prerequisites: ["prefill-vs-decode"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 1
   local_images: 1
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -23,11 +18,8 @@ source_count: 4
 운영 해석은 그다음이다. long context와 structured output workload에서는 단일 `TPS` 숫자 하나로는 체감 지연과 장비 효율을 같이 설명하기 어렵다. 그래서 이 수업은 `request throughput`과 `output-token throughput`을 분리하고, `TTFT`와 `TPOT`을 같은 대시보드에서 읽는 습관을 만든다. 이 문장은 `[S4]`의 직접 사실이 아니라 `[S1]`과 `[S3]`가 주는 생성 구조와 runtime 맥락을 바탕으로 한 운영 해석이다.
 
 ## 학습 목표
-- `TTFT`를 `queue`, `prefill`, `schedule`, `first decode`로 나눠 설명할 수 있다.
-- `TPOT`이 첫 토큰 이후의 decode 리듬을 나타낸다는 점을 설명할 수 있다.
-- `throughput`을 `request throughput`과 `output-token throughput`으로 나눠 정의하고 각각의 쓰임을 말할 수 있다.
-- `utilization`이 중요한 운영 지표이지만 목표 함수 그 자체는 아니라는 점을 설명할 수 있다.
-- 출처 기반 사실과 교수자의 운영 해석을 구분해 사례별 우선 지표를 정할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 시간에 완료한 요청 수가 늘었는데도 사용자가 더 답답하다고 느끼는 경우는 왜 생길까?

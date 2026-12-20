@@ -1,16 +1,11 @@
 ---
 title: "vLLM, TensorRT-LLM, Neuron 비교"
-module: "서빙 시스템 설계"
-chapter: "vLLM, TensorRT-LLM, Neuron 비교"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Serving Stack Overview", "Runtime and Execution Provider", "Model Parallelism: TP, PP, EP"]
+prerequisites: ["serving-stack-overview", "runtime-and-execution-provider", "model-parallelism-tp-pp-ep"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 0
-updated_at: "2026-12-18"
 source_count: 9
 ---
 
@@ -22,10 +17,8 @@ source_count: 9
 Neuron 부분은 과거 NxD Inference 기반 vLLM 경로와 현재 plugin 경로를 구분한다. AWS는 Neuron 2.28부터 vLLM V0 지원을 종료했고, 2.31에서 독립된 vLLM Neuron plugin을 도입했다. 따라서 오래된 V0 container나 2.26 문서를 현재 운영 기준으로 사용하면 안 된다. [S4][S5][S6]
 
 ## 학습 목표
-- 세 runtime을 모델 온보딩, 최적화 깊이, 하드웨어 종속성, 버전 계약으로 비교할 수 있다.
-- TensorRT-LLM의 disaggregated serving이 만드는 이득과 handoff 비용을 함께 설명할 수 있다. [S2]
-- Neuron 2.34의 vLLM V1 plugin과 이전 NxD Inference/V0 경로를 구분할 수 있다. [S3][S4][S5]
-- Neuron에서 SDK, plugin, vLLM, hardware generation, compiled artifact를 함께 고정해야 하는 이유를 설명할 수 있다. [S4][S6]
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 모델이 자주 바뀌는 팀과 하드웨어가 이미 표준화된 팀은 왜 같은 runtime을 선택하지 않을까?
@@ -83,22 +76,12 @@ sequenceDiagram
 ```
 
 ### 4. Neuron의 현재 기준선은 2.34 vLLM V1 plugin이다
-**학습자:** Neuron도 `vllm serve`를 쓰니 vLLM의 AWS device option 정도로 보면 됩니까?
 
-**교수자:** control plane은 익숙하지만 backend 계약은 다릅니다. Neuron 2.31에서 소개된 `vllm-neuron` plugin은 Trn2와 Trn3를 대상으로 vLLM serving stack을 연결합니다. 공식 문서는 continuous batching, prefix caching, EAGLE3 speculative decoding, structured output, disaggregated inference를 설명합니다. [S3][S4]
-
-**학습자:** 이전 NxD Inference 기반 예제도 계속 같은 경로입니까?
-
-**교수자:** 아닙니다. AWS는 새 plugin이 NxD Inference에 의존하지 않는다고 설명하고 migration guide를 따로 둡니다. 2.34.0은 vLLM 0.32.0과 plugin 0.32.0.1.3.0을 제공하며 multi-LoRA, CPU KV offload, llm-d KV-aware routing을 추가했습니다. 12월 17일의 2.34.1은 plugin 0.32.0.1.4.0으로 Trn3 Gen2의 Arm host를 지원하기 시작했지만 collective 제약이 남습니다. [S6][S7] production 문서에는 `Neuron SDK + vllm-neuron + vLLM + instance generation`을 한 세트로 기록해야 합니다. [S3][S4][S6]
+[기술 업데이트에서 읽기](./updates.md#4-neuron의-현재-기준선은-234-vllm-v1-plugin이다)
 
 ### 5. V0 종료는 단순한 이름 변경이 아니다
-**학습자:** 기존 V0 container가 잘 돌면 그대로 유지해도 되지 않습니까?
 
-**교수자:** AWS는 2026년 2월 26일 공지에서 Neuron 2.28부터 vLLM V0와 V0 기반 Neuron container를 지원하지 않는다고 명시했습니다. 현재 문서를 따라가려면 V1 plugin으로 migration 계획을 세워야 합니다. [S5]
-
-**학습자:** migration에서 API만 같으면 되는 것 아닌가요?
-
-**교수자:** scheduler와 cache, speculative decoding 방식, topology 설정이 바뀔 수 있습니다. 예를 들어 vLLM Neuron 문서는 continuous batching과 prefix caching을 기본 활성화하고, speculative decoding은 EAGLE3 범위를 명시합니다. disaggregated inference는 NIXL/LIBFABRIC과 EFA를 통한 KV transfer를 사용합니다. 기존 flag를 복사하는 대신 feature별 migration table로 검증해야 합니다. [S3][S4]
+[기술 업데이트에서 읽기](./updates.md#5-v0-종료는-단순한-이름-변경이-아니다)
 
 ### 6. Neuron에서는 compile artifact도 배포 버전이다
 **교수자:** GPU eager 실행에 익숙하면 Python package만 고정하고 끝내기 쉽습니다. Neuron plugin은 2.33부터 native PyTorch `torch.compile`을 기본으로 사용하고, 2.34부터 Trn2/Trn3의 기존 Torch/XLA 및 NxD Inference 경로는 지원 종료됩니다. [S9] TorchNeuron과 Neuron compiler의 compiled artifact 및 shape/batch bucket을 관리해야 합니다. [S3][S6]

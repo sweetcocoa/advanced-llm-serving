@@ -1,16 +1,11 @@
 ---
 title: "Rack-Scale Hardware and Networking"
-module: "서빙 시스템 설계"
-chapter: "Rack-Scale Hardware and Networking"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Scheduling and Admission Control", "Model Parallelism: TP, PP, EP", "LLM Inference Metrics"]
+prerequisites: ["scheduling-and-admission-control", "model-parallelism-tp-pp-ep", "llm-inference-metrics"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 0
-updated_at: "2026-06-16"
 source_count: 6
 ---
 
@@ -20,10 +15,8 @@ source_count: 6
 이 챕터는 LLM serving을 `한 서버에서 돌아가는 엔진`이 아니라 `rack, GPU fabric, network, memory hierarchy, power/cooling`이 함께 만드는 시스템으로 다시 본다. 2026년 상반기의 중요한 신호는 분명하다. vLLM의 disaggregated prefilling은 prefill 인스턴스와 decode 인스턴스 사이에서 KV cache를 옮기는 구조를 공식 기능으로 다루고 [S1], NVIDIA NIXL은 분산 inference에서 point-to-point data transfer를 별도 라이브러리 문제로 끌어올렸다 [S2]. 동시에 GB300 NVL72 같은 rack-scale 시스템은 72개 GPU, NVLink switch, liquid cooling, rack 단위 scheduling을 전면에 둔다 [S3][S4][S5][S6]. 따라서 LLM serving을 제대로 이해하려면 `어떤 커널이 빠른가` 옆에 `어떤 fabric 안에 배치됐는가`를 함께 물어야 한다.
 
 ## 학습 목표
-- scale-up fabric, scale-out network, KV transfer가 LLM serving SLO에 어떻게 연결되는지 설명할 수 있다.
-- prefill/decode disaggregation이 왜 네트워크와 memory ownership 문제를 만든다는 점을 말할 수 있다.
-- rack-scale 시스템에서 GPU 개수보다 topology-aware placement가 중요한 이유를 설명할 수 있다.
-- power, cooling, HBM capacity, RDMA 같은 하드웨어 조건을 `운영 지표`로 바꿔 읽을 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 16 GPU 요청이라도 한 NVLink domain 안에 놓였는지, 서로 다른 rack에 흩어졌는지에 따라 왜 결과가 달라질까?

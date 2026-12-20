@@ -4,28 +4,21 @@ from collections import defaultdict
 import json
 
 
-PREREQUISITE_ALIASES = {
-    "Transformer 모델 구조": "transformer-and-autoregressive-lm",
-    "Feed-Forward Network": "transformer-and-autoregressive-lm",
-    "Diffusion LLM 계보와 원리": "diffusion-llm-lineage-and-principles",
-    "Looped Transformer와 recurrent depth": "looped-transformers-and-recurrent-depth",
-    "반복 정제와 수렴": "convergence-as-iterative-refinement",
-    "Windows ML": "windows-ml",
-}
-
-EXTERNAL_PREREQUISITES = {
-    "확률의 조건부 분해",
-    "벡터와 행렬 곱의 기초",
-    "분산 추론과 Collective Communication",
-}
-
-
 def build_graph(modules, docs_root, relationships_path):
     nodes = []
     edges = []
     chapters = [chapter for module in modules for chapter in module.chapters]
     titles = {chapter.title: chapter.progress_id for chapter in chapters}
     chapter_ids = {chapter.progress_id for chapter in chapters}
+    concepts_path = relationships_path.with_name("concept-terms.json")
+    concepts = json.loads(concepts_path.read_text(encoding="utf-8")) if concepts_path.exists() else {}
+    if set(concepts) - chapter_ids:
+        raise ValueError(f"Unknown chapter IDs in concept terms: {set(concepts) - chapter_ids}")
+    for chapter_id, concept in concepts.items():
+        if not isinstance(concept, dict) or not isinstance(concept.get("aliases"), list) or any(
+            not isinstance(term, str) or not term.strip() for term in concept["aliases"]
+        ) or not isinstance(concept.get("shortTitle", ""), str):
+            raise ValueError(f"Invalid concept terms for chapter {chapter_id}")
 
     def add_node(id_, kind, title, summary, parent=None, track=None, **extra):
         nodes.append({
@@ -50,19 +43,22 @@ def build_graph(modules, docs_root, relationships_path):
                 external = []
                 prerequisites = set()
                 for prerequisite in chapter.prerequisites:
-                    resolved = titles.get(prerequisite) or PREREQUISITE_ALIASES.get(prerequisite)
+                    resolved = prerequisite if prerequisite in chapter_ids else titles.get(prerequisite)
                     if resolved:
                         if resolved not in chapter_ids:
                             raise ValueError(f"Unknown prerequisite ID: {resolved}")
                         prerequisites.add(resolved)
-                    elif prerequisite in EXTERNAL_PREREQUISITES:
-                        external.append(prerequisite)
+                    elif prerequisite.startswith("external:") and prerequisite.removeprefix("external:").strip():
+                        external.append(prerequisite.removeprefix("external:").strip())
                     else:
                         raise ValueError(f"Unresolved prerequisite for {chapter.title}: {prerequisite}")
                 add_node(
                     id_, "chapter", chapter.title, chapter.summary, section_id, track,
                     href=href(chapter), progressId=chapter.progress_id,
                     readingTime=chapter.reading_time, updatedAt=chapter.updated_at,
+                    editedAt=chapter.history.last_edited_at if hasattr(chapter, "history") else "",
+                    conceptTerms=concepts.get(chapter.progress_id, {}).get("aliases", []),
+                    shortTitle=concepts.get(chapter.progress_id, {}).get("shortTitle", ""),
                     externalPrerequisites=external,
                 )
                 for prerequisite in sorted(prerequisites):

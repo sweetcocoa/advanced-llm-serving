@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="benchmarking-and-observability" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Production Operations</a>
         </nav>
         <h1 id="benchmarking-and-observability">Benchmarking and Observability</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-12-20">2026-12-20</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="benchmarking-and-observability">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">3건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-20T15:10:04+09:00">2026-12-20<small>15:10 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/df2fec951c6c7c0f4ab38028a148a09b11067758" target="_blank" rel="noreferrer">Separate curriculum contracts and publish chapter edit history ↗</a></strong><span>본문 · 학습 계약 · 기술 업데이트 · <code>df2fec9</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">6개 챕터 연결</span></summary>
@@ -66,7 +76,8 @@
 <p>이 챕터의 출발점은 단순하다. 좋은 benchmark는 현실을 일부러 깎아 내리고, 좋은 observability는 현실의 흔들림을 일부러 남긴다. 그래서 둘 다 숫자를 다루지만 같은 표로 합치면 곧바로 오판이 생긴다. 하나는 &quot;같은 조건에서 무엇이 더 낫나&quot;를 묻고, 다른 하나는 &quot;지금 어디가 무너지는가&quot;를 묻는다. 이 챕터가 다루는 tradeoff는 바로 그 사이, 즉 측정 단순성과 운영 현실 반영의 긴장이다.</p>
 <p>이번 장에서는 출처의 역할도 좁게 잡는다. <sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 합성 근거 | 세션 4 의 bucket 설계와 세션 6 의 디버깅 순서는 [S2]를 바탕으로 한 수업용 운영 정리이며, 문서의 문장 자체를 재현한 것은 아니다." aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="합성 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>합성 근거</span><span>NVIDIA TensorRT LLM</span><em>세션 4 의 bucket 설계와 세션 6 의 디버깅 순서는 [S2]를 바탕으로 한 수업용 운영 정리이며, 문서의 문장 자체를 재현한 것은 아니다.</em></span></a></sup>는 prefill과 decode를 분리해서 봐야 한다는 직접 근거로 사용하고, <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 핵심 근거 | schema valid rate , retry, usable response 운영 규칙의 직접 근거로 쓰지 않았다. 그 부분은 교수자 운영 휴리스틱이다." aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>핵심 근거</span><span>vLLM project</span><em>schema valid rate , retry, usable response 운영 규칙의 직접 근거로 쓰지 않았다. 그 부분은 교수자 운영 휴리스틱이다.</em></span></a></sup>은 최신 serving 문서 용어를 맞추는 기준선으로만 사용한다. 반대로 <code>schema-valid rate</code>나 usable <a class="concept-link serving" href="../../../02-serving-systems/01-inference-foundations/04-llm-inference-metrics/" data-chapter-link data-concept-title="LLM Inference Metrics" data-concept-summary="이 챕터는 TTFT , TPOT , request throughput , output token throughput , utilization 을 따로 외우지 않고, 요청이 들어온 뒤 첫 토큰이 나오고 응답이 끝날 때까지의 시간축 위에 다시 배치한다. 출처 기반 사실은 네 가지다. Transformer의 출력은…" data-concept-relation="선수 학습">goodput</a> 같은 structured output 운영 규칙은 이 챕터에서 교수자 운영 휴리스틱으로 다루며, 공식 출처가 직접 뒷받침하는 사실처럼 서술하지 않는다.</p>
 <h2 id="학습-목표">학습 목표</h2>
-<ul><li>benchmark scorecard와 observability dashboard가 서로 다른 질문에 답한다는 점을 설명할 수 있다.</li><li>단일 평균 latency가 workload mix 변화를 가릴 수 있다는 점을 설명할 수 있다.</li><li><code>TTFT</code>를 queue, prefill, first-token 단계로 분해해 병목 가설을 세울 수 있다.</li><li>TensorRT-LLM의 disaggregated serving 관점을 prefill/decode 분리 계측의 직접 근거와 연결할 수 있다 <sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 합성 근거 | 세션 4 의 bucket 설계와 세션 6 의 디버깅 순서는 [S2]를 바탕으로 한 수업용 운영 정리이며, 문서의 문장 자체를 재현한 것은 아니다." aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="합성 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>합성 근거</span><span>NVIDIA TensorRT LLM</span><em>세션 4 의 bucket 설계와 세션 6 의 디버깅 순서는 [S2]를 바탕으로 한 수업용 운영 정리이며, 문서의 문장 자체를 재현한 것은 아니다.</em></span></a></sup>.</li><li>structured output 서비스에서 <code>schema-valid rate</code> 같은 보조 지표를 별도로 두는 이유를 교수자 운영 휴리스틱 수준에서 설명할 수 있다.</li></ul>
+<p><strong>학습 범위</strong> 재현 가능한 benchmark, workload별 지표, 운영 관측과 phase별 병목 가설을 연결한다.</p>
+<ul><li>benchmark scorecard와 observability dashboard가 서로 다른 질문에 답한다는 점을 설명할 수 있다.</li><li>단일 평균 latency가 workload mix 변화를 가릴 수 있다는 점을 설명할 수 있다.</li><li><code>TTFT</code>를 queue, prefill, first-token 단계로 분해해 병목 가설을 세울 수 있다.</li><li>TensorRT-LLM의 disaggregated serving 관점을 prefill/decode 분리 계측의 직접 근거와 연결할 수 있다.</li><li>structured output 서비스에서 <code>schema-valid rate</code> 같은 보조 지표를 별도로 두는 이유를 교수자 운영 휴리스틱 수준에서 설명할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>평균 throughput이 좋아졌는데도 사용자는 더 느려졌다고 느낄 수 있을까?</li><li>긴 문서 요약과 짧은 채팅 요청을 하나의 synthetic benchmark로 대표하면 무엇이 사라질까?</li><li>JSON 형식이 중요한 서비스에서 속도 그래프만 보고 배포 성공이라고 말해도 될까?</li></ul>
 <h2 id="강의-스크립트">강의 스크립트</h2>
@@ -200,7 +211,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({
