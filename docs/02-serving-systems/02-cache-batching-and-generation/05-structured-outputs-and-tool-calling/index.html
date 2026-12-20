@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="structured-outputs-and-tool-calling" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Cache, Batching, and Generation</a>
         </nav>
         <h1 id="structured-outputs-and-tool-calling">Structured Outputs and Tool Calling</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-07-14</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-07-14">2026-07-14</time></span>
+          <span>최종 편집 <time datetime="2026-08-14">2026-08-14</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="structured-outputs-and-tool-calling">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-07-14T19:48:38+09:00">2026-07-14<small>19:48 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/915f10278a426c2a5b25f9c0348f61ff94990da4" target="_blank" rel="noreferrer">Update structured output and control plane lessons ↗</a></strong><span>본문 · <code>915f102</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · 이미지·출처 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">2개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>이 챕터는 structured output과 tool calling을 &quot;출력 포맷 옵션&quot;이 아니라 decode 경로와 세션 구조를 바꾸는 serving 기능으로 다룬다. vLLM은 <code>Structured Outputs</code>와 <code>Tool Calling</code>을 독립 기능으로 문서화하고 있고 <sup class="citation-ref"><a href="#source-s5" title="Structured Outputs | vLLM project | 핵심 근거 | constrained decoding, schema valid rate, strict schema tradeoff를 설명할 때 사용" aria-label="[S5] Structured Outputs 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Structured Outputs</strong><span>핵심 근거</span><span>vLLM project</span><em>constrained decoding, schema valid rate, strict schema tradeoff를 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Tool Calling | vLLM project | 핵심 근거 | tool selection, argument generation, mode별 schema 제약, multi round session latency를 설명할 때 사용" aria-label="[S6] Tool Calling 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Tool Calling</strong><span>핵심 근거</span><span>vLLM project</span><em>tool selection, argument generation, mode별 schema 제약, multi round session latency를 설명할 때 사용</em></span></a></sup>, 같은 시기 serving 엔진 문서들은 prefill/decode 분리, KV cache 재사용, <a class="concept-link serving" href="../../../02-serving-systems/02-cache-batching-and-generation/04-speculative-decoding/" data-chapter-link data-concept-title="Speculative Decoding" data-concept-summary="이 챕터는 &quot;더 작은 모델이 먼저 몇 토큰을 써 보고, 큰 모델이 그 묶음을 한 번에 검사한다&quot;는 speculative decoding의 운영 관점을 다룬다. 핵심 질문은 알고리즘 자체보다 단순하다. draft model을 한 번 더 돌리는 비용 보다 target model 호출 횟수를 줄여 얻는 이익 이 더…" data-concept-relation="선수 학습">speculative decoding</a>을 별도 최적화 축으로 설명한다 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 핵심 근거 | 긴 공통 prefix가 있는 tool calling workload에서 prefill/decode 분리 논의를 연결할 때 사용" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>핵심 근거</span><span>vLLM project</span><em>긴 공통 prefix가 있는 tool calling workload에서 prefill/decode 분리 논의를 연결할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | 분리 아키텍처를 vendor 관점에서 비교하고 prefill 부담을 설명할 때 사용" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>분리 아키텍처를 vendor 관점에서 비교하고 prefill 부담을 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="KV Cache Reuse | NVIDIA TensorRT LLM | 핵심 근거 | agent round 간 공통 prefix 재사용과 긴 정책 문서 workload를 설명할 때 사용" aria-label="[S3] KV Cache Reuse 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] KV Cache Reuse</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>agent round 간 공통 prefix 재사용과 긴 정책 문서 workload를 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | 자유 서술 구간과 엄격한 제약 구간에서 기대 효과를 분리해서 볼 필요를 설명할 때 사용" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>자유 서술 구간과 엄격한 제약 구간에서 기대 효과를 분리해서 볼 필요를 설명할 때 사용</em></span></a></sup>. 이 둘을 같이 보면 질문이 달라진다. &quot;JSON이 잘 나오나?&quot;가 아니라 &quot;형식 보장을 위해 decode 자유도를 얼마나 줄일 것인가, 그리고 tool round가 늘어날 때 세션 latency를 어디서 줄일 것인가?&quot;가 핵심이다.</p>
 <p>2026년 agentic workflow에서 structured output과 tool calling은 optional 기능이 아니라 기본 요구사항에 가깝다. 문제는 기능 지원 여부보다 운영 방식이다. strict schema는 downstream 안정성을 올리지만 decode step마다 제약 계산을 넣고, tool calling은 답변 한 번으로 끝나지 않고 재프롬프트와 외부 실행을 세션에 추가한다 <sup class="citation-ref"><a href="#source-s5" title="Structured Outputs | vLLM project | 핵심 근거 | constrained decoding, schema valid rate, strict schema tradeoff를 설명할 때 사용" aria-label="[S5] Structured Outputs 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Structured Outputs</strong><span>핵심 근거</span><span>vLLM project</span><em>constrained decoding, schema valid rate, strict schema tradeoff를 설명할 때 사용</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Tool Calling | vLLM project | 핵심 근거 | tool selection, argument generation, mode별 schema 제약, multi round session latency를 설명할 때 사용" aria-label="[S6] Tool Calling 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Tool Calling</strong><span>핵심 근거</span><span>vLLM project</span><em>tool selection, argument generation, mode별 schema 제약, multi round session latency를 설명할 때 사용</em></span></a></sup>.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> 구조화 출력의 제약 생성·검증과 도구 호출의 세션 상태·오케스트레이션 비용을 다룬다.</p>
 <ul><li>structured output을 후처리 파싱이 아니라 constrained decoding으로 설명할 수 있다.</li><li>tool calling latency를 단일 decode 시간이 아니라 세션 오케스트레이션 비용으로 분해할 수 있다.</li><li>KV cache reuse, disaggregated prefill/decode, speculative decoding이 structured output과 tool calling workload에 어떤 식으로 엮이는지 비교할 수 있다.</li><li>strict schema, 느슨한 schema, post-hoc validation, tool calling 분할 설계 중 무엇을 선택할지 기준을 세울 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>모델이 JSON을 대체로 잘 쓰는 것과 schema-valid rate가 높은 것은 왜 다른가?</li><li>tool calling이 느릴 때 가장 먼저 볼 지표는 GPU utilization인가, 첫 tool 선택 정확도인가?</li><li>긴 정책 문서를 매 요청마다 붙이는 agent에서 structured output이 들어오면 KV cache reuse와 prefill/decode 분리가 왜 같이 떠오르는가?</li></ul>
@@ -259,7 +270,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

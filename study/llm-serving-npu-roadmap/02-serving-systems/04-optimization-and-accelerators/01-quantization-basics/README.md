@@ -1,16 +1,11 @@
 ---
 title: "Quantization Basics"
-module: "서빙 시스템 설계"
-chapter: "Quantization Basics"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Memory, Bandwidth, Latency"]
+prerequisites: ["memory-bandwidth-latency"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,9 +15,8 @@ source_count: 4
 이번 챕터는 "몇 비트가 더 작으냐"보다 "어떤 형식이 실제 서빙 경로를 끝까지 통과하느냐"를 먼저 묻는다. 근거도 둘로 나눠서 본다. 메모리 예산과 품질 위험은 [식 1], [식 2], 그리고 양자화 오차를 시각화한 [I1]로 설명하고, backend 호환성은 서버 엔진 문맥의 [S1], offload의 [S2], compile 산출물의 [S3], device target의 [S4]로 설명한다. 이 분리를 지키면 "INT4가 더 작으니 무조건 더 좋다" 같은 단정이 왜 위험한지 보인다.
 
 ## 학습 목표
-- INT8, INT4, FP8의 weight 메모리 예산 차이를 직접 계산할 수 있다.
-- INT4가 품질과 latency에서 왜 더 공격적인 선택인지 식과 실행 경로 관점으로 설명할 수 있다.
-- 서버 GPU와 NPU 배포에서 양자화 형식을 고르는 우선순서가 왜 달라지는지 말할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 8B 모델을 10GB 남은 장치에 올려야 한다면, 어떤 형식이 수식상으로 먼저 후보가 되는가?

@@ -189,8 +189,10 @@
 .chapter-breadcrumb a:first-child { color: var(--teal-deep); }
 .chapter-breadcrumb a + a::before { content: "/"; margin-right: 8px; color: var(--ink-faint); }
 .chapter-hero-meta, .chapter-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.chapter-hero-meta { color: var(--ink-faint); font-size: 12px; }
-.chapter-hero-meta span + span::before { content: "·"; margin-right: 12px; }
+.chapter-hero-meta { color: var(--ink-soft); font-size: 12px; gap: 6px 12px; }
+.chapter-hero-meta time, .chapter-hero-meta strong { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.chapter-history-link { color: var(--teal-deep); font-weight: 650; text-decoration: none; }
+.map-date-meta { color: var(--ink-soft); line-height: 1.6; overflow-wrap: anywhere; }
 .chapter-hero-actions { justify-content: flex-end; font-size: 13px; }
 .chapter-hero-actions > a { text-decoration: none; font-weight: 600; }
 .page-chapter .progress-toggle { box-shadow: none; border-radius: 5px; font-size: 13px; padding: 9px 14px; min-height: 40px; }
@@ -200,7 +202,26 @@
 .page-chapter .content-panel:hover, .page-chapter .chapter-sidebar:hover, .chapter-recommendations:hover { box-shadow: none; }
 .page-chapter .quiz-panel .section-heading { margin: 0 0 18px; }
 .page-chapter .quiz-panel .section-heading h2 { margin: 0; }
-#chapter-content, #next-learning, .chapter-hero h1 { scroll-margin-top: var(--sticky-header-offset); }
+#chapter-content, #next-learning, #edit-history, .chapter-hero h1 { scroll-margin-top: var(--sticky-header-offset); }
+
+.chapter-history { margin: 0; border: 1px solid var(--line); border-radius: 7px; background: white; overflow: hidden; }
+.chapter-history > summary { display: flex; align-items: center; gap: 9px; list-style: none; font-size: 13px; padding: 11px 16px; }
+.chapter-history > summary::-webkit-details-marker { display: none; }
+.chapter-history > summary::after { content: "▸"; color: var(--ink-faint); margin-left: auto; }
+.chapter-history[open] > summary::after { content: "▾"; }
+.chapter-history-count { color: var(--ink-faint); font-size: 11px; font-weight: 500; }
+.chapter-history-body { border-top: 1px solid var(--line); padding: 14px 16px 16px; }
+.chapter-history-body > p { margin: 0 0 10px; color: var(--ink-soft); font-size: 12px; }
+.chapter-history-list { list-style: none; margin: 0; padding: 0; }
+.chapter-history-list li { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.chapter-history-list time { font-size: 12px; color: var(--ink); font-weight: 650; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.chapter-history-list time small { display: block; font-size: 10px; color: var(--ink-faint); font-weight: 500; }
+.chapter-history-entry { min-width: 0; display: grid; gap: 3px; line-height: 1.5; overflow-wrap: anywhere; }
+.chapter-history-entry strong { font-size: 13px; font-weight: 650; }
+.chapter-history-entry a { text-decoration-thickness: 1px; }
+.chapter-history-entry span { font-size: 11px; color: var(--ink-faint); }
+.chapter-history-entry code { font-family: var(--font-mono); }
+.chapter-history-empty { margin: 0; }
 
 /* Local graph: prerequisite and successor branches meet at the current chapter. */
 .chapter-local-map { margin: 0; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--map-paper); min-width: 0; }
@@ -356,6 +377,8 @@
   .page-chapter .page-frame { width: calc(100% - 20px); padding-top: 8px; gap: 13px; }
   .page-chapter .chapter-hero { grid-template-columns: 1fr; padding: 10px 0 10px 10px; gap: 10px; }
   .chapter-hero-actions { justify-content: flex-start; }
+  .chapter-history-body { padding: 10px 12px; }
+  .chapter-history-list li { grid-template-columns: 88px minmax(0,1fr); gap: 8px; }
   .page-chapter .page-layout, .page-chapter .page-main { gap: 14px; }
   .page-chapter .chapter-tab-panel { max-height: 145px; }
   .chapter-map-body { padding: 12px; }

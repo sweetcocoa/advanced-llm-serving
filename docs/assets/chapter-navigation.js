@@ -200,6 +200,15 @@ export function initChapterNavigation(readProgress) {
   initChapterTabs();
   initChapterProgress(readProgress);
   initConceptPreviews();
+  const history = document.getElementById("edit-history");
+  if (history) {
+    const revealHistory = () => {
+      if (location.hash === "#edit-history") history.open = true;
+    };
+    document.querySelector("[data-history-link]")?.addEventListener("click", () => { history.open = true; });
+    window.addEventListener("hashchange", revealHistory);
+    revealHistory();
+  }
 
   const localMap = document.querySelector(".chapter-local-map");
   if (localMap && matchMedia("(max-width: 720px)").matches) localMap.open = false;

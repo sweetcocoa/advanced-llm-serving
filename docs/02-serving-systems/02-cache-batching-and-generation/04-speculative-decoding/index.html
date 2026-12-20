@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="speculative-decoding" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Cache, Batching, and Generation</a>
         </nav>
         <h1 id="speculative-decoding">Speculative Decoding</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-12-18</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-12-18">2026-12-18</time></span>
+          <span>최종 편집 <time datetime="2026-12-18">2026-12-18</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="speculative-decoding">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">5건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-18T12:46:42+09:00">2026-12-18<small>12:46 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e1f12450c7c196da2bbbe49c148fa12a5264f363" target="_blank" rel="noreferrer">Redesign learning site as an interactive knowledge atlas ↗</a></strong><span>본문 · <code>e1f1245</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:23:40+09:00">2026-06-18<small>17:23 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/9cca62578f0e07eb751faee9d8248f3543475e5d" target="_blank" rel="noreferrer">Add citation context popovers ↗</a></strong><span>본문 · <code>9cca625</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · 이미지·출처 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
@@ -67,6 +77,7 @@
 <p><strong>교수자:</strong> 여기서 draft와 target은 논리적 역할입니다. 별도 engine 두 개가 필수라는 뜻은 아닙니다. TensorRT-LLM 1.3의 release note는 Eagle3, MTP-Eagle, Draft-Target의 별도 draft-engine 경로를 제거하고 drafter를 submodule로 둔 one-model 구현을 사용한다고 명시합니다. 기존 옵션을 그대로 복사하지 말고 설치 버전의 설정과 지원 조합을 확인해야 합니다. DFlash처럼 target hidden state를 이용해 여러 draft token을 준비하는 방식도 있으므로 비용식의 draft 항은 실제 제안 경로의 비용으로 읽습니다. <sup class="citation-ref"><a href="#source-s4" title="Speculative Decoding | NVIDIA TensorRT LLM | 핵심 근거 | draft target 검증 구조와 승인율 tradeoff의 핵심 근거" aria-label="[S4] Speculative Decoding 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Speculative Decoding</strong><span>핵심 근거</span><span>NVIDIA TensorRT LLM</span><em>draft target 검증 구조와 승인율 tradeoff의 핵심 근거</em></span></a></sup><sup class="citation-ref"><a href="#source-s7" title="TensorRT LLM Release Notes | NVIDIA | 최신성 근거 | legacy two model speculative 실행 제거 및 one model 경로 확인" aria-label="[S7] TensorRT LLM Release Notes 출처로 이동" data-citation-role="최신성 근거">[S7]<span class="citation-popover" role="tooltip"><strong>[S7] TensorRT LLM Release Notes</strong><span>최신성 근거</span><span>NVIDIA</span><em>legacy two model speculative 실행 제거 및 one model 경로 확인</em></span></a></sup></p>
 <p><strong>교수자:</strong> 12월 3일 DStreamer 논문은 target KV를 공유하는 단일 pass diffusion adapter를 제안합니다. AR verification을 유지하므로 text dLLM endpoint와 구분해야 합니다. 별도 draft KV의 절감과 높은 concurrency에서의 acceptance를 분석한 연구이며, 엔진 기본 기능이나 일반적인 처리량 보장으로 읽지 않습니다. <sup class="citation-ref"><a href="#source-s8" title="DStreamer: Acceptance Aligned Diffusion Streaming for High Throughput Serving and Online RLVR | Bhendawade et al. | 핵심 근거 | target KV를 공유하는 diffusion drafter 연구" aria-label="[S8] DStreamer: Acceptance Aligned Diffusion Streaming for High Throughput Serving and Online RLVR 출처로 이동" data-citation-role="핵심 근거">[S8]<span class="citation-popover" role="tooltip"><strong>[S8] DStreamer: Acceptance Aligned Diffusion Streaming for High Throughput Serving and Online RLVR</strong><span>핵심 근거</span><span>Bhendawade et al.</span><em>target KV를 공유하는 diffusion drafter 연구</em></span></a></sup></p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> Draft 제안과 target 검증, 승인·거절 및 비용 모델을 통해 decode 가속 조건과 실패 원인을 다룬다.</p>
 <ul><li>speculative decoding이 <code>draft 제안 -&gt; target 검증 -&gt; 승인/rollback</code> 흐름으로 decode latency를 줄이는 원리를 설명할 수 있다.</li><li>승인율, draft 비용, rollback 길이가 속도 이득을 어떻게 바꾸는지 수식으로 설명할 수 있다.</li><li>free-form 생성, structured output, tool calling처럼 출력 제약이 다른 경로에서 speculative decoding의 우선순위를 구분할 수 있다.</li><li>속도 향상이 안 나올 때 <code>decode 병목 여부 -&gt; 승인율 -&gt; draft 비용 -&gt; 스케줄링</code> 순서로 점검할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>출력이 40토큰밖에 안 되는 JSON 응답에도 speculative decoding을 켜는 것이 항상 이득일까?</li><li>승인율이 90%인 route와 35%인 route가 있다면, 둘 다 같은 <code>k=4</code>를 쓰는 것이 합리적일까?</li><li>긴 입력 때문에 느린 서비스와 긴 출력 때문에 느린 서비스는 왜 다른 최적화를 먼저 써야 할까?</li></ul>
@@ -222,7 +233,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

@@ -1,16 +1,11 @@
 ---
 title: "서버급 NPU 서빙: Neuron과 Ascend"
-module: "서빙 시스템 설계"
-chapter: "서버급 NPU 서빙: Neuron과 Ascend"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["NPU Architecture Basics", "Model Parallelism: TP, PP, EP", "vLLM, TensorRT-LLM, Neuron 비교"]
+prerequisites: ["npu-architecture-basics", "model-parallelism-tp-pp-ep", "vllm-tensorrt-llm-neuron-comparison"]
 visuals:
   formulas: 2
   mermaid: 3
   external_images: 0
-updated_at: "2026-12-18"
 source_count: 10
 ---
 
@@ -22,11 +17,8 @@ NPU를 노트북의 저전력 offload 장치로만 이해하면 서버급 NPU의
 2026년 12월 18일 기준 두 대표 경로도 같은 성숙도로 묶으면 안 된다. Neuron 2.34에서 `vllm-neuron`은 Trn2/Trn3용 GA plugin이 되었다. [S8][S9] vLLM Ascend는 자체 compatibility matrix와 model-feature 표를 운영한다. 별도로 vLLM AFD plugin은 NVIDIA GPU와 Ascend NPU에서 Attention과 FFN을 분리하지만, 공식 발표와 repository 모두 experimental임을 명시한다. [S1][S2][S4][S5][S6]
 
 ## 학습 목표
-- on-device NPU offload와 server NPU serving의 운영 경계를 구분할 수 있다.
-- Neuron과 Ascend에서 collective가 TP/EP와 tail latency에 미치는 영향을 설명할 수 있다. [S3][S4]
-- compiled graph의 이득과 shape/topology/version 제약을 함께 설명할 수 있다. [S1][S2][S7]
-- vLLM AFD의 Attention-FFN 분리, CAMP2P/HCCL connector, ACL graph 범위와 experimental 상태를 설명할 수 있다. [S5][S6]
-- runtime stack 전체를 하나의 version matrix로 고정하는 배포 계약을 만들 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 노트북 NPU에서 CPU fallback을 찾는 절차를 64-rank MoE cluster에도 그대로 적용할 수 있을까?
@@ -66,19 +58,8 @@ flowchart LR
 ```
 
 ### 3. Ascend는 compatibility row 하나를 통째로 고른다
-**교수자:** vLLM Ascend 설치 문서는 `vllm-ascend`, vLLM, PyTorch, `torch-npu`, CANN을 하나의 compatibility set으로 취급하라고 명시합니다. main branch를 쓸 때도 임의 vLLM tag가 아니라 검증된 commit을 따르라고 안내합니다. [S2]
 
-**학습자:** package resolver가 설치에 성공하면 호환되는 것 아닌가요?
-
-**교수자:** Python dependency가 맞는 것과 custom op, driver, firmware, graph capture가 실제 hardware에서 맞는 것은 다릅니다. model support 표도 feature를 TP, EP, PD disaggregation, piecewise/full ACL graph처럼 분리합니다. 모델 이름 옆에 체크 하나가 있다고 모든 조합이 된다고 읽으면 안 됩니다. [S2][S4]
-
-**교수자:** production manifest에는 최소한 다음을 함께 기록합니다.
-
-```text
-hardware + firmware/driver + CANN + torch/torch-npu
-+ vLLM + vllm-ascend + model revision + precision
-+ TP/EP/DP topology + graph mode + collective settings
-```
+[기술 업데이트에서 읽기](./updates.md#3-ascend는-compatibility-row-하나를-통째로-고른다)
 
 ### 4. collective는 병렬화의 부수 비용이 아니라 critical path다
 **학습자:** TP나 EP를 늘리면 device당 계산이 줄어드니 latency도 줄지 않습니까?
@@ -114,36 +95,12 @@ $$
 **교수자:** benchmark에는 graph on/off만 쓰지 말고 capture mode, bucket set, hit rate, fallback count와 warm-up 시간을 기록합니다.
 
 ### 6. AFD는 Attention과 FFN을 별도 서비스로 만든다
-**학습자:** AFD는 prefill/decode disaggregation과 같은 겁니까?
 
-**교수자:** 분리 축이 다릅니다. prefill/decode 분리는 sequence phase를 나누고, Attention-FFN Disaggregation은 같은 Transformer layer의 stateful attention 경로와 routed expert compute를 나눕니다. vLLM AFD plugin은 vLLM request lifecycle을 유지하면서 두 역할을 독립 rank group으로 배치합니다. [S5][S6]
-
-```mermaid
-sequenceDiagram
-    participant A as Attention ranks
-    participant X as AFD connector
-    participant F as FFN ranks
-    A->>X: attention activations
-    X->>F: dispatch
-    F->>X: expert outputs
-    X->>A: combine result
-    Note over A,F: scaling freedom과 두 번의 통신 경계를 함께 얻는다
-```
-
-**교수자:** Ascend synchronous decode 경로는 `CAMP2pAFDConnector`가 CAMP2P/HCCL custom op를 쓰고 `FULL_DECODE_ONLY` ACL graph를 지원합니다. asynchronous `CAMAsyncAFDConnector`는 Attention과 FFN을 겹치지만 graph 지원과 feature 조합이 다릅니다. connector 이름 하나가 모든 stage와 graph mode를 지원한다고 보면 안 됩니다. [S5][S6]
+[기술 업데이트에서 읽기](./updates.md#6-afd는-attention과-ffn을-별도-서비스로-만든다)
 
 ### 7. AFD의 benchmark를 production claim으로 확대하지 않는다
-**학습자:** 공식 blog에 throughput과 TTFT 개선 수치가 있으니 바로 capacity planning에 써도 됩니까?
 
-**교수자:** 아닙니다. 발표는 plugin을 experimental로 분류하고, 일부 실험은 forced expert balancing, 축소 layer, 제한된 hardware 조건을 사용했다고 명시합니다. repository도 exact vLLM version, model runner, graph, ubatch와 hardware-gated test의 제한을 기록합니다. [S5][S6]
-
-**교수자:** 도입 단계는 다음처럼 나눕니다.
-
-1. 지원 model, connector, stage와 graph mode를 공식 matrix에서 확인한다.
-2. exact version set으로 correctness baseline을 만든다.
-3. natural routing을 사용하는 production trace로 EP baseline과 AFD를 비교한다.
-4. p50/p99, collective time, graph hit, quality와 failure recovery를 측정한다.
-5. plugin upgrade를 독립된 rollout으로 취급한다.
+[기술 업데이트에서 읽기](./updates.md#7-afd의-benchmark를-production-claim으로-확대하지-않는다)
 
 ### 8. version matrix는 표가 아니라 배포 계약이다
 **학습자:** 버전을 많이 고정하면 최신 최적화를 받기 어렵지 않습니까?

@@ -1,16 +1,11 @@
 ---
 title: "Windows ML 2.x와 Execution Provider 배포"
-module: "서빙 시스템 설계"
-chapter: "Windows ML"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Runtime and Execution Provider"]
+prerequisites: ["runtime-and-execution-provider"]
 visuals:
   formulas: 1
   mermaid: 2
   local_images: 1
-updated_at: "2026-08-14"
 source_count: 4
 ---
 
@@ -24,10 +19,7 @@ Windows ML 2.x의 핵심은 NPU를 자동으로 골라 주는 단일 API가 아�
 
 ## 학습 목표
 
-- Windows ML, ONNX Runtime, EP catalog, 장치의 관계를 설명할 수 있다.
-- `ExecutionProviderCatalog`가 EP를 발견·설치·등록하는 흐름을 설명할 수 있다.
-- catalog와 BYO EP의 배포·업데이트·호환성 책임을 비교할 수 있다.
-- EP를 확보한 것과 모델 graph가 실제 장치에서 효율적으로 실행되는 것을 구분할 수 있다.
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 

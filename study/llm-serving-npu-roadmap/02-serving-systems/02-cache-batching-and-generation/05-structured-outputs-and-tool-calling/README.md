@@ -1,16 +1,11 @@
 ---
 title: "Structured Outputs and Tool Calling"
-module: "서빙 시스템 설계"
-chapter: "Structured Outputs and Tool Calling"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Speculative Decoding", "Continuous Batching"]
+prerequisites: ["speculative-decoding", "continuous-batching"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-07-14"
 source_count: 6
 ---
 
@@ -22,10 +17,8 @@ source_count: 6
 2026년 agentic workflow에서 structured output과 tool calling은 optional 기능이 아니라 기본 요구사항에 가깝다. 문제는 기능 지원 여부보다 운영 방식이다. strict schema는 downstream 안정성을 올리지만 decode step마다 제약 계산을 넣고, tool calling은 답변 한 번으로 끝나지 않고 재프롬프트와 외부 실행을 세션에 추가한다 [S5][S6].
 
 ## 학습 목표
-- structured output을 후처리 파싱이 아니라 constrained decoding으로 설명할 수 있다.
-- tool calling latency를 단일 decode 시간이 아니라 세션 오케스트레이션 비용으로 분해할 수 있다.
-- KV cache reuse, disaggregated prefill/decode, speculative decoding이 structured output과 tool calling workload에 어떤 식으로 엮이는지 비교할 수 있다.
-- strict schema, 느슨한 schema, post-hoc validation, tool calling 분할 설계 중 무엇을 선택할지 기준을 세울 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 모델이 JSON을 대체로 잘 쓰는 것과 schema-valid rate가 높은 것은 왜 다른가?

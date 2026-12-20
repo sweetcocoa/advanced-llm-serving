@@ -1,16 +1,11 @@
 ---
 title: "Continuous Batching"
-module: "서빙 시스템 설계"
-chapter: "Continuous Batching"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["KV Cache and PagedAttention", "LLM Inference Metrics"]
+prerequisites: ["kv-cache-and-paged-attention", "llm-inference-metrics"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,10 +15,8 @@ source_count: 4
 이번 챕터는 "배치를 크게 잡으면 throughput이 오르고, 작게 잡으면 latency가 내려간다"는 단순한 상식을 깨는 데서 출발한다. LLM decode는 요청마다 한 토큰씩 전진하므로, 이미 끝난 요청의 빈자리를 다음 요청으로 바로 메우면 장비가 덜 논다. 그래서 현대 서빙 엔진은 정적인 request-level batch보다 token-level scheduler에 가까운 구조를 택한다 [S1][S2]. 다만 이 선택은 공짜가 아니다. scheduler는 prefill과 decode를 섞어 다뤄야 하고, KV cache와 prefix reuse, placement까지 함께 고려해야 한다 [S2][S3][S4].
 
 ## 학습 목표
-- continuous batching이 static batching보다 throughput과 latency를 함께 개선할 수 있는 이유를 설명할 수 있다.
-- decode step마다 비는 slot을 바로 채우는 것이 왜 장비 효율과 연결되는지 수식으로 해석할 수 있다.
-- prefill-heavy 요청과 decode-heavy 요청이 섞일 때 scheduler가 무엇을 우선순위로 다뤄야 하는지 말할 수 있다.
-- continuous batching, PagedAttention, prefix reuse, disaggregated serving의 관계를 운영 관점에서 구분할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 8개짜리 static batch에서 3개 요청이 먼저 끝났는데, 다음 입장 가능 시점이 배치 경계까지 밀리면 어떤 일이 생길까?
@@ -140,9 +133,8 @@ flowchart LR
 **교수자:** 바로 그 질문이 continuous batching다운 질문입니다.
 
 ### 7. 2026년의 엔진은 static batch보다 token-level scheduler에 더 가깝다
-**학습자:** 그래서 최신 서빙 엔진이 token-level scheduler에 가깝다는 말이 나오는군요.
 
-**교수자:** 그렇습니다. vLLM은 block 기반 KV 관리와 continuous batching을 함께 설명하는 대표 사례이고 [S1][S2], TensorRT-LLM은 prefix reuse와 disaggregated serving을 별도 기능으로 문서화합니다 [S3][S4]. 공통된 메시지는 하나입니다. 현대 엔진은 "한 번 batch를 짜서 끝내는 장치"가 아니라, 토큰 생성 중에도 admission과 cache lifecycle을 계속 조정하는 실행기라는 것입니다.
+[기술 업데이트에서 읽기](./updates.md#7-2026년의-엔진은-static-batch보다-token-level-scheduler에-더-가깝다)
 
 ## 자주 헷갈리는 포인트
 - continuous batching은 request-level dynamic batching의 다른 이름이 아니다. 핵심은 decode 도중 비는 slot을 step 경계에서 다시 채운다는 점이다 [S2].

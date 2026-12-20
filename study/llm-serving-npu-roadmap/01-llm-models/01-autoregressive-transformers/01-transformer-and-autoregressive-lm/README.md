@@ -1,16 +1,11 @@
 ---
 title: "Transformer와 Autoregressive Language Model"
-module: "LLM 모델 이론"
-chapter: "Transformer와 Autoregressive Language Model"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["확률의 조건부 분해", "벡터와 행렬 곱의 기초"]
+prerequisites: ["external:확률의 조건부 분해", "external:벡터와 행렬 곱의 기초"]
 visuals:
   formulas: 5
   mermaid: 2
   external_images: 0
-updated_at: "2026-12-18"
 source_count: 7
 ---
 
@@ -22,12 +17,8 @@ GPT 계열 모델을 이해하려면 Transformer라는 신경망 구조와 autor
 이 챕터는 서빙 최적화를 설명하지 않는다. Transformer block의 내부, causal mask의 의미, 학습과 생성의 계산 의존성, 폭과 깊이가 표현 능력에 주는 영향을 먼저 세운다. 마지막에는 모델이 serving system에 넘기는 **의미론적 계약**만 정리한다. 그 계약을 어떻게 빠르게 실행할지는 서빙 시스템 설계 과정의 문제다.
 
 ## 학습 목표
-- Transformer decoder block에서 self-attention, MLP, residual connection, normalization의 역할을 구분할 수 있다.
-- causal mask가 미래 token의 정보 누출을 막으면서 모든 학습 위치의 loss를 동시에 계산하게 하는 원리를 설명할 수 있다.
-- sequence probability와 next-token conditional probability의 관계를 식으로 설명할 수 있다.
-- 같은 모델도 training에서는 여러 위치를 병렬 계산하지만 generation에서는 출력 의존성 때문에 순차적으로 진행되는 이유를 말할 수 있다.
-- hidden width, layer depth, attention head, MLP가 표현과 capacity에 기여하는 방식을 과장 없이 설명할 수 있다.
-- tokenizer, position, attention semantics, logits 등 serving system이 보존해야 할 model contract를 작성할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 정답 문장을 전부 알고 학습하는데도 왜 미래 token을 가려야 할까?

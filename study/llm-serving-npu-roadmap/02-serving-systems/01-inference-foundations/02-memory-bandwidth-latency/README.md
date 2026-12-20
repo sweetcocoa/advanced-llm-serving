@@ -1,17 +1,12 @@
 ---
 title: "Memory, Bandwidth, Latency"
-module: "서빙 시스템 설계"
-chapter: "Memory, Bandwidth, Latency"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Transformer Inference"]
+prerequisites: ["transformer-inference"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 1
   local_images: 1
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -21,10 +16,8 @@ source_count: 4
 이 챕터는 Transformer 입문을 반복하지 않고, `왜 FLOPs를 줄였는데도 latency가 그대로인가`를 판단하는 틀을 만든다. Self-attention은 모델의 기본 구조를 설명해 주지만 [S1], 실제 지연은 종종 `얼마나 계산했는가`보다 `토큰 하나를 만들기 위해 몇 바이트를 읽고 썼는가`에 더 민감하다 [S2]. 그래서 이 장의 핵심은 개념 소개보다 진단 순서다. 먼저 compute를 볼지, 아니면 bytes moved를 다시 셀지 결정하는 기준을 세운다.
 
 ## 학습 목표
-- `FLOPs / Effective Compute`와 `Bytes Moved / Effective Bandwidth`를 같이 적는 이유를 설명할 수 있다.
-- Roofline을 `이제 compute 최적화를 멈추고 bytes moved를 다시 볼 때인가`를 판단하는 도구로 사용할 수 있다.
-- `prefill`과 `decode`를 입문 개념이 아니라 서로 다른 진단 조건으로 구분할 수 있다.
-- 모델 축소나 커널 튜닝 효과가 작을 때, 어떤 신호가 bandwidth 쪽 재점검을 요구하는지 사례로 설명할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 모델 폭을 줄였는데 `TPOT`이 2~3%만 좋아졌다면, 무엇을 먼저 의심해야 할까?
@@ -134,15 +127,8 @@ flowchart LR
 **교수자:** 그렇습니다. 이 챕터의 판단 프레임은 모델 구조보다 증상과 비용표를 먼저 맞추는 데 있습니다.
 
 ### Part 6. 최신 문서는 이론 증명이 아니라 운영 기준선이다
-**학습자:** 브리프의 최신성 문장이 꽤 강한데, [S3]와 [S4]는 이 장의 핵심 공식을 직접 뒷받침하는 자료는 아니지 않나요?
 
-**교수자:** 맞습니다. [S3]는 최신 serving 문서 기준선이고, [S4]는 `AWS Neuron release notes 2.26.0`처럼 runtime 표면이 계속 바뀌는 현실을 보여 주는 자료입니다. 둘 다 Roofline 자체를 새로 설명하는 문서는 아닙니다.
-
-**교수자:** 그래서 이 장에서 [S3][S4]의 역할은 제한적입니다. `정적 FLOPs 표만 보고 진단을 끝내지 말라`는 운영 기준선을 주는 데 쓰고, memory-bandwidth 판단의 직접 근거는 여전히 [S2]와 Part 1-4의 비용 분해에서 가져옵니다. 다시 말해 `bytes moved를 따로 다시 세는 습관`은 이 장의 실무 해석이고, [S3][S4]는 그 해석이 여전히 현재형 문제라는 점을 보조하는 기준선입니다.
-
-**학습자:** 최신성 근거는 `항상 bandwidth가 병목이다`가 아니라, runtime이 바뀌어도 memory movement를 계속 계측해야 한다는 쪽으로 읽어야겠네요.
-
-**교수자:** 그렇습니다. 아래 참고 이미지 2는 Part 1-4의 `decode bytes moved` 판단을 붙잡는 수업용 도식이고, [S3][S4]는 그런 판단을 정적인 교과서 문장으로 닫지 말라는 운영 기준선으로만 씁니다.
+[기술 업데이트에서 읽기](./updates.md#part-6-최신-문서는-이론-증명이-아니라-운영-기준선이다)
 
 ## 자주 헷갈리는 포인트
 - `bandwidth-bound`는 연산이 적다는 뜻이 아니라, 더 낮은 상한이 메모리 이동 쪽이라는 뜻이다.

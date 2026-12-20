@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="disaggregated-prefill-decode" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Distributed Serving</a>
         </nav>
         <h1 id="disaggregated-prefilldecode">Disaggregated Prefill/Decode</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-08-14">2026-08-14</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="disaggregated-prefill-decode">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">4건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:23:40+09:00">2026-06-18<small>17:23 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/9cca62578f0e07eb751faee9d8248f3543475e5d" target="_blank" rel="noreferrer">Add citation context popovers ↗</a></strong><span>본문 · <code>9cca625</code></span></div></li><li><time datetime="2026-06-18T17:09:17+09:00">2026-06-18<small>17:09 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/1d98caac70bd58dab6a461e601d04eaa4fdef53e" target="_blank" rel="noreferrer">Improve citation source navigation ↗</a></strong><span>본문 · 이미지·출처 · <code>1d98caa</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>이 챕터는 LLM 추론을 한 덩어리로 보지 않고, <code>입력을 한 번에 읽어 KV를 만드는 prefill</code>과 <code>토큰을 순차적으로 내보내는 decode</code>를 서로 다른 자원으로 떼어내는 설계를 다룬다. 핵심 질문은 단순하다. 긴 입력이 몰릴 때 같은 GPU 풀에 <a class="concept-link serving" href="../../../02-serving-systems/01-inference-foundations/03-prefill-vs-decode/" data-chapter-link data-concept-title="Prefill vs Decode" data-concept-summary="이번 챕터는 &quot;모델이 응답한다&quot;를 두 조각으로 잘라 보는 수업이다. 사용자가 보낸 입력 전체를 읽어 상태를 만드는 구간이 prefill , 그 상태를 바탕으로 다음 토큰을 한 개씩 이어 붙이는 반복 구간이 decode 다. 둘을 분리해서 보면 왜 어떤 서비스는 첫 글자가 늦고, 어떤 서비스는 시작은 빠른데 길게…" data-concept-relation="선수 학습">prefill과 decode</a>를 같이 태우는 편이 나은가, 아니면 prefill 전용 자원과 decode 전용 자원으로 나눠서 큐를 분리하는 편이 나은가 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 최신성 근거 | prefill/decode 분리 구조와 최신 구현 맥락 설명" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="최신성 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>최신성 근거</span><span>vLLM project</span><em>prefill/decode 분리 구조와 최신 구현 맥락 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | 자원 분리와 KV 전달 tradeoff 비교" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>자원 분리와 KV 전달 tradeoff 비교</em></span></a></sup>.</p>
 <p>2026년 기준 이 설계가 더 자주 언급되는 이유는 긴 context와 multi-tenant workload가 동시에 늘고 있기 때문이다. 장문 문서 요약, RAG, 에이전트 워크플로처럼 입력은 길고 출력은 짧은 요청이 많아질수록, prefill이 shared GPU를 오래 붙잡는 문제가 두드러진다. 반대로 채팅형 요청은 decode 세션이 길게 살아남는다. disaggregation은 이 둘의 병목을 같은 줄에 세워 보지 말고 분리해서 다루자는 제안이다 <sup class="citation-ref"><a href="#source-s1" title="Disaggregated Prefill V1 | vLLM project | 최신성 근거 | prefill/decode 분리 구조와 최신 구현 맥락 설명" aria-label="[S1] Disaggregated Prefill V1 출처로 이동" data-citation-role="최신성 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Disaggregated Prefill V1</strong><span>최신성 근거</span><span>vLLM project</span><em>prefill/decode 분리 구조와 최신 구현 맥락 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | 자원 분리와 KV 전달 tradeoff 비교" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>자원 분리와 KV 전달 tradeoff 비교</em></span></a></sup>.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> Prefill과 decode 자원 분리, KV 전송과 대기열 비용 및 적합한 workload를 다룬다.</p>
 <ul><li>prefill과 decode가 왜 서로 다른 병목을 만드는지 설명할 수 있다.</li><li>disaggregated prefill/decode의 이득 조건을 <code>대기열 절감</code>과 <code>KV 이동 비용</code>의 균형으로 설명할 수 있다.</li><li>긴 입력 요약, 멀티테넌트 챗봇, 구조화된 짧은 응답 같은 workload에서 분리 설계의 우선순위를 구분할 수 있다.</li><li>성능 문제가 생겼을 때 <code>TTFT</code>, <code>토큰당 지연</code>, <code>KV 전송</code>, <code>스케줄링</code> 순서로 진단할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>입력 40k 토큰, 출력 80토큰인 요청이 자주 섞이면 가장 먼저 손봐야 할 것은 decode 속도일까, prefill 대기열일까?</li><li>같은 모델이라도 <code>문서 요약</code>과 <code>짧은 JSON tool 응답</code>이 disaggregation에서 서로 다른 ROI를 보이는 이유는 무엇일까?</li><li>prefix caching이나 KV cache reuse가 있으면 disaggregated prefill/decode는 필요 없어지는가?</li></ul>
@@ -234,7 +245,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

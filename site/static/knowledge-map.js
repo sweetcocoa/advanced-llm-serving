@@ -7,22 +7,6 @@ const TRACK_COLORS = {
   "track:03-system-design": "design",
 };
 
-const shortTitles = {
-  "chapter:transformer-and-autoregressive-lm": "Transformer · AR LM",
-  "chapter:attention-heads-and-kv-representations": "MHA · MQA · GQA · MLA",
-  "chapter:long-context-sparse-attention": "DSA · Indexer · KPool",
-  "chapter:linear-and-hybrid-attention": "Linear · Hybrid Attention",
-  "chapter:moe-architecture-and-conditional-computation": "MoE Architecture",
-  "chapter:diffusion-llm-lineage-and-principles": "Diffusion LLM",
-  "chapter:looped-transformers-and-recurrent-depth": "Looped Transformer",
-  "chapter:convergence-as-iterative-refinement": "반복 정제와 수렴",
-  "chapter:attention-kernels-and-backends": "FlashAttention · FlashInfer",
-  "chapter:kv-cache-and-paged-attention": "KV Cache · PagedAttention",
-  "chapter:long-context-serving-and-kv-memory": "Long-Context Serving",
-  "chapter:iterative-generation-serving": "반복 생성 서빙",
-  "chapter:vllm-tensorrt-llm-neuron-comparison": "vLLM · TensorRT · Neuron",
-};
-
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -325,7 +309,7 @@ export async function initKnowledgeMap(readProgress) {
       button.title = node.title;
       button.setAttribute("aria-label", node.title);
       const progress = completion(node);
-      button.append(element("span", "map-node-title", shortTitles[id] || node.title));
+      button.append(element("span", "map-node-title", node.shortTitle || node.title));
       const status = node.kind === "chapter" ? (progress.done ? "✓ 완료" : node.readingTime || "학습") : progress.done + "/" + progress.total + " 완료";
       button.append(element("span", "map-node-status", status));
       if (progress.total && progress.done === progress.total) button.classList.add("node-complete");
@@ -382,7 +366,8 @@ export async function initKnowledgeMap(readProgress) {
       const link = element("a", "map-open-chapter", "챕터 읽기 →");
       link.href = chapterHref(node);
       actions.append(link);
-      inspector.append(element("p", "map-meta", [node.readingTime, node.updatedAt, progress.done ? "학습 완료" : "미완료"].filter(Boolean).join(" · ")));
+      inspector.append(element("p", "map-meta", [node.readingTime, progress.done ? "학습 완료" : "미완료"].filter(Boolean).join(" · ")));
+      inspector.append(element("p", "map-meta map-date-meta", `내용 기준일 ${node.updatedAt || "기록 없음"} · 최종 편집 ${node.editedAt || "기록 없음"}`));
     } else {
       const button = element("button", "map-open-chapter", node.id === scope ? "전체 지도" : "하위 주제 펼치기 →");
       button.type = "button";

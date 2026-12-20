@@ -1,16 +1,11 @@
 ---
 title: "NPU-Friendly Quantization"
-module: "서빙 시스템 설계"
-chapter: "NPU-Friendly Quantization"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["NPU Architecture Basics", "Quantization Basics"]
+prerequisites: ["npu-architecture-basics", "quantization-basics"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,11 +15,8 @@ source_count: 4
 이 챕터는 양자화를 `몇 비트까지 줄였는가`보다 `runtime이 그대로 읽을 수 있는 quantized artifact를 만들었는가`라는 질문으로 다시 본다. ONNX Runtime 문서는 양자화된 ONNX 표현을 `QOperator`와 `QDQ`로 나눠 설명하고 정적/동적 양자화를 구분한다 [S1]. OpenVINO NNCF 문서는 PTQ, QAT, calibration dataset, `target_device`를 함께 다룬다 [S2]. 여기에 QNN Execution Provider와 OpenVINO NPU 문서를 겹쳐 보면, 정확도가 괜찮은 양자화와 실제 NPU 경로에 얹히는 양자화가 다를 수 있다는 점이 더 선명해진다 [S3][S4].
 
 ## 학습 목표
-- `QOperator`와 `QDQ`를 단순 표기 차이가 아니라 배포 artifact 형식의 차이로 설명할 수 있다.
-- calibration이 정확도 보정 절차이면서 동시에 재현 가능한 scale/zero-point를 고정하는 과정이라는 점을 말할 수 있다.
-- per-tensor/per-channel, symmetric/asymmetric를 품질과 import 복잡도 관점에서 비교할 수 있다.
-- `양자화 품질`과 `backend deployability`가 서로 다른 평가 축이라는 점을 사례로 설명할 수 있다.
-- QNN EP 경로와 OpenVINO NPU 경로에서 무엇을 먼저 확인해야 하는지 디버깅 순서를 정리할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 동일한 Int8 모델이라도 어떤 artifact는 NPU 경로에서 잘 읽히고 어떤 artifact는 계속 fallback이 나는 이유는 무엇인가?

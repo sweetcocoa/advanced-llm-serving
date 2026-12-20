@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="npu-friendly-quantization" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Optimization and Accelerators</a>
         </nav>
         <h1 id="npu-friendly-quantization">NPU-Friendly Quantization</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-03-08</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-03-08">2026-03-08</time></span>
+          <span>최종 편집 <time datetime="2026-08-14">2026-08-14</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="npu-friendly-quantization">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">2건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">4개 챕터 연결</span></summary>
@@ -65,6 +75,7 @@
       <h2 id="수업-개요">수업 개요</h2>
 <p>이 챕터는 <a class="concept-link serving" href="../../../02-serving-systems/04-optimization-and-accelerators/01-quantization-basics/" data-chapter-link data-concept-title="Quantization Basics" data-concept-summary="이번 챕터는 &quot;몇 비트가 더 작으냐&quot;보다 &quot;어떤 형식이 실제 서빙 경로를 끝까지 통과하느냐&quot;를 먼저 묻는다. 근거도 둘로 나눠서 본다. 메모리 예산과 품질 위험은 [식 1], [식 2], 그리고 양자화 오차를 시각화한로 설명하고, backend 호환성은 서버 엔진 문맥의, offload의, compile 산출물의,…" data-concept-relation="선수 학습">양자화</a>를 <code>몇 비트까지 줄였는가</code>보다 <code>runtime이 그대로 읽을 수 있는 quantized artifact를 만들었는가</code>라는 질문으로 다시 본다. ONNX Runtime 문서는 양자화된 ONNX 표현을 <code>QOperator</code>와 <code>QDQ</code>로 나눠 설명하고 정적/동적 양자화를 구분한다 <sup class="citation-ref"><a href="#source-s1" title="Quantize ONNX Models | ONNX Runtime | 핵심 근거 | QOperator , QDQ , 정적/동적 양자화, scale/zero point 설명" aria-label="[S1] Quantize ONNX Models 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Quantize ONNX Models</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>QOperator , QDQ , 정적/동적 양자화, scale/zero point 설명</em></span></a></sup>. OpenVINO NNCF 문서는 PTQ, QAT, calibration dataset, <code>target_device</code>를 함께 다룬다 <sup class="citation-ref"><a href="#source-s2" title="Model Optimization NNCF | OpenVINO | 보조 근거 | PTQ/QAT, calibration dataset, QDQ export, target device 맥락 설명" aria-label="[S2] Model Optimization NNCF 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Model Optimization NNCF</strong><span>보조 근거</span><span>OpenVINO</span><em>PTQ/QAT, calibration dataset, QDQ export, target device 맥락 설명</em></span></a></sup>. 여기에 <a class="concept-link serving" href="../../../02-serving-systems/05-runtime-and-compiler/03-onnx-runtime-qnn/" data-chapter-link data-concept-title="ONNX Runtime QNN" data-concept-summary="Snapdragon PC에서 QNNExecutionProvider 로그는 분명 보이는데, 첫 실행은 무겁고 반복 실행도 기대만큼 줄지 않는 경우가 있다. 이 챕터는 바로 그 장면을 읽는 법을 다룬다. QNN EP는 ONNX Runtime 안에서 ONNX graph의 일부를 Qualcomm QNN backend로…" data-concept-relation="양자화 그래프의 실행">QNN</a> Execution Provider와 OpenVINO NPU 문서를 겹쳐 보면, 정확도가 괜찮은 양자화와 실제 NPU 경로에 얹히는 양자화가 다를 수 있다는 점이 더 선명해진다 <sup class="citation-ref"><a href="#source-s3" title="QNN Execution Provider | ONNX Runtime | 핵심 근거 | quantized ONNX artifact가 runtime partition과 offload 경로에서 어떻게 읽히는지 설명" aria-label="[S3] QNN Execution Provider 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] QNN Execution Provider</strong><span>핵심 근거</span><span>ONNX Runtime</span><em>quantized ONNX artifact가 runtime partition과 offload 경로에서 어떻게 읽히는지 설명</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="NPU device | OpenVINO | 핵심 근거 | Intel NPU target device와 runtime mode 문맥 설명" aria-label="[S4] NPU device 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] NPU device</strong><span>핵심 근거</span><span>OpenVINO</span><em>Intel NPU target device와 runtime mode 문맥 설명</em></span></a></sup>.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> 양자화 graph 표현, calibration, granularity와 NPU backend에서의 import·실행 가능성을 다룬다.</p>
 <ul><li><code>QOperator</code>와 <code>QDQ</code>를 단순 표기 차이가 아니라 배포 artifact 형식의 차이로 설명할 수 있다.</li><li>calibration이 정확도 보정 절차이면서 동시에 재현 가능한 scale/zero-point를 고정하는 과정이라는 점을 말할 수 있다.</li><li>per-tensor/per-channel, symmetric/asymmetric를 품질과 import 복잡도 관점에서 비교할 수 있다.</li><li><code>양자화 품질</code>과 <code>backend deployability</code>가 서로 다른 평가 축이라는 점을 사례로 설명할 수 있다.</li><li>QNN EP 경로와 OpenVINO NPU 경로에서 무엇을 먼저 확인해야 하는지 디버깅 순서를 정리할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>동일한 Int8 모델이라도 어떤 artifact는 NPU 경로에서 잘 읽히고 어떤 artifact는 계속 fallback이 나는 이유는 무엇인가?</li><li>calibration dataset을 대충 만들면 정확도만 흔들리는가, 아니면 artifact 재현성도 흔들리는가?</li><li><code>QDQ로 내보낼지</code>, <code>QOperator로 내보낼지</code>를 선택할 때 bit-width 외에 어떤 질문을 더 해야 하는가?</li></ul>
@@ -217,7 +228,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

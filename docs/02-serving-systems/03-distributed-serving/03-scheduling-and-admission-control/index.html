@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="scheduling-and-admission-control" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Distributed Serving</a>
         </nav>
         <h1 id="scheduling-and-admission-control">Scheduling and Admission Control</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-08-14</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-08-14">2026-08-14</time></span>
+          <span>최종 편집 <time datetime="2026-08-14">2026-08-14</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="scheduling-and-admission-control">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">3건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · <code>e31f31b</code></span></div></li><li><time datetime="2026-06-18T17:23:40+09:00">2026-06-18<small>17:23 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/9cca62578f0e07eb751faee9d8248f3543475e5d" target="_blank" rel="noreferrer">Add citation context popovers ↗</a></strong><span>본문 · <code>9cca625</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">6개 챕터 연결</span></summary>
@@ -66,7 +76,8 @@
 <p>이 챕터는 &quot;모델이 얼마나 빠른가&quot;보다 &quot;지금 누구를 먼저 통과시킬 것인가&quot;를 다룬다. LLM serving에서는 request scheduler가 순서를 정하고, admission control이 새 요청의 진입을 막거나 늦춘다. 둘은 분리된 기능처럼 보이지만, 실제 운영에서는 같은 queue와 같은 자원 예산을 공유하는 식으로 다뤄야 하는 경우가 많다. <code>실무적 추론</code> vLLM 문서는 현대 serving의 기준선을 <a class="concept-link serving" href="../../../02-serving-systems/02-cache-batching-and-generation/02-continuous-batching/" data-chapter-link data-concept-title="Continuous Batching" data-concept-summary="이번 챕터는 &quot;배치를 크게 잡으면 throughput이 오르고, 작게 잡으면 latency가 내려간다&quot;는 단순한 상식을 깨는 데서 출발한다. LLM decode는 요청마다 한 토큰씩 전진하므로, 이미 끝난 요청의 빈자리를 다음 요청으로 바로 메우면 장비가 덜 논다. 그래서 현대 서빙 엔진은 정적인 request…" data-concept-relation="선수 학습">continuous batching</a>과 request scheduling 중심으로 둔다. <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 보조 근거 | continuous batching과 request scheduling이 serving 기준선이라는 설명" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>continuous batching과 request scheduling이 serving 기준선이라는 설명</em></span></a></sup> TensorRT-LLM의 disaggregated serving 문서는 prefill과 decode를 분리해서 비교할 수 있는 구조를 보여 준다. <sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | prefill/decode를 분리해 비교하는 serving 구조 설명" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill/decode를 분리해 비교하는 serving 구조 설명</em></span></a></sup></p>
 <p>이 수업에서는 출처가 직접 주는 기준선과 운영 판단을 구분해서 읽는다. continuous batching과 scheduling의 기준선은 <sup class="citation-ref"><a href="#source-s1" title="vLLM Documentation | vLLM project | 보조 근거 | continuous batching과 request scheduling이 serving 기준선이라는 설명" aria-label="[S1] vLLM Documentation 출처로 이동" data-citation-role="보조 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] vLLM Documentation</strong><span>보조 근거</span><span>vLLM project</span><em>continuous batching과 request scheduling이 serving 기준선이라는 설명</em></span></a></sup>, prefill/decode 분리 비교는 <sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | prefill/decode를 분리해 비교하는 serving 구조 설명" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill/decode를 분리해 비교하는 serving 구조 설명</em></span></a></sup>로 묶고, 공정성 큐, tenant deficit, aging, <code>retry-after</code> jitter 같은 구체 정책은 <code>실무적 추론</code> 또는 <code>운영 휴리스틱</code>으로 명시한다. 이렇게 분리해야 &quot;문서가 직접 말한 사실&quot;과 &quot;운영자가 그 위에서 채택하는 정책&quot;이 섞이지 않는다.</p>
 <h2 id="학습-목표">학습 목표</h2>
-<ul><li>scheduler와 admission control이 각각 무엇을 결정하는지 설명할 수 있다.</li><li>request count보다 token backlog와 active decode 상태가 왜 더 중요한 진단 단위가 되는지 설명할 수 있다. <code>실무적 추론</code></li><li>짧은 요청 위주 정책이 왜 tenant starvation을 만들 수 있는지 사례로 설명할 수 있다. <code>실무적 추론</code></li><li>동일한 <code>retry-after</code> 값이 왜 synchronized retry를 부를 수 있는지 설명할 수 있다. <code>실무적 추론</code></li><li>prefill/decode 분리가 scheduler 논의를 다른 비교 축으로 옮긴다는 점을 설명할 수 있다. <sup class="citation-ref"><a href="#source-s2" title="Disaggregated Serving | NVIDIA TensorRT LLM | 보조 근거 | prefill/decode를 분리해 비교하는 serving 구조 설명" aria-label="[S2] Disaggregated Serving 출처로 이동" data-citation-role="보조 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Disaggregated Serving</strong><span>보조 근거</span><span>NVIDIA TensorRT LLM</span><em>prefill/decode를 분리해 비교하는 serving 구조 설명</em></span></a></sup></li></ul>
+<p><strong>학습 범위</strong> 요청 수용과 실행 순서, token backlog, 공정성, 과부하 및 재시도 정책을 다룬다.</p>
+<ul><li>scheduler와 admission control이 각각 무엇을 결정하는지 설명할 수 있다.</li><li>request count보다 token backlog와 active decode 상태가 왜 더 중요한 진단 단위가 되는지 설명할 수 있다. <code>실무적 추론</code></li><li>짧은 요청 위주 정책이 왜 tenant starvation을 만들 수 있는지 사례로 설명할 수 있다. <code>실무적 추론</code></li><li>동일한 <code>retry-after</code> 값이 왜 synchronized retry를 부를 수 있는지 설명할 수 있다. <code>실무적 추론</code></li><li>prefill/decode 분리가 scheduler 논의를 다른 비교 축으로 옮긴다는 점을 설명할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>긴 문서 요약 요청 1개와 짧은 채팅 요청 20개가 동시에 들어오면, 평균 latency만 좋아지면 정책이 좋은 것일까?</li><li>queue 길이가 길어졌을 때 먼저 의심해야 할 것은 scheduler일까, admission일까?</li><li>서버가 거절 응답에 <code>retry-after: 2</code>를 일괄로 넣으면 왜 다음 파형이 더 거세질 수 있을까?</li></ul>
 <h2 id="강의-스크립트">강의 스크립트</h2>
@@ -236,7 +247,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

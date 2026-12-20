@@ -1,16 +1,11 @@
 ---
 title: "KV Cache and PagedAttention"
-module: "서빙 시스템 설계"
-chapter: "KV Cache and PagedAttention"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Serving Stack Overview", "Prefill vs Decode"]
+prerequisites: ["serving-stack-overview", "prefill-vs-decode"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -22,11 +17,8 @@ source_count: 4
 이어 읽기: [어텐션 커널과 백엔드](../08-attention-kernels-and-backends/README.md)에서 paged KV를 읽는 백엔드와 동일한 입력을 비교한다.
 
 ## 학습 목표
-- KV cache가 decode 계산량을 줄이는 핵심 상태라는 점을 설명할 수 있다.
-- KV cache가 커질수록 왜 memory footprint가 곧 운영 제약이 되는지 설명할 수 있다.
-- 연속 메모리 할당 방식이 가변 길이 요청에서 왜 fragmentation을 키우는지 말할 수 있다.
-- PagedAttention이 block table로 무엇을 바꾸는지 설명할 수 있다.
-- prefix reuse와 cache placement를 같은 문제로 보면 안 되는 이유를 구분할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 매 토큰 생성 때 이전 토큰의 K, V를 다시 계산한다면 긴 응답에서 어떤 일이 벌어질까?

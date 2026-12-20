@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="iterative-model-evaluation-and-adoption" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Frontier and Evaluation</a>
         </nav>
         <h1 id="반복-생성-모델의-평가와-도입-판단">반복 생성 모델의 평가와 도입 판단</h1>
-        <div class="chapter-hero-meta"><span>45-60 min</span><span>업데이트 2026-12-18</span></div>
+        <div class="chapter-hero-meta">
+          <span>45-60 min</span>
+          <span>내용 기준일 <time datetime="2026-12-18">2026-12-18</time></span>
+          <span>최종 편집 <time datetime="2026-12-18">2026-12-18</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="iterative-model-evaluation-and-adoption">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">2건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-18T12:46:42+09:00">2026-12-18<small>12:46 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e1f12450c7c196da2bbbe49c148fa12a5264f363" target="_blank" rel="noreferrer">Redesign learning site as an interactive knowledge atlas ↗</a></strong><span>본문 · <code>e1f1245</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>e31f31b</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">3개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>이 챕터는 Diffusion LLM과 recurrent-depth Transformer의 원리를 다시 설명하지 않는다. 모델 논문과 runtime 논문이 내놓은 서로 다른 주장을 같은 의사결정표에 올리는 방법을 다룬다. 핵심은 headline speedup이 아니라 <strong>같은 품질 조건에서 실제 workload의 SLO를 얼마나 많이 만족시키는가</strong>다.</p>
 <p>반복 생성 모델은 최종 문자열만 비교해서는 실패 원인을 찾기 어렵다. Diffusion sampler는 token을 확정하거나 되돌리는 trajectory를 가지며 <sup class="citation-ref"><a href="#source-s2" title="Answer First, Reason Later | Yeom et al. | 핵심 근거 | commitment trajectory와 reasoning collapse" aria-label="[S2] Answer First, Reason Later 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Answer First, Reason Later</strong><span>핵심 근거</span><span>Yeom et al.</span><em>commitment trajectory와 reasoning collapse</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="Where and When to Commit | Lee et al. | 핵심 근거 | 위치 commitment와 sequence 종료 분리" aria-label="[S3] Where and When to Commit 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Where and When to Commit</strong><span>핵심 근거</span><span>Lee et al.</span><em>위치 commitment와 sequence 종료 분리</em></span></a></sup><sup class="citation-ref"><a href="#source-s4" title="Archer: Adaptive Reuse of Cached Hidden States | He et al. | 핵심 근거 | rollback과 stable final latency 평가" aria-label="[S4] Archer: Adaptive Reuse of Cached Hidden States 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Archer: Adaptive Reuse of Cached Hidden States</strong><span>핵심 근거</span><span>He et al.</span><em>rollback과 stable final latency 평가</em></span></a></sup>, adaptive-depth model은 입력과 token마다 다른 loop trajectory를 가진다 <sup class="citation-ref"><a href="#source-s5" title="Adaptive Depth in Looped Transformers | Popescu et al. | 핵심 근거 | trajectory, gate, readout 실패 분리" aria-label="[S5] Adaptive Depth in Looped Transformers 출처로 이동" data-citation-role="핵심 근거">[S5]<span class="citation-popover" role="tooltip"><strong>[S5] Adaptive Depth in Looped Transformers</strong><span>핵심 근거</span><span>Popescu et al.</span><em>trajectory, gate, readout 실패 분리</em></span></a></sup><sup class="citation-ref"><a href="#source-s6" title="Loop, Think, &amp; Generalize | Kohli et al. | 핵심 근거 | depth generalization과 overthinking 평가" aria-label="[S6] Loop, Think, &amp; Generalize 출처로 이동" data-citation-role="핵심 근거">[S6]<span class="citation-popover" role="tooltip"><strong>[S6] Loop, Think, &amp; Generalize</strong><span>핵심 근거</span><span>Kohli et al.</span><em>depth generalization과 overthinking 평가</em></span></a></sup>. 따라서 모델 품질, 계산량, trajectory, runtime utilization을 함께 기록해야 한다. 이 계측을 갖춘 뒤에야 연구 checkpoint, custom runtime, production engine 가운데 어느 수준까지 채택할지 판단할 수 있다.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> 반복 생성 모델의 품질, trajectory, 계산량, 지연 SLO와 근거 수준을 비교해 채택 여부를 판단한다.</p>
 <ul><li>논문의 주장을 objective, architecture, sampler/exit, runtime으로 분류할 수 있다.</li><li>AR, diffusion, recurrent-depth 모델을 비교하는 공정한 <a class="concept-link serving" href="../../../02-serving-systems/06-production-operations/01-benchmarking-and-observability/" data-chapter-link data-concept-title="Benchmarking and Observability" data-concept-summary="이 챕터의 출발점은 단순하다. 좋은 benchmark는 현실을 일부러 깎아 내리고, 좋은 observability는 현실의 흔들림을 일부러 남긴다. 그래서 둘 다 숫자를 다루지만 같은 표로 합치면 곧바로 오판이 생긴다. 하나는 &quot;같은 조건에서 무엇이 더 낫나&quot;를 묻고, 다른 하나는 &quot;지금 어디가 무너지는가&quot;를…" data-concept-relation="품질과 goodput 평가">benchmark</a> matrix를 설계할 수 있다.</li><li>Commitment, rollback, halting을 재현할 trajectory log schema를 정의할 수 있다.</li><li>품질, 계산량, latency SLO를 하나의 채택 기준으로 결합할 수 있다.</li><li>이론적 compute 절감과 실제 serving speedup을 구분할 수 있다.</li><li>연구 결과의 evidence level에 맞춰 도입·파일럿·보류 결정을 내릴 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>8배 높은 tokens/s와 2점 낮은 정확도를 하나의 speedup으로 보고해도 되는가?</li><li>Diffusion output이 한 번 노출된 뒤 rollback됐다면 TTFT는 어느 시점을 재야 하는가?</li><li>평균 loop 수가 절반으로 줄었지만 p99 latency가 늘었다면 adaptive depth는 성공인가?</li><li>공개 checkpoint와 논문 속 custom kernel 중 어느 쪽을 production 후보라고 불러야 하는가?</li></ul>
@@ -205,7 +216,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

@@ -1,16 +1,11 @@
 ---
 title: "Disaggregated Prefill/Decode"
-module: "서빙 시스템 설계"
-chapter: "Disaggregated Prefill/Decode"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Prefill vs Decode", "Continuous Batching"]
+prerequisites: ["prefill-vs-decode", "continuous-batching"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 6
 ---
 
@@ -22,10 +17,8 @@ source_count: 6
 2026년 기준 이 설계가 더 자주 언급되는 이유는 긴 context와 multi-tenant workload가 동시에 늘고 있기 때문이다. 장문 문서 요약, RAG, 에이전트 워크플로처럼 입력은 길고 출력은 짧은 요청이 많아질수록, prefill이 shared GPU를 오래 붙잡는 문제가 두드러진다. 반대로 채팅형 요청은 decode 세션이 길게 살아남는다. disaggregation은 이 둘의 병목을 같은 줄에 세워 보지 말고 분리해서 다루자는 제안이다 [S1][S2].
 
 ## 학습 목표
-- prefill과 decode가 왜 서로 다른 병목을 만드는지 설명할 수 있다.
-- disaggregated prefill/decode의 이득 조건을 `대기열 절감`과 `KV 이동 비용`의 균형으로 설명할 수 있다.
-- 긴 입력 요약, 멀티테넌트 챗봇, 구조화된 짧은 응답 같은 workload에서 분리 설계의 우선순위를 구분할 수 있다.
-- 성능 문제가 생겼을 때 `TTFT`, `토큰당 지연`, `KV 전송`, `스케줄링` 순서로 진단할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 입력 40k 토큰, 출력 80토큰인 요청이 자주 섞이면 가장 먼저 손봐야 할 것은 decode 속도일까, prefill 대기열일까?

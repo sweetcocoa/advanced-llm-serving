@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="windows-ml" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Runtime and Compiler</a>
         </nav>
         <h1 id="windows-ml-2x와-execution-provider-배포">Windows ML 2.x와 Execution Provider 배포</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-08-14</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-08-14">2026-08-14</time></span>
+          <span>최종 편집 <time datetime="2026-08-14">2026-08-14</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="windows-ml">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">2건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>e31f31b</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">2개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>Windows ML 2.x의 핵심은 NPU를 자동으로 골라 주는 단일 API가 아니다. 앱이 ONNX Runtime을 사용하면서 장치별 <a class="concept-link serving" href="../../../02-serving-systems/05-runtime-and-compiler/02-runtime-and-execution-provider/" data-chapter-link data-concept-title="Runtime and Execution Provider" data-concept-summary="이 챕터의 첫 질문은 세션 생성 시 runtime이 무엇을 확인하고, 이미 있는 artifact를 import할지 새로 compile할지를 어떻게 가르는가 이다. ONNX는 runtime이 읽기 시작하는 공통 입력으로 graph, operator, opset import를 제공하고, QNN Execution…" data-concept-relation="선수 학습">Execution Provider</a>(EP)를 어떻게 발견하고, 설치하고, 등록하고, 업데이트할지를 Windows 차원에서 관리하는 경로다. <code>ExecutionProviderCatalog</code>는 호환 EP를 동적으로 내려받아 시스템 전체에서 공유하고 Windows Update로 갱신할 수 있다. 앱이 EP 바이너리를 직접 포함하는 Bring Your Own EP(BYO EP)도 대안으로 남아 있다. <sup class="citation-ref"><a href="#source-s1" title="What is Windows ML? | Microsoft Learn | 핵심 근거 | Windows ML과 ONNX Runtime의 공식 구조" aria-label="[S1] What is Windows ML? 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] What is Windows ML?</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>Windows ML과 ONNX Runtime의 공식 구조</em></span></a></sup> <sup class="citation-ref"><a href="#source-s2" title="Install Windows ML execution providers | Microsoft Learn | 핵심 근거 | ExecutionProviderCatalog , 동적 설치·등록·업데이트, 첫 실행 비용" aria-label="[S2] Install Windows ML execution providers 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Install Windows ML execution providers</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>ExecutionProviderCatalog , 동적 설치·등록·업데이트, 첫 실행 비용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="Windows ML EPs vs. bring your own | Microsoft Learn | 보조 근거 | catalog, BYO EP, 혼합 전략의 공식 비교" aria-label="[S4] Windows ML EPs vs. bring your own 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Windows ML EPs vs. bring your own</strong><span>보조 근거</span><span>Microsoft Learn</span><em>catalog, BYO EP, 혼합 전략의 공식 비교</em></span></a></sup></p>
 <p>따라서 Windows ML과 직접 EP 사용은 양자택일이 아니다. 일반 소비자 장치에서는 catalog를 우선하고, 오프라인·관리형 장치·엄격한 버전 고정 환경에서는 BYO EP를 쓰거나 catalog 실패 시 bundled EP로 넘어가는 혼합 전략도 가능하다. <sup class="citation-ref"><a href="#source-s2" title="Install Windows ML execution providers | Microsoft Learn | 핵심 근거 | ExecutionProviderCatalog , 동적 설치·등록·업데이트, 첫 실행 비용" aria-label="[S2] Install Windows ML execution providers 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] Install Windows ML execution providers</strong><span>핵심 근거</span><span>Microsoft Learn</span><em>ExecutionProviderCatalog , 동적 설치·등록·업데이트, 첫 실행 비용</em></span></a></sup> <sup class="citation-ref"><a href="#source-s4" title="Windows ML EPs vs. bring your own | Microsoft Learn | 보조 근거 | catalog, BYO EP, 혼합 전략의 공식 비교" aria-label="[S4] Windows ML EPs vs. bring your own 출처로 이동" data-citation-role="보조 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Windows ML EPs vs. bring your own</strong><span>보조 근거</span><span>Microsoft Learn</span><em>catalog, BYO EP, 혼합 전략의 공식 비교</em></span></a></sup></p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> Windows ML의 EP 준비와 배포 생애주기, BYO EP 및 실제 graph coverage 검증을 다룬다.</p>
 <ul><li>Windows ML, ONNX Runtime, EP catalog, 장치의 관계를 설명할 수 있다.</li><li><code>ExecutionProviderCatalog</code>가 EP를 발견·설치·등록하는 흐름을 설명할 수 있다.</li><li>catalog와 BYO EP의 배포·업데이트·호환성 책임을 비교할 수 있다.</li><li>EP를 확보한 것과 모델 graph가 실제 장치에서 효율적으로 실행되는 것을 구분할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>첫 실행 시 네트워크를 사용할 수 없는 제품이라면 catalog만으로 충분한가?</li><li>EP 버전을 엄격히 고정해야 한다면 자동 업데이트가 장점인가, 변경 위험인가?</li><li>catalog에서 NPU EP를 찾았다는 사실만으로 실제 NPU 실행률을 알 수 있는가?</li></ul>
@@ -182,7 +193,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

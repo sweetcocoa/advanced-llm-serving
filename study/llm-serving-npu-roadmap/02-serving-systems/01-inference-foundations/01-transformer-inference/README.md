@@ -1,16 +1,11 @@
 ---
 title: "Transformer Inference"
-module: "서빙 시스템 설계"
-chapter: "Transformer Inference"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Transformer와 Autoregressive Language Model"]
+prerequisites: ["transformer-and-autoregressive-lm"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,10 +15,8 @@ source_count: 4
 이 챕터는 Transformer를 "attention 식 하나"로 소개하지 않고, 실제 요청이 `prefill -> decode`를 지나며 어떤 계산과 어떤 메모리 읽기를 만들어 내는지 따라간다. 핵심 질문은 단순하다. 더 긴 문맥, 더 넓은 표현 공간, 더 자주 과거를 참조하는 모델 설정이 실제 품질을 얼마나 올리고, 그 대가로 prefill FLOPs와 decode memory traffic을 얼마나 늘리느냐이다 [S1][S2]. 2026년 기준의 serving 문서가 prefix caching, paged attention, continuous batching 같은 기능을 별도 운영 항목으로 다루는 이유도 이 tradeoff가 여전히 현재형이기 때문이다 [S3]. 최신 runtime release note가 계속 갱신되는 사실 자체도, 추론 경로 최적화가 끝난 문제가 아니라는 보조 신호로 읽을 수 있다 [S4].
 
 ## 학습 목표
-- `prefill`과 `decode`를 서로 다른 비용 구조로 설명할 수 있다.
-- self-attention을 설명할 때 `QKV projection`, `output projection`, `FFN`, `KV cache`를 함께 묶어 말할 수 있다.
-- 더 긴 문맥, 더 많은 head, 더 큰 hidden/FFN이 어떤 품질 이득을 주고 어떤 비용을 늘리는지 서비스 관점에서 비교할 수 있다.
-- "느리다"는 불만을 TTFT 문제와 TPOT 문제로 분리해 진단 순서를 세울 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 코드 질의봇에서 긴 저장소 prefix를 계속 넣는 것은 언제 가치가 크고, 언제 prefill 낭비가 될까?
@@ -131,13 +124,8 @@ flowchart TD
 ```
 
 ### Part 6. 엔진 문서와 release note를 같이 보는 이유
-**학습자:** 이 챕터는 기초인데도 왜 엔진 문서가 들어오나요?
 
-**교수자:** 수식만 보면 Transformer 추론이 고정된 절차처럼 보이기 쉽기 때문입니다. 하지만 실제 serving 엔진은 prefix caching, paged attention, continuous batching처럼 같은 모델을 다른 실행 경로로 돌립니다 [S3]. 이 기능들은 논문 바깥의 디테일이 아니라, 바로 앞에서 본 `prefill 낭비`와 `decode cache traffic`을 줄이기 위한 장치입니다.
-
-**학습자:** [S4]는 직접 알고리즘 근거라기보다 최신성 근거처럼 보입니다. 이 챕터에서 너무 강하게 읽히지는 않나요?
-
-**교수자:** [S4]는 구체 알고리즘의 근거라기보다 최신성 보조 근거입니다. 2026년에도 런타임 릴리스 노트가 계속 갱신된다는 사실 자체가, 배포 경로와 실행 최적화가 여전히 현재형 운영 문제라는 점을 보여 줍니다. 이 챕터에서 일반화의 근거는 [S1][S2][S3]이고, [S4]는 "지금도 이 영역이 움직이고 있다"는 수준으로만 읽는 편이 안전합니다.
+[기술 업데이트에서 읽기](./updates.md#part-6-엔진-문서와-release-note를-같이-보는-이유)
 
 ## 자주 헷갈리는 포인트
 - attention이 Transformer의 핵심 개념인 것과, serving 병목의 최댓값이 항상 attention인 것은 다르다.

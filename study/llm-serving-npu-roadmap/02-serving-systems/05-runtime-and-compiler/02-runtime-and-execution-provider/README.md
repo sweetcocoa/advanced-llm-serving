@@ -1,16 +1,11 @@
 ---
 title: "Runtime and Execution Provider"
-module: "서빙 시스템 설계"
-chapter: "Runtime and Execution Provider"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["ONNX Graph and Lowering"]
+prerequisites: ["onnx-graph-and-lowering"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -22,11 +17,8 @@ source_count: 4
 [합성] 그래서 이 챕터에서 execution provider는 일반론으로서의 "플러그인"보다, `session creation 동안 graph partition 권한을 행사하고 artifact reuse 경로를 선택하게 만드는 계층`으로 읽는 편이 맞다. runtime 차이는 steady-state kernel보다 compile path와 import path가 갈리는 지점에서 먼저 드러난다.
 
 ## 학습 목표
-- 세션 생성 시 runtime이 확인하는 항목을 `model graph`, `shape/quantization 조건`, `device target`, `artifact hit 여부`로 정리할 수 있다.
-- QNN EP에서 provider/session option이 왜 admission 조건과 artifact reuse 경로를 함께 드러내는지 설명할 수 있다. [S2]
-- AI Hub의 `qnn_context_binary`와 `precompiled_qnn_onnx`를 앱 내 compile 경로와 배포 전 precompile 경로의 차이로 비교할 수 있다. [S3]
-- OpenVINO NPU에서 device/property surface와 `ov::cache_dir`가 compile/import 분기를 어떻게 드러내는지 설명할 수 있다. [S4]
-- 첫 실행만 느린 앱이나 장치별 warm start 차이를 보면 먼저 어떤 runtime surface를 확인해야 하는지 판단할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 ONNX인데 Snapdragon 앱은 첫 실행만 오래 걸리고, 다른 앱은 설치 직후에도 바로 시작된다. 두 앱은 세션 생성에서 무엇이 다를까?

@@ -1,16 +1,11 @@
 ---
 title: "Scheduling and Admission Control"
-module: "서빙 시스템 설계"
-chapter: "Scheduling and Admission Control"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Continuous Batching", "LLM Inference Metrics"]
+prerequisites: ["continuous-batching", "llm-inference-metrics"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-08-14"
 source_count: 2
 ---
 
@@ -22,11 +17,8 @@ source_count: 2
 이 수업에서는 출처가 직접 주는 기준선과 운영 판단을 구분해서 읽는다. continuous batching과 scheduling의 기준선은 [S1], prefill/decode 분리 비교는 [S2]로 묶고, 공정성 큐, tenant deficit, aging, `retry-after` jitter 같은 구체 정책은 `실무적 추론` 또는 `운영 휴리스틱`으로 명시한다. 이렇게 분리해야 "문서가 직접 말한 사실"과 "운영자가 그 위에서 채택하는 정책"이 섞이지 않는다.
 
 ## 학습 목표
-- scheduler와 admission control이 각각 무엇을 결정하는지 설명할 수 있다.
-- request count보다 token backlog와 active decode 상태가 왜 더 중요한 진단 단위가 되는지 설명할 수 있다. `실무적 추론`
-- 짧은 요청 위주 정책이 왜 tenant starvation을 만들 수 있는지 사례로 설명할 수 있다. `실무적 추론`
-- 동일한 `retry-after` 값이 왜 synchronized retry를 부를 수 있는지 설명할 수 있다. `실무적 추론`
-- prefill/decode 분리가 scheduler 논의를 다른 비교 축으로 옮긴다는 점을 설명할 수 있다. [S2]
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 긴 문서 요약 요청 1개와 짧은 채팅 요청 20개가 동시에 들어오면, 평균 latency만 좋아지면 정책이 좋은 것일까?

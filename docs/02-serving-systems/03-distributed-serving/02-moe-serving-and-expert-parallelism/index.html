@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="moe-serving-and-expert-parallelism" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Distributed Serving</a>
         </nav>
         <h1 id="moe-serving-and-expert-parallelism">MoE Serving and Expert Parallelism</h1>
-        <div class="chapter-hero-meta"><span>35-50 min</span><span>업데이트 2026-08-14</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-50 min</span>
+          <span>내용 기준일 <time datetime="2026-08-14">2026-08-14</time></span>
+          <span>최종 편집 <time datetime="2026-08-14">2026-08-14</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="moe-serving-and-expert-parallelism">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">2건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>e31f31b</code></span></div></li><li><time datetime="2026-03-08T23:21:59+09:00">2026-03-08<small>23:21 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/afd7ce201ba624be43b03013e029af683d285e3f" target="_blank" rel="noreferrer">Initialize GitHub Pages study site ↗</a></strong><span>이미지·출처 · <code>afd7ce2</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">2개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>이 장은 학습된 <a class="concept-link model" href="../../../01-llm-models/02-mixture-of-experts/01-moe-architecture-and-conditional-computation/" data-chapter-link data-concept-title="MoE Architecture and Conditional Computation" data-concept-summary="Dense Transformer의 FFN은 모든 token에 같은 파라미터를 적용한다. Mixture of Experts(MoE)는 여러 FFN expert를 준비한 뒤 router가 token마다 일부 expert만 선택한다. 모델의 전체 용량은 늘리면서 한 token이 거치는 계산은 제한하는…" data-concept-relation="선수 학습">MoE</a> 모델을 여러 accelerator에 배포할 때 생기는 실행 문제만 다룬다. 모델은 expert layout, top-k, gate weight, capacity와 overflow semantics를 contract로 넘긴다고 가정한다 <sup class="citation-ref"><a href="#source-s1" title="Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer | Google Research / arXiv | 핵심 근거 | expert routing과 load imbalance가 실행 경로에 주는 조건" aria-label="[S1] Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>expert routing과 load imbalance가 실행 경로에 주는 조건</em></span></a></sup><sup class="citation-ref"><a href="#source-s2" title="GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding | Google Research / arXiv | 핵심 근거 | top 2 dispatch, capacity, sharding과 분산 실행 경로" aria-label="[S2] GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>top 2 dispatch, capacity, sharding과 분산 실행 경로</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity | Google Research / JMLR | 핵심 근거 | top 1과 capacity/overflow가 runtime에 넘기는 조건" aria-label="[S3] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</strong><span>핵심 근거</span><span>Google Research / JMLR</span><em>top 1과 capacity/overflow가 runtime에 넘기는 조건</em></span></a></sup>. Runtime은 router가 선택한 token을 expert가 있는 rank로 dispatch하고, expert별 batch를 실행한 뒤 결과를 원래 token 순서로 combine한다.</p>
 <p>병목은 expert FLOPs의 합으로 결정되지 않는다. Token routing이 매 step 달라지므로 hot expert queue, cross-node all-to-all, placement, 작은 batch에서 드러나는 통신 고정비가 p95와 p99를 만든다 <sup class="citation-ref"><a href="#source-s2" title="GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding | Google Research / arXiv | 핵심 근거 | top 2 dispatch, capacity, sharding과 분산 실행 경로" aria-label="[S2] GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding 출처로 이동" data-citation-role="핵심 근거">[S2]<span class="citation-popover" role="tooltip"><strong>[S2] GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>top 2 dispatch, capacity, sharding과 분산 실행 경로</em></span></a></sup><sup class="citation-ref"><a href="#source-s3" title="Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity | Google Research / JMLR | 핵심 근거 | top 1과 capacity/overflow가 runtime에 넘기는 조건" aria-label="[S3] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity 출처로 이동" data-citation-role="핵심 근거">[S3]<span class="citation-popover" role="tooltip"><strong>[S3] Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</strong><span>핵심 근거</span><span>Google Research / JMLR</span><em>top 1과 capacity/overflow가 runtime에 넘기는 조건</em></span></a></sup>. vLLM도 Expert Parallel Load Balancer(EPLB)를 별도 운영 기능으로 제공하며 추론 중 expert 불균형을 placement 문제로 다룬다 <sup class="citation-ref"><a href="#source-s4" title="Expert Parallel Deployment | vLLM project | 핵심 근거 | expert parallel 배포, EPLB와 balancedness 설정" aria-label="[S4] Expert Parallel Deployment 출처로 이동" data-citation-role="핵심 근거">[S4]<span class="citation-popover" role="tooltip"><strong>[S4] Expert Parallel Deployment</strong><span>핵심 근거</span><span>vLLM project</span><em>expert parallel 배포, EPLB와 balancedness 설정</em></span></a></sup>.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> MoE의 dispatch·expert·combine 실행과 expert 배치, all-to-all 통신, 불균형 및 tail latency를 다룬다.</p>
 <ul><li>Dispatch-all-to-all-expert-combine 실행 경로를 설명할 수 있다.</li><li>Expert Parallelism(EP)과 dense <a class="concept-link serving" href="../../../02-serving-systems/03-distributed-serving/04-model-parallelism-tp-pp-ep/" data-chapter-link data-concept-title="Model Parallelism: TP, PP, EP" data-concept-summary="이번 챕터는 &quot;모델을 여러 장비에 찢어 놓는다&quot;는 한 문장을 세 갈래로 분해한다. vLLM 문서는 tensor parallelism, pipeline parallelism, expert parallelism을 서로 다른 분산 추론 축으로 다룬다. 이 수업에서는 그 사실을 기준선으로 삼아, TP는 레이어 안쪽…" data-concept-relation="이어지는 학습">Tensor Parallelism</a>(TP)을 구분할 수 있다.</li><li>Hot expert와 straggler가 step tail latency를 만드는 과정을 설명할 수 있다.</li><li>Expert placement와 EPLB의 효과와 비용을 말할 수 있다.</li><li>Low-batch workload에서 amortization이 깨지는 조건을 판단할 수 있다.</li><li>Router, queue, fabric, placement 순서로 장애를 진단할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>평균 utilization이 비슷한데 일부 요청의 p99만 길어질 수 있는가?</li><li>자주 함께 선택되는 expert를 다른 node에 놓으면 어떤 tensor가 매 step 이동하는가?</li><li>Expert를 재배치해서 얻는 균형 개선은 weight 이동 비용보다 항상 큰가?</li></ul>
@@ -179,7 +190,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

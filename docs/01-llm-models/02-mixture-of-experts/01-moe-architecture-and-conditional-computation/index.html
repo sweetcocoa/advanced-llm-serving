@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../assets/style.css?v=20261220">
-  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220">
+  <link rel="stylesheet" href="../../../assets/style.css?v=20261220-history">
+  <link rel="stylesheet" href="../../../assets/knowledge-map.css?v=20261220-history">
 </head>
 <body class="page-chapter" data-page-kind="chapter" data-page-id="moe-architecture-and-conditional-computation" data-root-prefix="../../../">
   <div class="reading-progress" data-reading-progress></div>
@@ -35,7 +35,12 @@
           <a href="../">Mixture of Experts</a>
         </nav>
         <h1 id="moe-architecture-and-conditional-computation">MoE Architecture and Conditional Computation</h1>
-        <div class="chapter-hero-meta"><span>35-45 min</span><span>업데이트 2026-12-18</span></div>
+        <div class="chapter-hero-meta">
+          <span>35-45 min</span>
+          <span>내용 기준일 <time datetime="2026-12-18">2026-12-18</time></span>
+          <span>최종 편집 <time datetime="2026-12-18">2026-12-18</time></span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="moe-architecture-and-conditional-computation">학습 완료로 표시</button></div>
     </section>
@@ -43,6 +48,11 @@
     <div class="page-layout">
       <section class="page-main content-shell">
 
+
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">2건</span></summary>
+      <div class="chapter-history-body"><p>커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다.</p><ol class="chapter-history-list"><li><time datetime="2026-12-18T12:46:42+09:00">2026-12-18<small>12:46 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e1f12450c7c196da2bbbe49c148fa12a5264f363" target="_blank" rel="noreferrer">Redesign learning site as an interactive knowledge atlas ↗</a></strong><span>본문 · <code>e1f1245</code></span></div></li><li><time datetime="2026-08-14T20:12:44+09:00">2026-08-14<small>20:12 KST</small></time><div class="chapter-history-entry"><strong><a href="https://github.com/sweetcocoa/advanced-llm-serving/commit/e31f31bd1d3ba468b181852ac12e6434386b8c1b" target="_blank" rel="noreferrer">Refactor curriculum into model and serving tracks ↗</a></strong><span>본문 · 복습 문제 · 이미지·출처 · <code>e31f31b</code></span></div></li></ol></div>
+    </details>
 
     <details class="chapter-local-map" data-chapter-navigation open>
       <summary><span class="chapter-map-title">주변 지식 지도</span><span class="chapter-map-count">2개 챕터 연결</span></summary>
@@ -66,6 +76,7 @@
 <p>Dense <a class="concept-link model" href="../../../01-llm-models/01-autoregressive-transformers/01-transformer-and-autoregressive-lm/" data-chapter-link data-concept-title="Transformer와 Autoregressive Language Model" data-concept-summary="GPT 계열 모델을 이해하려면 Transformer라는 신경망 구조와 autoregressive라는 확률 모델링 방식을 분리해서 본 뒤 다시 결합해야 한다. Transformer는 token 표현이 attention과 feed forward network를 통과하며 갱신되는 방법을 정한다.…" data-concept-relation="선수 학습">Transformer</a>의 FFN은 모든 token에 같은 파라미터를 적용한다. Mixture-of-Experts(MoE)는 여러 FFN expert를 준비한 뒤 router가 token마다 일부 expert만 선택한다. 모델의 전체 용량은 늘리면서 한 token이 거치는 계산은 제한하는 <code>conditional computation</code>이 핵심이다 <sup class="citation-ref"><a href="#source-s1" title="Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer | Google Research / arXiv | 핵심 근거 | conditional computation, sparse gating, load balancing objective의 출발점" aria-label="[S1] Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer 출처로 이동" data-citation-role="핵심 근거">[S1]<span class="citation-popover" role="tooltip"><strong>[S1] Outrageously Large Neural Networks: The Sparsely Gated Mixture of Experts Layer</strong><span>핵심 근거</span><span>Google Research / arXiv</span><em>conditional computation, sparse gating, load balancing objective의 출발점</em></span></a></sup>.</p>
 <p>이 장에서는 MoE를 분산 통신 기법이 아니라 모델 architecture로 읽는다. 총 파라미터와 활성 파라미터, router의 top-k 선택, capacity와 load-balancing objective를 차례로 살펴본다. 마지막에는 모델이 serving runtime에 넘겨야 할 contract를 명시한다. 실제 dispatch, all-to-all, placement와 EPLB는 <code>MoE Serving and Expert Parallelism</code> 장의 주제다.</p>
 <h2 id="학습-목표">학습 목표</h2>
+<p><strong>학습 범위</strong> Expert 선택, routing과 combine, capacity, load balancing, 활성 파라미터와 모델 실행 의미를 다룬다.</p>
 <ul><li>Dense FFN과 sparse MoE layer의 차이를 conditional computation 관점에서 설명할 수 있다.</li><li>총 파라미터 수와 token당 활성 파라미터 수를 구분할 수 있다.</li><li>Router score, top-k gating, weighted combine의 forward path를 설명할 수 있다.</li><li>Expert capacity와 overflow semantics가 모델 동작을 어떻게 바꾸는지 말할 수 있다.</li><li>Load-balancing objective가 필요한 이유와 한계를 설명할 수 있다.</li><li>GShard top-2와 Switch Transformer top-1을 구조적 trade-off로 비교할 수 있다.</li><li>Runtime이 알아야 할 serving contract를 작성할 수 있다.</li></ul>
 <h2 id="수업-전에-생각할-질문">수업 전에 생각할 질문</h2>
 <ul><li>파라미터가 열 배 많은 모델이 token당 계산량은 비슷할 수 있는가?</li><li>Router가 항상 같은 expert를 고르면 큰 MoE의 용량을 활용한다고 볼 수 있는가?</li><li>Capacity를 넘은 token을 버리는 것과 다른 expert로 보내는 것은 같은 모델인가?</li></ul>
@@ -190,7 +201,7 @@ $$</div>
     </aside>
     </div>
   </main>
-  <script type="module" src="../../../assets/app.js?v=20261220"></script>
+  <script type="module" src="../../../assets/app.js?v=20261220-history"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

@@ -1,16 +1,11 @@
 ---
 title: "Long-Context Serving and KV Memory"
-module: "서빙 시스템 설계"
-chapter: "Long-Context Serving and KV Memory"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["KV Cache and PagedAttention", "LLM Inference Metrics"]
+prerequisites: ["kv-cache-and-paged-attention", "llm-inference-metrics"]
 visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-updated_at: "2026-11-20"
 source_count: 9
 ---
 
@@ -24,10 +19,8 @@ vLLM의 disaggregated prefill과 context parallel 문서는 긴 prompt를 처리
 수업의 중심 질문은 하나입니다. "긴 입력이라서 느린가?"가 아니라 "지금 병목이 prefill 계산인지, KV block 재사용인지, KV 전달 경로인지"를 어떻게 구별할 것인가입니다. [S1][S2][S3][S4][S5][S6]
 
 ## 학습 목표
-- 긴 context 문제를 `prefill 병목`과 `KV 이동/상주 병목`으로 나눠 설명할 수 있다. [S1][S2][S4][S5]
-- block 단위 KV 재사용과 common prefix block 개념이 왜 긴 입력에서 특히 가치가 커지는지 설명할 수 있다. [S3][S4][S6]
-- host offload, context parallel, disaggregated serving이 각각 어떤 병목에 먼저 대응하는지 구분할 수 있다. [S1][S2][S4][S5]
-- 긴 문서 QA, 긴 대화 세션, prefix가 거의 겹치지 않는 요약 서비스의 디버깅 순서를 다르게 잡을 수 있다. [S1][S2][S3][S4][S5][S6]
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 64K 입력을 받는 두 서비스가 있어도, 하나는 TTFT가 문제이고 다른 하나는 GPU memory pressure가 문제일 수 있는 이유는 무엇일까? [S1][S2][S4][S5]

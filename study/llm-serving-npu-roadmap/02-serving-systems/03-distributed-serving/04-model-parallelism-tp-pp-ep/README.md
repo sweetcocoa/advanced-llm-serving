@@ -1,16 +1,11 @@
 ---
 title: "Model Parallelism: TP, PP, EP"
-module: "서빙 시스템 설계"
-chapter: "Model Parallelism: TP, PP, EP"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["MoE Serving and Expert Parallelism", "Scheduling and Admission Control"]
+prerequisites: ["moe-serving-and-expert-parallelism", "scheduling-and-admission-control"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 2
 ---
 
@@ -24,11 +19,7 @@ source_count: 2
 
 ## 학습 목표
 
-- TP, PP, EP가 각각 무엇을 나누고 무엇을 서로 기다리게 만드는지 설명할 수 있다.
-- 메모리 부족 문제와 통신 병목 문제를 같은 질문으로 취급하지 않고 분리할 수 있다.
-- dense 모델과 MoE 모델에서 병렬화 후보가 왜 달라지는지 말할 수 있다.
-- 저대역폭 인터커넥트나 작은 장치 메모리 같은 하드웨어 제약이 병렬화 선택에 어떻게 개입하는지 설명할 수 있다.
-- disaggregated serving을 PP의 별칭으로 오해하지 않고 구분할 수 있다 [S2].
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 

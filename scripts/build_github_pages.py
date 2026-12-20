@@ -9,8 +9,10 @@ import os
 import re
 import shutil
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from chapter_navigation import ChapterNavigation
+from chapter_history import ChapterHistory, read_chapter_history, repository_history_context
 from knowledge_map import build_graph
 
 
@@ -18,8 +20,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 COURSE_ROOT = REPO_ROOT / "study" / "llm-serving-npu-roadmap"
 DOCS_ROOT = REPO_ROOT / "docs"
 STATIC_ROOT = REPO_ROOT / "site" / "static"
+CHAPTER_SCHEMA_PATH = REPO_ROOT / "curriculum" / "chapter.schema.json"
 LEGACY_ROUTES_PATH = COURSE_ROOT / "legacy-routes.json"
-ASSET_VERSION = "20261220"
+ASSET_VERSION = "20261220-history"
 NUMBERED_DIR = re.compile(r"^\d{2}-")
 PUBLIC_MODULE_DIR = re.compile(r"^(0[1-9]|[1-9]\d)-")
 CITATION_REF = re.compile(r"\[(S|I)(\d+)\]")
@@ -58,6 +61,8 @@ class Chapter:
     source_path: str
     quiz_path: str | None
     prerequisites: list[str] = field(default_factory=list)
+    lesson_markdown: str = ""
+    history: ChapterHistory = field(default_factory=ChapterHistory)
     toc: list[Heading] = field(default_factory=list)
     content_html: str = ""
     quiz_html: str = ""
@@ -733,6 +738,118 @@ def ensure_docs_root() -> None:
     DOCS_ROOT.mkdir(parents=True)
 
 
+def markdown_sections(body: str) -> list[tuple[str, int, int, str]]:
+    """Return level-two sections and their offsets, ignoring fenced examples."""
+    headings = []
+    offset = 0
+    fenced = False
+    for line in body.splitlines(keepends=True):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            heading = re.fullmatch(r"##\s+(.+?)\s*", line.rstrip("\n"))
+            if heading:
+                headings.append((heading[1], offset, offset + len(line)))
+        offset += len(line)
+    return [
+        (title, start, end, body[content_start:end].strip())
+        for index, (title, start, content_start) in enumerate(headings)
+        for end in [headings[index + 1][1] if index + 1 < len(headings) else len(body)]
+    ]
+
+
+def validate_chapter_metadata(metadata: dict, schema: dict, source_dir: Path) -> None:
+    def fail(key: str) -> None:
+        raise ValueError(f"Invalid chapter metadata '{key}' in {source_dir}")
+
+    for key in schema["required"]:
+        if key not in metadata:
+            fail(key)
+    for key, rules in schema["properties"].items():
+        value = metadata[key]
+        if rules["type"] == "string":
+            if not isinstance(value, str) or len(value.strip()) < rules.get("minLength", 1):
+                fail(key)
+            if "pattern" in rules and not re.fullmatch(rules["pattern"], value):
+                fail(key)
+        elif rules["type"] == "array":
+            if not isinstance(value, list) or len(value) < rules.get("minItems", 0):
+                fail(key)
+            if any(not isinstance(item, str) or not item.strip() for item in value):
+                fail(key)
+            item_pattern = rules["items"].get("pattern")
+            if item_pattern and any(not re.fullmatch(item_pattern, item) for item in value):
+                fail(key)
+            if rules.get("uniqueItems") and len(value) != len(set(value)):
+                fail(key)
+    try:
+        date.fromisoformat(metadata["reviewed_at"])
+    except ValueError:
+        fail("reviewed_at")
+
+
+def load_chapter_content(source_dir: Path, schema: dict) -> tuple[dict, str]:
+    metadata, body = parse_frontmatter((source_dir / "README.md").read_text(encoding="utf-8"))
+    contract, contract_body = parse_frontmatter((source_dir / "contract.md").read_text(encoding="utf-8"))
+    updates, updates_body = parse_frontmatter((source_dir / "updates.md").read_text(encoding="utf-8"))
+    sections = markdown_sections(contract_body)
+    contract_sections = {title: content for title, _, _, content in sections}
+    if len(contract_sections) != len(sections):
+        raise ValueError(f"Duplicate learning contract section in {source_dir / 'contract.md'}")
+    scope = contract_sections.get("학습 범위", "")
+    objectives = contract_sections.get("학습 목표", "")
+    objective_items = re.findall(r"^- (.+)$", objectives, flags=re.M)
+    metadata = {
+        "id": contract.get("id"),
+        "scope": scope,
+        "objectives": objective_items,
+        "title": metadata.get("title"),
+        "estimated_reading_time": metadata.get("estimated_reading_time"),
+        "prerequisites": metadata.get("prerequisites"),
+        "reviewed_at": updates.get("reviewed_at"),
+    }
+    validate_chapter_metadata(metadata, schema, source_dir)
+
+    lesson_sections = markdown_sections(body)
+    goal_refs = [section for section in lesson_sections if section[0] == "학습 목표"]
+    if len(goal_refs) != 1 or goal_refs[0][3] != "[학습 계약의 목표](./contract.md#학습-목표)":
+        raise ValueError(f"Expected one learning objectives reference in {source_dir / 'README.md'}")
+    _, start, end, _ = goal_refs[0]
+    body = f"{body[:start]}## 학습 목표\n\n**학습 범위** {scope}\n\n{objectives}\n\n{body[end:]}"
+
+    sections = markdown_sections(updates_body)
+    introduction = updates_body[:sections[0][1]] if sections else updates_body
+    if introduction.strip() != "# 기술 업데이트":
+        raise ValueError(f"Place update content under a level-two heading in {source_dir / 'updates.md'}")
+    update_blocks = {slugify(title): (title, content) for title, _, _, content in sections}
+    if len(update_blocks) != len(sections):
+        raise ValueError(f"Duplicate update section in {source_dir / 'updates.md'}")
+    used_updates = set()
+    lines = []
+    fenced = False
+    for line in body.splitlines(keepends=True):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        reference = re.fullmatch(r"\[기술 업데이트에서 읽기\]\(\./updates\.md#([^\n)]+)\)\s*", line) if not fenced else None
+        if reference:
+            anchor = reference[1]
+            if anchor not in update_blocks or anchor in used_updates:
+                raise ValueError(f"Unknown or repeated update section '{anchor}' in {source_dir}")
+            used_updates.add(anchor)
+            lines.append(update_blocks[anchor][1] + "\n")
+        else:
+            lines.append(line)
+    body = "".join(lines)
+    remaining = [f"### {title}\n\n{content}" for anchor, (title, content) in update_blocks.items() if anchor not in used_updates]
+    if remaining:
+        sources = next((section for section in markdown_sections(body) if section[0] == "출처"), None)
+        if sources is None:
+            raise ValueError(f"Missing sources section in {source_dir}")
+        start = sources[1]
+        body = body[:start] + "## 기술 업데이트\n\n" + "\n\n".join(remaining) + "\n\n" + body[start:]
+    return metadata, body
+
+
 def load_modules() -> tuple[str, str, list[Module]]:
     course_readme = (COURSE_ROOT / "README.md").read_text(encoding="utf-8")
     _, course_body = parse_frontmatter(course_readme)
@@ -741,6 +858,7 @@ def load_modules() -> tuple[str, str, list[Module]]:
     course_summary = first_paragraph(re.sub(r"^#\s+.+$", "", course_body, count=1, flags=re.M))
 
     modules: list[Module] = []
+    chapter_schema = json.loads(CHAPTER_SCHEMA_PATH.read_text(encoding="utf-8"))
     for module_dir in sorted(
         path
         for path in COURSE_ROOT.iterdir()
@@ -794,8 +912,7 @@ def load_modules() -> tuple[str, str, list[Module]]:
                 if path.is_dir() and (path / "README.md").exists() and NUMBERED_DIR.match(path.name)
             )
             for chapter_dir in chapter_dirs:
-                readme_text = (chapter_dir / "README.md").read_text(encoding="utf-8")
-                metadata, body = parse_frontmatter(readme_text)
+                metadata, body = load_chapter_content(chapter_dir, chapter_schema)
                 chapter_title = str(metadata.get("title") or chapter_dir.name.replace("-", " "))
                 chapter_summary = section_summary(body, "수업 개요") or first_paragraph(
                     re.sub(r"^#\s+.+$", "", body, count=1, flags=re.M)
@@ -807,16 +924,17 @@ def load_modules() -> tuple[str, str, list[Module]]:
                     section_slug=section.slug,
                     section_title=section.title,
                     slug=chapter_dir.name,
-                    progress_id=str(metadata.get("id") or re.sub(r"^\d{2}-", "", chapter_dir.name)),
+                    progress_id=metadata["id"],
                     title=chapter_title,
                     summary=chapter_summary,
                     reading_time=str(metadata.get("estimated_reading_time", "")),
-                    updated_at=str(metadata.get("updated_at", "")),
+                    updated_at=metadata["reviewed_at"],
                     source_dir=chapter_dir,
                     output_dir=section.output_dir / chapter_dir.name,
                     source_path=str(chapter_dir.relative_to(REPO_ROOT)).replace(os.sep, "/"),
                     quiz_path=str(quiz_path.relative_to(REPO_ROOT)).replace(os.sep, "/") if quiz_path.exists() else None,
                     prerequisites=list(metadata.get("prerequisites", [])),
+                    lesson_markdown=body,
                 )
                 section.chapters.append(chapter)
             module.sections.append(section)
@@ -1007,9 +1125,35 @@ def render_section_page(section: Section, modules: list[Module]) -> str:
     )
 
 
+def chapter_history_markup(history: ChapterHistory) -> str:
+    rows = []
+    for entry in history.entries:
+        subject = html.escape(entry.subject)
+        short_commit = html.escape(entry.commit[:7])
+        if history.repository_url:
+            commit_url = f"{html.escape(history.repository_url)}/commit/{entry.commit}"
+            subject = f'<a href="{commit_url}" target="_blank" rel="noreferrer">{subject} ↗</a>'
+        files = " · ".join(label for label in ("본문", "학습 계약", "기술 업데이트", "복습 문제", "이미지·출처") if label in entry.files)
+        rows.append(
+            f'<li><time datetime="{entry.committed_at.isoformat()}">{entry.date}<small>{entry.committed_at:%H:%M} KST</small></time>'
+            f'<div class="chapter-history-entry"><strong>{subject}</strong><span>{html.escape(files)} · <code>{short_commit}</code></span></div></li>'
+        )
+    if not history.available:
+        description = "이 빌드에서는 Git 기록을 확인할 수 없습니다. 내용 기준일은 원본의 검토 날짜입니다."
+    elif history.shallow:
+        description = "현재 체크아웃에서 확인 가능한 Git 기록입니다. 전체 이력은 Git 기록이 포함된 빌드에서 표시됩니다."
+    else:
+        description = "커밋된 본문, 학습 계약, 기술 업데이트, 퀴즈 및 이미지·출처 수정 기록입니다. 내용 기준일은 원본에 기록된 검토 날짜입니다."
+    contents = f'<ol class="chapter-history-list">{"".join(rows)}</ol>' if rows else '<p class="chapter-history-empty">확인 가능한 편집 기록이 없습니다.</p>'
+    return f'''
+    <details class="chapter-history" id="edit-history">
+      <summary><span>편집 이력</span><span class="chapter-history-count">{len(rows)}건</span></summary>
+      <div class="chapter-history-body"><p>{description}</p>{contents}</div>
+    </details>'''
+
+
 def render_chapter_page(chapter: Chapter, modules: list[Module], graph: dict) -> str:
-    readme_text = (chapter.source_dir / "README.md").read_text(encoding="utf-8")
-    _, body = parse_frontmatter(readme_text)
+    body = chapter.lesson_markdown
     navigation = ChapterNavigation(graph, chapter.progress_id, root_prefix(chapter.output_dir))
     renderer = MarkdownRenderer(parse_citations(body), navigation)
     content_html, headings = renderer.render(body)
@@ -1042,6 +1186,8 @@ def render_chapter_page(chapter: Chapter, modules: list[Module], graph: dict) ->
         if chapter.next_output_dir and chapter.next_title
         else "<span class=\"pager-link is-empty\"></span>"
     )
+    last_edited = chapter.history.last_edited_at
+    last_edited_markup = f'<time datetime="{last_edited}">{last_edited}</time>' if last_edited else '<strong>기록 없음</strong>'
 
     hero = f"""
     <section class="hero chapter-hero {navigation.node_class(navigation.current)}">
@@ -1052,12 +1198,18 @@ def render_chapter_page(chapter: Chapter, modules: list[Module], graph: dict) ->
           <a href="../">{html.escape(chapter.section_title)}</a>
         </nav>
         <h1{title_attr}>{html.escape(chapter.title)}</h1>
-        <div class="chapter-hero-meta"><span>{html.escape(chapter.reading_time or '시간 미정')}</span><span>업데이트 {html.escape(chapter.updated_at or '-')}</span></div>
+        <div class="chapter-hero-meta">
+          <span>{html.escape(chapter.reading_time or '시간 미정')}</span>
+          <span>내용 기준일 <time datetime="{html.escape(chapter.updated_at)}">{html.escape(chapter.updated_at)}</time></span>
+          <span>최종 편집 {last_edited_markup}</span>
+          <a class="chapter-history-link" href="#edit-history" data-history-link>편집 이력 보기 ↓</a>
+        </div>
       </div>
       <div class="chapter-hero-actions"><a href="#chapter-content">본문 읽기 ↓</a><button class="progress-toggle" type="button" data-progress-toggle data-progress-id="{html.escape(chapter.progress_id)}">학습 완료로 표시</button></div>
     </section>
     """
     main = f"""
+    {chapter_history_markup(chapter.history)}
     {navigation.local_map()}
     <article class="content-panel surface prose" id="chapter-content" data-reading-target>
       {chapter.content_html}
@@ -1117,15 +1269,17 @@ def write_text(path: Path, content: str) -> None:
 
 
 def build_site() -> None:
+    course_title, course_summary, modules = load_modules()
+    flat_chapters = [chapter for module in modules for chapter in module.chapters]
+    history_context = repository_history_context(REPO_ROOT)
+    for chapter in flat_chapters:
+        chapter.history = read_chapter_history(REPO_ROOT, chapter.source_dir, **history_context)
+    graph = build_graph(modules, DOCS_ROOT, COURSE_ROOT / "related-chapters.json")
     ensure_docs_root()
     copy_static_assets()
     write_text(DOCS_ROOT / ".nojekyll", "")
-
-    course_title, course_summary, modules = load_modules()
-    graph = build_graph(modules, DOCS_ROOT, COURSE_ROOT / "related-chapters.json")
     write_text(DOCS_ROOT / "knowledge-map.json", json.dumps(graph, ensure_ascii=False, indent=2) + "\n")
 
-    flat_chapters = [chapter for module in modules for chapter in module.chapters]
     for index, chapter in enumerate(flat_chapters):
         if index > 0:
             chapter.prev_title = flat_chapters[index - 1].title

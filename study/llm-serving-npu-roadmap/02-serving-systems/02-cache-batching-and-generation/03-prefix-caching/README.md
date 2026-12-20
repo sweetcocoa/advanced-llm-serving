@@ -1,16 +1,11 @@
 ---
 title: "Prefix Caching"
-module: "서빙 시스템 설계"
-chapter: "Prefix Caching"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["KV Cache and PagedAttention"]
+prerequisites: ["kv-cache-and-paged-attention"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 6
 ---
 
@@ -18,9 +13,8 @@ source_count: 6
 이 챕터의 질문은 단순합니다. "매 요청마다 똑같이 읽는 앞부분을 왜 계속 다시 prefill하나?" Prefix caching은 같은 system prompt, 공통 정책 문서, 고정된 RAG 상단 문맥처럼 변하지 않는 입력 앞부분을 재사용해서 prefill 비용을 줄이려는 전략입니다. 이때 핵심 tradeoff는 캐시 hit율과 invalidation 비용입니다. hit율이 높으면 prefill이 거의 사라지지만, 프롬프트 안에 날짜, 사용자별 정책, 자주 바뀌는 tool 목록을 섞어 두면 캐시가 쉽게 깨집니다. [S1][S2][S3][S5][S6]
 
 ## 학습 목표
-- prefix caching이 어떤 종류의 요청에서 효과가 큰지 설명할 수 있다.
-- prefix caching과 KV cache reuse를 운영 관점에서 구분할 수 있다.
-- hit율, invalidation 비용, prefill/decode 분리 여부를 함께 보고 진단 순서를 세울 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 같은 고객지원 봇이라도 어떤 팀은 prefix cache hit율이 높고, 어떤 팀은 낮을까?

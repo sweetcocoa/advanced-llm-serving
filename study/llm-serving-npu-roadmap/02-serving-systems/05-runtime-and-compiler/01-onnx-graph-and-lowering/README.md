@@ -1,16 +1,11 @@
 ---
 title: "ONNX Graph and Lowering"
-module: "서빙 시스템 설계"
-chapter: "ONNX Graph and Lowering"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["NPU Architecture Basics", "NPU-Friendly Quantization"]
+prerequisites: ["npu-architecture-basics", "npu-friendly-quantization"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 4
 ---
 
@@ -20,10 +15,8 @@ source_count: 4
 이 챕터는 `모델을 ONNX로 내보냈다`와 `실제 NPU backend에 잘 내려갔다` 사이에 있는 긴 구간을 해부한다. ONNX는 연산과 그래프를 교환하기 위한 표준 인터페이스이지만 [S1], 실전 배포에서는 execution provider가 graph를 분할하고 [S2], compiler가 더 낮은 IR로 legalize하며 [S3], 최종적으로는 backend 전용 executable이나 runtime artifact로 굳힌다 [S4]. 2026년의 실무 감각으로 보면, 생산성을 가르는 것은 ONNX export 성공 여부가 아니라 `표준 graph에서 vendor compiler로 넘어가는 경계`를 얼마나 잘 읽는가이다.
 
 ## 학습 목표
-- ONNX를 배포 완료 지점이 아니라 `중간 표현`으로 설명할 수 있다.
-- graph partition, layout 변환, lowering, unsupported op fallback이 하나의 실행 흐름에서 어떻게 이어지는지 말할 수 있다.
-- ONNX Runtime QNN Execution Provider 경로와 MLIR/IREE 경로가 각각 어디에 초점을 두는지 비교할 수 있다.
-- 표준 인터페이스를 유지할 때 얻는 이점과 backend 특화 최적화를 밀어 넣을 때 생기는 비용을 선택 기준으로 정리할 수 있다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - ONNX graph가 같아도 backend마다 실제 실행 경로가 달라지는 이유는 무엇인가?

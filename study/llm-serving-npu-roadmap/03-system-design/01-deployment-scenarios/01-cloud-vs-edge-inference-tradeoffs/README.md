@@ -1,16 +1,11 @@
 ---
 title: "Cloud vs Edge Inference Tradeoffs"
-module: "종합 시스템 설계"
-chapter: "Cloud vs Edge Inference Tradeoffs"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "35-50 min"
-prerequisites: ["Serving Stack Overview", "GPU vs NPU Mental Model"]
+prerequisites: ["serving-stack-overview", "gpu-vs-npu-mental-model"]
 visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-updated_at: "2026-03-08"
 source_count: 6
 ---
 
@@ -20,9 +15,8 @@ source_count: 6
 이번 챕터의 질문은 단순하다. "이 토큰을 어디에서 만들 것인가?" 같은 모델이라도 데이터센터 GPU에서 생성할지, 사용자 PC나 디바이스의 NPU에서 생성할지, 아니면 둘을 섞을지에 따라 지연 시간, 프라이버시, 운영비, 전력 예산이 전부 달라진다. 2026년 시점에는 클라우드 최적화가 멈춘 것이 아니라 더 정교해졌고, 동시에 Copilot+ PC와 private inference 요구가 edge 설계를 다시 전면으로 끌어올렸다. vLLM의 disaggregated prefill은 클라우드 쪽에서 prefill과 decode를 분리해 자원을 더 세밀하게 쓴다는 흐름을 보여 주고 [S1], Windows ML, QNN EP, OpenVINO NPU, Ryzen AI hybrid workflow는 온디바이스 실행 경로가 실전 제품의 기본 옵션이 되고 있음을 보여 준다 [S3][S4][S5][S6].
 
 ## 학습 목표
-- 어떤 요구사항이면 cloud, edge, hybrid 중 어디서 시작해야 하는지 설명한다.
-- latency, privacy, cost, power가 서로 어떻게 충돌하는지 식과 사례로 말한다.
-- 2026년 공식 문서에 나온 클라우드 최적화와 온디바이스 런타임 흐름을 한 그림으로 연결한다.
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 수업 전에 생각할 질문
 - 사용자가 가장 싫어할 실패는 무엇인가: 느린 첫 응답, 개인정보 전송, 배터리 급감, 혹은 비용 폭증인가?

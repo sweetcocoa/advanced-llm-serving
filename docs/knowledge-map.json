@@ -37,6 +37,13 @@
       "progressId": "transformer-and-autoregressive-lm",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "autoregressive transformer",
+        "autoregressive LM",
+        "Transformer"
+      ],
+      "shortTitle": "Transformer · AR LM",
       "externalPrerequisites": [
         "확률의 조건부 분해",
         "벡터와 행렬 곱의 기초"
@@ -54,6 +61,14 @@
       "progressId": "long-context-sparse-attention",
       "readingTime": "25-35 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "sparse attention",
+        "DSA",
+        "Lightning Indexer",
+        "KPool"
+      ],
+      "shortTitle": "DSA · Indexer · KPool",
       "externalPrerequisites": [],
       "level": 1
     },
@@ -68,6 +83,15 @@
       "progressId": "attention-heads-and-kv-representations",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "KV head",
+        "MHA",
+        "MQA",
+        "GQA",
+        "MLA"
+      ],
+      "shortTitle": "MHA · MQA · GQA · MLA",
       "externalPrerequisites": [],
       "level": 1
     },
@@ -82,6 +106,14 @@
       "progressId": "linear-and-hybrid-attention",
       "readingTime": "20-30 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "linear attention",
+        "hybrid attention",
+        "DeltaNet",
+        "Kimi Linear"
+      ],
+      "shortTitle": "Linear · Hybrid Attention",
       "externalPrerequisites": [],
       "level": 1
     },
@@ -105,6 +137,12 @@
       "progressId": "moe-architecture-and-conditional-computation",
       "readingTime": "35-45 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "mixture of experts",
+        "MoE"
+      ],
+      "shortTitle": "MoE Architecture",
       "externalPrerequisites": [],
       "level": 1
     },
@@ -128,6 +166,13 @@
       "progressId": "diffusion-llm-lineage-and-principles",
       "readingTime": "60-80 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "diffusion LLM",
+        "dLLM",
+        "diffusion language model"
+      ],
+      "shortTitle": "Diffusion LLM",
       "externalPrerequisites": [],
       "level": 1
     },
@@ -142,6 +187,12 @@
       "progressId": "looped-transformers-and-recurrent-depth",
       "readingTime": "60-80 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "looped transformer",
+        "recurrent depth"
+      ],
+      "shortTitle": "Looped Transformer",
       "externalPrerequisites": [],
       "level": 2
     },
@@ -156,6 +207,13 @@
       "progressId": "convergence-as-iterative-refinement",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "iterative refinement",
+        "반복 정제",
+        "수렴"
+      ],
+      "shortTitle": "반복 정제와 수렴",
       "externalPrerequisites": [],
       "level": 3
     },
@@ -170,6 +228,9 @@
       "progressId": "iterative-model-frontier",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 4
     },
@@ -202,6 +263,12 @@
       "progressId": "transformer-inference",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "Transformer inference",
+        "Transformer 추론"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 1
     },
@@ -216,6 +283,14 @@
       "progressId": "memory-bandwidth-latency",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "memory bandwidth",
+        "메모리 대역폭",
+        "HBM bandwidth",
+        "Roofline"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 2
     },
@@ -230,6 +305,13 @@
       "progressId": "prefill-vs-decode",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "prefill/decode",
+        "prefill vs decode",
+        "prefill과 decode"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 3
     },
@@ -244,6 +326,13 @@
       "progressId": "llm-inference-metrics",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "TTFT",
+        "TPOT",
+        "goodput"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 4
     },
@@ -258,6 +347,12 @@
       "progressId": "serving-stack-overview",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "serving stack",
+        "서빙 스택"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 5
     },
@@ -281,6 +376,13 @@
       "progressId": "kv-cache-and-paged-attention",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-11-20",
+      "conceptTerms": [
+        "PagedAttention",
+        "KV cache",
+        "KV 캐시"
+      ],
+      "shortTitle": "KV Cache · PagedAttention",
       "externalPrerequisites": [],
       "level": 6
     },
@@ -295,6 +397,12 @@
       "progressId": "continuous-batching",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "continuous batching",
+        "연속 배칭"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 7
     },
@@ -309,6 +417,13 @@
       "progressId": "prefix-caching",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "prefix caching",
+        "prefix reuse",
+        "prefix cache"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 7
     },
@@ -323,6 +438,12 @@
       "progressId": "speculative-decoding",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "speculative decoding",
+        "draft model"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 8
     },
@@ -337,6 +458,13 @@
       "progressId": "structured-outputs-and-tool-calling",
       "readingTime": "35-50 min",
       "updatedAt": "2026-07-14",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "structured output",
+        "tool calling",
+        "grammar constrained decoding"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -351,6 +479,13 @@
       "progressId": "long-context-serving-and-kv-memory",
       "readingTime": "35-50 min",
       "updatedAt": "2026-11-20",
+      "editedAt": "2026-11-20",
+      "conceptTerms": [
+        "long-context serving",
+        "KV memory",
+        "memory pressure"
+      ],
+      "shortTitle": "Long-Context Serving",
       "externalPrerequisites": [],
       "level": 7
     },
@@ -365,6 +500,12 @@
       "progressId": "iterative-generation-serving",
       "readingTime": "55-75 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "iterative generation serving",
+        "반복 생성 서빙"
+      ],
+      "shortTitle": "반복 생성 서빙",
       "externalPrerequisites": [],
       "level": 8
     },
@@ -379,6 +520,14 @@
       "progressId": "attention-kernels-and-backends",
       "readingTime": "20-30 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "FlashAttention",
+        "FlashInfer",
+        "FlexAttention",
+        "attention backend"
+      ],
+      "shortTitle": "FlashAttention · FlashInfer",
       "externalPrerequisites": [],
       "level": 7
     },
@@ -402,6 +551,13 @@
       "progressId": "disaggregated-prefill-decode",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "disaggregated serving",
+        "disaggregated prefill",
+        "prefill/decode 분리"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 8
     },
@@ -416,6 +572,12 @@
       "progressId": "moe-serving-and-expert-parallelism",
       "readingTime": "35-50 min",
       "updatedAt": "2026-08-14",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "expert parallelism",
+        "expert parallel"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [
         "분산 추론과 Collective Communication"
       ],
@@ -432,6 +594,12 @@
       "progressId": "scheduling-and-admission-control",
       "readingTime": "35-50 min",
       "updatedAt": "2026-08-14",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "admission control",
+        "scheduler"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 8
     },
@@ -446,6 +614,13 @@
       "progressId": "model-parallelism-tp-pp-ep",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "tensor parallelism",
+        "pipeline parallelism",
+        "model parallelism"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -460,6 +635,13 @@
       "progressId": "rack-scale-hardware-and-networking",
       "readingTime": "35-50 min",
       "updatedAt": "2026-06-16",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "rack-scale",
+        "NVLink",
+        "InfiniBand"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 10
     },
@@ -483,6 +665,12 @@
       "progressId": "quantization-basics",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "quantization",
+        "양자화"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 3
     },
@@ -497,6 +685,11 @@
       "progressId": "gpu-vs-npu-mental-model",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "GPU vs NPU"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 4
     },
@@ -511,6 +704,12 @@
       "progressId": "npu-architecture-basics",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "NPU architecture",
+        "NPU 아키텍처"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 5
     },
@@ -525,6 +724,12 @@
       "progressId": "npu-friendly-quantization",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "NPU quantization",
+        "NPU 양자화"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 6
     },
@@ -548,6 +753,12 @@
       "progressId": "onnx-graph-and-lowering",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "ONNX graph",
+        "graph lowering"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 7
     },
@@ -562,6 +773,15 @@
       "progressId": "runtime-and-execution-provider",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "execution provider",
+        "execution providers",
+        "vendor runtime",
+        "runtime graph",
+        "runtime 경로"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 8
     },
@@ -576,6 +796,13 @@
       "progressId": "onnx-runtime-qnn",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "ONNX Runtime QNN",
+        "QNN EP",
+        "QNN"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -590,6 +817,11 @@
       "progressId": "windows-ml",
       "readingTime": "35-50 min",
       "updatedAt": "2026-08-14",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "Windows ML"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -604,6 +836,12 @@
       "progressId": "ryzen-ai-oga",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "Ryzen AI",
+        "OGA"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 10
     },
@@ -618,6 +856,11 @@
       "progressId": "openvino-npu",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "OpenVINO"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -632,6 +875,13 @@
       "progressId": "mlir-stablehlo-iree",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "MLIR",
+        "StableHLO",
+        "IREE"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -646,6 +896,13 @@
       "progressId": "vllm-tensorrt-llm-neuron-comparison",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "TensorRT-LLM",
+        "Neuron",
+        "vLLM"
+      ],
+      "shortTitle": "vLLM · TensorRT · Neuron",
       "externalPrerequisites": [],
       "level": 10
     },
@@ -660,6 +917,12 @@
       "progressId": "server-npu-serving",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [
+        "server NPU",
+        "Ascend"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 11
     },
@@ -683,6 +946,17 @@
       "progressId": "benchmarking-and-observability",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "benchmarking",
+        "benchmark",
+        "observability",
+        "벤치마크",
+        "관측 가능성",
+        "관측 도구",
+        "관측"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -697,6 +971,14 @@
       "progressId": "profiling-debugging-and-bottlenecks",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "profiling",
+        "프로파일링",
+        "디버깅",
+        "관측 도구"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 10
     },
@@ -711,6 +993,9 @@
       "progressId": "vendor-case-studies-and-comparison",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 11
     },
@@ -743,6 +1028,15 @@
       "progressId": "cloud-vs-edge-inference-tradeoffs",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [
+        "cloud vs edge",
+        "edge inference",
+        "엣지 추론",
+        "클라우드 서비스",
+        "on-device AI"
+      ],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 6
     },
@@ -757,6 +1051,9 @@
       "progressId": "system-design-scenarios",
       "readingTime": "35-50 min",
       "updatedAt": "2026-03-08",
+      "editedAt": "2026-08-14",
+      "conceptTerms": [],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     },
@@ -780,6 +1077,9 @@
       "progressId": "2026-trend-watch",
       "readingTime": "35-50 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 12
     },
@@ -794,6 +1094,9 @@
       "progressId": "iterative-model-evaluation-and-adoption",
       "readingTime": "45-60 min",
       "updatedAt": "2026-12-18",
+      "editedAt": "2026-12-18",
+      "conceptTerms": [],
+      "shortTitle": "",
       "externalPrerequisites": [],
       "level": 9
     }

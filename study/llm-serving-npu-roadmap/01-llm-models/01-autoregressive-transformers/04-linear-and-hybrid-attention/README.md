@@ -1,16 +1,11 @@
 ---
 title: "Linear Attention과 Hybrid 모델: DeltaNet에서 Kimi Linear까지"
-module: "LLM 모델 이론"
-chapter: "Linear Attention과 Hybrid 모델: DeltaNet에서 Kimi Linear까지"
-format: "dialogue-lecture"
-dialogue_tone: "tutoring"
 estimated_reading_time: "20-30 min"
-prerequisites: ["Transformer와 Autoregressive Language Model"]
+prerequisites: ["transformer-and-autoregressive-lm"]
 visuals:
   formulas: 1
   mermaid: 0
   local_images: 0
-updated_at: "2026-12-18"
 source_count: 5
 ---
 
@@ -19,6 +14,10 @@ source_count: 5
 ## 수업 개요
 
 문서에 한 줄이 붙을 때마다 과거 위치의 목록도 길어지는 설계가 있고, 기존 요약 상태에 새 정보를 써 넣는 설계가 있다. causal linear attention의 기본형과 Gated DeltaNet, Kimi Linear를 따라가며 각 층이 과거에 접근하는 방식을 비교한다. [S1][S2][S3]
+
+## 학습 목표
+
+[학습 계약의 목표](./contract.md#학습-목표)
 
 ## 토큰을 저장하는 대신 상태에 쓰기
 
