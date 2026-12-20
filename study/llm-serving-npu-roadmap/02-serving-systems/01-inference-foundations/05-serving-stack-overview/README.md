@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 6
 ---
 
 # Serving Stack Overview
@@ -177,8 +177,10 @@ $$
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 2023-09-11 | [https://arxiv.org/abs/2309.06180](https://arxiv.org/abs/2309.06180) | PagedAttention과 범용 runtime의 메모리 관리 관점을 연결하기 위해 사용 |
-| [S2] | vLLM Documentation | vLLM project | 2026-01-07 | [https://docs.vllm.ai/en/latest/](https://docs.vllm.ai/en/latest/) | OpenAI-compatible serving과 runtime 운영 문맥을 설명하기 위해 사용 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html](https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html) | 반복 prefix 재사용이 어떤 병목을 겨냥하는지 설명하기 위해 사용 |
-| [S4] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html](https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html) | prefill/decode 분리와 계층별 선택 기준을 설명하기 위해 사용 |
+| [S2] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | OpenAI-compatible serving과 runtime 운영 문맥을 설명하기 위해 사용 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | 반복 prefix 재사용이 어떤 병목을 겨냥하는지 설명하기 위해 사용 |
+| [S4] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | prefill/decode 분리와 계층별 선택 기준을 설명하기 위해 사용 |
+| [S5] | KV-Aware Routing | NVIDIA Dynamo | 2026-12-20 (accessed) | https://docs.nvidia.com/dynamo/latest/cli/kv-aware-routing/overview | worker cache 상태를 활용하는 frontend routing 구성 |
+| [S6] | KV-Aware Routing concepts | NVIDIA Dynamo | 2026-12-20 (accessed) | https://docs.nvidia.com/dynamo/knowledge-base/concepts/system-architecture/kv-aware-routing | cache locality와 projected load를 함께 고려하는 routing |

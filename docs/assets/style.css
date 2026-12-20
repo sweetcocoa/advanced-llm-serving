@@ -856,6 +856,25 @@ p {
   background: #ffffff;
 }
 
+/* MathJax SVGs must stay in the inline text flow. The global SVG rule is
+   intended for standalone illustrations and would split inline equations. */
+mjx-container[jax="SVG"]:not([display="true"]) {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+mjx-container[jax="SVG"] > svg {
+  display: inline-block;
+  max-width: none;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 :where(figure, .prose figure, .article-content figure, [data-prose] figure) {
   margin: 1.8rem 0;
   display: grid;

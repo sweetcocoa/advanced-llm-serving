@@ -11,6 +11,7 @@ import shutil
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 from chapter_navigation import ChapterNavigation
 from chapter_history import ChapterHistory, read_chapter_history, repository_history_context
 from knowledge_map import build_graph
@@ -22,7 +23,7 @@ DOCS_ROOT = REPO_ROOT / "docs"
 STATIC_ROOT = REPO_ROOT / "site" / "static"
 CHAPTER_SCHEMA_PATH = REPO_ROOT / "curriculum" / "chapter.schema.json"
 LEGACY_ROUTES_PATH = COURSE_ROOT / "legacy-routes.json"
-ASSET_VERSION = "20261220-history"
+ASSET_VERSION = "20261220-review"
 NUMBERED_DIR = re.compile(r"^\d{2}-")
 PUBLIC_MODULE_DIR = re.compile(r"^(0[1-9]|[1-9]\d)-")
 CITATION_REF = re.compile(r"\[(S|I)(\d+)\]")
@@ -216,14 +217,15 @@ def render_plain_inline(text: str) -> str:
 def rewrite_link(url: str) -> str:
     if not url or url.startswith(("http://", "https://", "mailto:", "#")):
         return url
-    normalized = url.replace("\\", "/")
+    parts = urlsplit(url.replace("\\", "/"))
+    normalized = parts.path
     if normalized.endswith("/README.md"):
-        return normalized[: -len("README.md")]
-    if normalized == "README.md":
-        return "./"
-    if normalized.endswith(".md"):
-        return normalized[: -3] + "/"
-    return normalized
+        normalized = normalized[: -len("README.md")]
+    elif normalized == "README.md":
+        normalized = "./"
+    elif normalized.endswith(".md"):
+        normalized = normalized[: -3] + "/"
+    return urlunsplit(parts._replace(path=normalized))
 
 
 def split_table_row(line: str) -> list[str]:
@@ -358,10 +360,11 @@ class MarkdownRenderer:
                     )
                 continue
 
-            if stripped == "$$":
+            if stripped in ("$$", r"\["):
+                closing = "$$" if stripped == "$$" else r"\]"
                 index += 1
                 math_lines: list[str] = []
-                while index < len(lines) and lines[index].strip() != "$$":
+                while index < len(lines) and lines[index].strip() != closing:
                     math_lines.append(lines[index])
                     index += 1
                 index += 1
@@ -474,7 +477,7 @@ class MarkdownRenderer:
                 candidate = lines[index].strip()
                 if not candidate:
                     break
-                if candidate.startswith(("```", "$$", ">", "#")):
+                if candidate.startswith(("```", "$$", r"\[", ">", "#")):
                     break
                 if re.match(r"^[-*_]{3,}$", candidate):
                     break
@@ -514,6 +517,11 @@ class MarkdownRenderer:
             return reserve(f"<code>{code}</code>")
 
         escaped = re.sub(r"`([^`]+)`", code_replace, html.escape(text))
+        # Preserve TeX delimiters and contents before applying Markdown markup.
+        escaped = re.sub(
+            r"\\\(.+?\\\)|\\\[.+?\\\]|(?<!\\)\$\$.+?(?<!\\)\$\$|(?<![\\$])\$(?!\$)[^$\n]+?(?<!\\)\$(?!\$)",
+            lambda match: reserve(match[0]), escaped,
+        )
 
         def image_replace(match: re.Match[str]) -> str:
             alt = html.escape(match.group(1))
@@ -549,8 +557,6 @@ class MarkdownRenderer:
 
         escaped = re.sub(r"https?://[^\s<]+", bare_url_replace, escaped)
         if link_concepts and self.navigation:
-            # Preserve inline math and all previously reserved Markdown elements.
-            escaped = re.sub(r"(?<!\\)\$[^$\n]+(?<!\\)\$", lambda match: reserve(match[0]), escaped)
             escaped = self.navigation.link_terms(escaped, reserve)
         escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
         escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
@@ -560,7 +566,7 @@ class MarkdownRenderer:
 
         escaped = CITATION_REF.sub(citation_replace, escaped)
 
-        for token, value in placeholders.items():
+        for token, value in reversed(list(placeholders.items())):
             escaped = escaped.replace(token, value)
         return escaped
 

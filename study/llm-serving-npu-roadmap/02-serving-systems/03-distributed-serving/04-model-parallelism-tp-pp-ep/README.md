@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 2
+source_count: 5
 ---
 
 # Model Parallelism: TP, PP, EP
@@ -174,7 +174,10 @@ flowchart TD
 
 ## 출처
 
-| Ref | 제목 | 발행처 | 날짜 | URL | 본문 연결 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | vLLM Documentation | vLLM project | 2026-01-07 | https://docs.vllm.ai/en/latest/ | `수업 개요`: TP, PP, EP를 분산 추론 병렬화 축으로 두는 기준선.<br>`장면 1`: 세 방식이 같은 병렬화가 아니라 다른 분할 위치라는 설명의 출발점.<br>`장면 2`: TP를 레이어 내부 shard와 동기화 문제로 설명한 부분의 기준선.<br>`장면 3`: PP를 stage 분할로 설명한 부분의 기준선.<br>`장면 4`: expert parallel이 독립 축이라는 설명의 기준선. expert skew, queue 편차, tail 진단 순서는 이 기준선 위의 수업용 해석.<br>`대안과 비교`: TP/PP/EP 행의 근거. |
-| [S2] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html | `수업 개요`: PP와 다른 비교 축을 잡는 근거.<br>`학습 목표`: disaggregated serving을 PP와 구분한다는 목표의 근거.<br>`장면 3`: prefill/decode worker pool 분리 설명의 직접 근거.<br>`장면 5`: 모델 내부 병렬화와 phase-level 구조를 구분하는 비교 근거.<br>`대안과 비교`: Disaggregated serving 행의 근거. |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Optimization and Tuning | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/configuration/optimization/ | `수업 개요`: TP, PP, EP를 분산 추론 병렬화 축으로 두는 기준선.<br>`장면 1`: 세 방식이 같은 병렬화가 아니라 다른 분할 위치라는 설명의 출발점.<br>`장면 2`: TP를 레이어 내부 shard와 동기화 문제로 설명한 부분의 기준선.<br>`장면 3`: PP를 stage 분할로 설명한 부분의 기준선.<br>`장면 4`: expert parallel이 독립 축이라는 설명의 기준선. expert skew, queue 편차, tail 진단 순서는 이 기준선 위의 수업용 해석.<br>`대안과 비교`: TP/PP/EP 행의 근거. |
+| [S2] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | `수업 개요`: PP와 다른 비교 축을 잡는 근거.<br>`학습 목표`: disaggregated serving을 PP와 구분한다는 목표의 근거.<br>`장면 3`: prefill/decode worker pool 분리 설명의 직접 근거.<br>`장면 5`: 모델 내부 병렬화와 phase-level 구조를 구분하는 비교 근거.<br>`대안과 비교`: Disaggregated serving 행의 근거. |
+| [S3] | Context Parallel Overview | NVIDIA Megatron Core | 2026-12-20 (accessed) | https://docs.nvidia.com/megatron-core/developer-guide/0.20.1/user-guide/features/context_parallel.html | sequence dimension CP와 학습 시 sequence parallelism의 차이 |
+| [S4] | Context Parallel Deployment | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/serving/context_parallel_deployment/ | PCP·DCP GPU 구성, 호환 모델과 배포 옵션 |
+| [S5] | Context Parallelism Architecture | vLLM project | 2026-12-19 | https://docs.vllm.ai/en/latest/design/context_parallel/ | PCP의 분할·KV gather와 DCP의 shard·LSE merge 설계 |

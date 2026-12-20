@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-source_count: 5
+source_count: 7
 ---
 
 # Profiling, Debugging, and Bottlenecks
@@ -190,9 +190,11 @@ benchmark layer 합계는 거의 같았지만, first-request latency와 `num_req
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Profiling tools | ONNX Runtime | 2026-03-08 (accessed) | https://onnxruntime.ai/docs/performance/tune-performance/profiling-tools.html | ORT profiling trace에서 partition, host/device 구간, 실행 순서를 읽는 방법을 설명하기 위해 사용 |
-| [S2] | Logging & Tracing | ONNX Runtime | 2026-03-08 (accessed) | https://onnxruntime.ai/docs/performance/tune-performance/logging_tracing.html | fallback 이유와 세션/런타임 맥락을 logging/tracing으로 보강하는 흐름을 설명하기 위해 사용 |
-| [S3] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html | QNN EP에서 CPU fallback 차단, 세션 성립 조건, precision 경계 민감도를 설명하기 위해 사용 |
-| [S4] | Benchmark Tool | OpenVINO | 2026-03-08 (accessed) | https://docs.openvino.ai/nightly/get-started/learn-openvino/openvino-samples/benchmark-tool.html | benchmark_app의 layer counter, exec graph, first-request와 steady-state 분리 필요성을 설명하기 위해 사용 |
-| [S5] | NPU device | OpenVINO | 2026-03-08 (accessed) | https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | request 수와 performance hint가 latency/throughput tradeoff를 만드는 축임을 설명하기 위해 사용 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Profiling tools | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/performance/tune-performance/profiling-tools.html | ORT profiling trace에서 partition, host/device 구간, 실행 순서를 읽는 방법을 설명하기 위해 사용 |
+| [S2] | Logging & Tracing | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/performance/tune-performance/logging_tracing.html | fallback 이유와 세션/런타임 맥락을 logging/tracing으로 보강하는 흐름을 설명하기 위해 사용 |
+| [S3] | QNN Execution Provider (legacy integration) | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider | QNN EP에서 CPU fallback 차단, 세션 성립 조건, precision 경계 민감도를 설명하기 위해 사용 |
+| [S4] | Benchmark Tool | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/get-started/learn-openvino/openvino-samples/benchmark-tool.html | benchmark_app의 layer counter, exec graph, first-request와 steady-state 분리 필요성을 설명하기 위해 사용 |
+| [S5] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | request 수와 performance hint가 latency/throughput tradeoff를 만드는 축임을 설명하기 위해 사용 |
+| [S6] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | QNN 2.x plugin registration, backend, device 및 실행 조건 |
+| [S7] | ONNX Runtime QNN plugin | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/README.md | QNN 2.x 배포와 하드웨어·플랫폼 지원 |

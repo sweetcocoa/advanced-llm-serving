@@ -7,7 +7,7 @@ visuals:
   mermaid: 2
   external_images: 1
   local_images: 1
-source_count: 4
+source_count: 6
 ---
 
 # Memory, Bandwidth, Latency
@@ -186,8 +186,10 @@ flowchart LR
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Attention Is All You Need | Google Research / arXiv | 2017-06-12 | [https://arxiv.org/abs/1706.03762](https://arxiv.org/abs/1706.03762) | self-attention과 autoregressive 추론 구조, `prefill/decode` 구분의 기본 배경 |
 | [S2] | Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 2009-04-01 | [https://dl.acm.org/doi/10.1145/1498765.1498785](https://dl.acm.org/doi/10.1145/1498765.1498785) | arithmetic intensity, compute ceiling, bandwidth ceiling을 latency 판단 틀로 연결 |
-| [S3] | vLLM Documentation | vLLM project | 2026-01-07 | [https://docs.vllm.ai/en/latest/](https://docs.vllm.ai/en/latest/) | 최신 serving 문서 기준선으로서, 이 챕터의 최신성 문장을 사실/해석으로 분리하는 기준 |
-| [S4] | AWS Neuron release notes 2.26.0 | AWS Neuron | 2026-03-08 (accessed) | [https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.1/release-notes/2.26.0/](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.1/release-notes/2.26.0/) | 2026-03-08 접근 시점의 runtime release note 기준선으로서, 문서 최신성의 범위를 한정 |
+| [S3] | Optimization and Tuning | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/configuration/optimization/ | 최신 serving 문서 기준선으로서, 이 챕터의 최신성 문장을 사실/해석으로 분리하는 기준 |
+| [S4] | AWS Neuron SDK 2.34.1 release notes | AWS Neuron | 2026-12-17 | https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html | 2026-03-08 접근 시점의 runtime release note 기준선으로서, 문서 최신성의 범위를 한정 |
+| [S5] | Accelerating HPC Applications with NVIDIA Nsight Compute Roofline Analysis | NVIDIA Technical Blog | 2026-12-20 (accessed) | https://developer.nvidia.com/blog/accelerating-hpc-applications-with-nsight-compute-roofline-analysis/ | 계층별 roofline 실측 및 memory traffic 진단 |
+| [S6] | AI Model Co-Design: Hardware-Friendly LLM Design | NVIDIA Technical Blog | 2026-12-20 (accessed) | https://developer.nvidia.com/blog/ai-model-co-design-hardware-friendly-llm-design/ | LLM linear layer의 arithmetic intensity, GEMM shape, hardware mapping |

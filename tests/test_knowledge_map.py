@@ -98,6 +98,25 @@ class KnowledgeMapTests(unittest.TestCase):
         self.assertIn(">GQA</a> and GQA again.", content)
         self.assertIn("<p>FlashAttention is a source.</p>", content)
 
+    def test_math_delimiters_preserve_inline_text_and_display_equations(self):
+        renderer = MarkdownRenderer()
+        content, _ = renderer.render(
+            "여기서 $p$는 stage 수, $m$은 microbatch 수다.\n\n"
+            r"\(x_i * x_j > 0\) 그리고 **$a_b$**."
+            "\n\n"
+            r"\["
+            "\n"
+            r"\sum_i x_i"
+            "\n"
+            r"\]"
+            "\n\n[Context parallelism](../chapter/README.md#context-parallelism)"
+        )
+        self.assertIn("<p>여기서 $p$는 stage 수, $m$은 microbatch 수다.</p>", content)
+        self.assertIn(r"\(x_i * x_j &gt; 0\)", content)
+        self.assertIn("<strong>$a_b$</strong>", content)
+        self.assertIn('<div class="math-block">$$\n' + r"\sum_i x_i" + '\n$$</div>', content)
+        self.assertIn('href="../chapter/#context-parallelism"', content)
+
     def test_invalid_prerequisite_and_cycle_fail_the_build(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

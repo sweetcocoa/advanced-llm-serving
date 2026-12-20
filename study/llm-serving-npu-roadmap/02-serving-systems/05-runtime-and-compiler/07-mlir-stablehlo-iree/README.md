@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 7
 ---
 
 # MLIR, StableHLO, IREE
@@ -220,9 +220,12 @@ flowchart TD
 
 ## 출처
 
-| 번호 | 제목 | 발행 주체 | 날짜 | URL | 이 챕터에서 사용한 포인트 |
-| --- | --- | --- | --- | --- | --- |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | MLIR Documentation | LLVM Project | 2026-03-08 (accessed) | [https://mlir.llvm.org/](https://mlir.llvm.org/) | dialect, dialect conversion, progressive lowering, bufferization 같은 중간 표현 변환의 기준점 |
 | [S2] | IREE Documentation | IREE project | 2026-03-08 (accessed) | [https://iree.dev/](https://iree.dev/) | MLIR 기반 compiler와 runtime artifact path, dispatch와 실행 경로를 함께 읽는 예시 |
 | [S3] | XLA Architecture | OpenXLA | 2026-03-08 (accessed) | [https://openxla.org/xla/architecture](https://openxla.org/xla/architecture) | StableHLO/XLA 계층이 높은 수준 의미를 보존하는 이유와 위치 |
-| [S4] | Open Neural Network Exchange | ONNX | 2026-03-08 (accessed) | [https://onnx.ai/](https://onnx.ai/) | ONNX를 interchange format과 operator ecosystem의 기준점으로 비교하기 위한 출발점 |
+| [S4] | Open Neural Network Exchange IR Specification | ONNX project | 2026-12-20 (accessed) | https://onnx.ai/onnx/repo-docs/IR.html | ONNX를 interchange format과 operator ecosystem의 기준점으로 비교하기 위한 출발점 |
+| [S5] | Dialect Conversion | LLVM MLIR | 2026-12-20 (accessed) | https://mlir.llvm.org/docs/DialectConversion/ | conversion target legality, partial/full conversion |
+| [S6] | StableHLO Compatibility | OpenXLA | 2026-12-20 (accessed) | https://openxla.org/stablehlo/compatibility | portable artifact의 버전 및 의미 호환 범위 |
+| [S7] | Deployment configurations | IREE project | 2026-12-20 (accessed) | https://iree.dev/guides/deployment-configurations/ | compiler target backend와 runtime HAL device의 대응 |

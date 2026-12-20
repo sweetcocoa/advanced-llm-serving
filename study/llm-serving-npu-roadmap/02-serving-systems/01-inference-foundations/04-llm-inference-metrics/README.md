@@ -7,7 +7,7 @@ visuals:
   mermaid: 2
   external_images: 1
   local_images: 1
-source_count: 4
+source_count: 5
 ---
 
 # LLM Inference Metrics
@@ -39,14 +39,14 @@ source_count: 4
 ### Part 2. `TTFT`는 첫 반응까지의 경로를 분해하게 만든다
 **학습자:** `TTFT`가 길면 모델이 느리다고 봐도 되나요?
 
-**교수자:** 출처 기반 사실로는 그렇게 단정할 수 없습니다. `[S3]`가 보여 주는 runtime 맥락에는 queueing과 scheduling이 있고, `[S1]`의 생성 구조를 runtime에 대응시키면 prompt를 한 번 읽는 prefill과 첫 decode 준비가 따로 있습니다. 그래서 `TTFT`는 "모델 한 번 돌리는 시간"이 아닙니다.
+**교수자:** 출처 기반 사실로는 그렇게 단정할 수 없습니다. `[S3]`가 보여 주는 runtime 맥락에는 queueing과 scheduling이 있고, `[S1]`의 생성 구조를 runtime에 대응시키면 prompt를 처리하는 prefill과 첫 출력의 sampling·전송을 구분할 수 있습니다. 일반적인 AR에서는 prefill 마지막 위치의 logits로 첫 생성 토큰을 선택할 수 있습니다. 그래서 `TTFT`는 "모델 한 번 돌리는 시간"이 아닙니다.
 
 **학습자:** `TTFT`가 나쁘다는 제보를 받으면 queue, prefill, first decode 중 무엇부터 분리해야 합니까?
 
 **교수자:** 그렇죠. 이 식은 암기용이 아니라 디버깅 순서용입니다.
 
 $$
-\mathrm{TTFT}=T_{\mathrm{queue}}+T_{\mathrm{prefill}}+T_{\mathrm{schedule}}+T_{\mathrm{first\ decode}}, \qquad
+\mathrm{TTFT}\approx T_{\mathrm{queue}}+T_{\mathrm{prefill}}+T_{\mathrm{schedule}}+T_{\mathrm{first\ token}}+T_{\mathrm{frontend/network}}, \qquad
 \mathrm{TPOT}=\frac{T_{\mathrm{response\ end}}-T_{\mathrm{first\ token}}}{N_{\mathrm{output}}-1}
 $$
 
@@ -220,8 +220,9 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Attention Is All You Need | Google Research / arXiv | 2017-06-12 | https://arxiv.org/abs/1706.03762 | autoregressive 생성과 Transformer 추론 경로의 기본 배경 |
 | [S2] | Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 2009-04-01 | https://dl.acm.org/doi/10.1145/1498765.1498785 | bandwidth ceiling, arithmetic intensity, data movement 관점의 성능 해석 |
-| [S3] | vLLM Documentation | vLLM project | 2026-01-07 | https://docs.vllm.ai/en/latest/ | scheduler, batching, KV cache 등 serving runtime 관점에서 지표를 읽는 기준선 |
-| [S4] | AWS Neuron release notes 2.26.0 | AWS Neuron | 2026-03-08 (accessed) | https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.1/release-notes/2.26.0/ | 런타임 기능과 배포 경로가 버전 문맥에서 관리된다는 최신성 보조 사례 |
+| [S3] | Production Metrics | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/usage/metrics/ | scheduler, batching, KV cache 등 serving runtime 관점에서 지표를 읽는 기준선 |
+| [S4] | AWS Neuron SDK 2.34.1 release notes | AWS Neuron | 2026-12-17 | https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html | 런타임 기능과 배포 경로가 버전 문맥에서 관리된다는 최신성 보조 사례 |
+| [S5] | Benchmark CLI | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/stable/benchmarking/cli/ | 클라이언트 측 TTFT, ITL, TPOT 정의와 요청별 계측 |

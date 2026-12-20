@@ -6,7 +6,7 @@ visuals:
   formulas: 1
   mermaid: 2
   local_images: 1
-source_count: 4
+source_count: 6
 ---
 
 # Windows ML 2.x와 Execution Provider 배포
@@ -150,9 +150,11 @@ $$
 
 ## 출처
 
-| 번호 | 제목 | 발행 주체 | 접근 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | What is Windows ML? | Microsoft Learn | 2026-08-14 | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview) | Windows ML과 ONNX Runtime의 공식 구조 |
-| [S2] | Install Windows ML execution providers | Microsoft Learn | 2026-08-14 | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/initialize-execution-providers](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/initialize-execution-providers) | `ExecutionProviderCatalog`, 동적 설치·등록·업데이트, 첫 실행 비용 |
-| [S3] | Windows ML execution providers | Microsoft Learn | 2026-08-14 | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/supported-execution-providers](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/supported-execution-providers) | OpenVINO·QNN·VitisAI 등 지원 EP와 버전 행렬 |
-| [S4] | Windows ML EPs vs. bring-your-own | Microsoft Learn | 2026-08-14 | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/windows-ml-eps-vs-bring-your-own](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/windows-ml-eps-vs-bring-your-own) | catalog, BYO EP, 혼합 전략의 공식 비교 |
+| [S2] | Install Windows ML execution providers | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/windows/ai/new-windows-ml/initialize-execution-providers | `ExecutionProviderCatalog`, 동적 설치·등록·업데이트, 첫 실행 비용 |
+| [S3] | Windows ML execution providers | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-ie/windows/ai/new-windows-ml/supported-execution-providers | OpenVINO·QNN·VitisAI 등 지원 EP와 버전 행렬 |
+| [S4] | Bring your own EPs to Windows ML | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/bring-your-own-eps?tabs=csharp | catalog, BYO EP, 혼합 전략의 공식 비교 |
+| [S5] | ONNX Runtime versions shipped in Windows ML | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/onnx-versions | Windows ML 2.x와 ONNX Runtime 버전 매핑 |
+| [S6] | Install and deploy Windows ML | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/distributing-your-app | self-contained/framework-dependent 배포 및 별도 EP 획득 |

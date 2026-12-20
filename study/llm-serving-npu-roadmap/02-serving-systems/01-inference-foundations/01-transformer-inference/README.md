@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 6
 ---
 
 # Transformer Inference
@@ -76,7 +76,7 @@ $$
 $$
 \mathrm{Prefill\ FLOPs}\sim O(L \cdot T_{ctx}^{2} \cdot d_{model} + L \cdot T_{ctx} \cdot d_{model} \cdot d_{ff}),
 \qquad
-\mathrm{Decode\ Bytes/token}\approx 2 \cdot L \cdot T_{ctx} \cdot H_{kv} \cdot d_{head} \cdot b
+\mathrm{Dense\ KV\ read\ bytes/token}\approx 2 \cdot L \cdot T_{ctx} \cdot H_{kv} \cdot d_{head} \cdot b
 $$
 
 **교수자:** 왼쪽은 문맥 길이와 모델 폭이 prefill 계산량을 키우는 방향을, 오른쪽은 문맥 길이와 KV 구조가 decode memory traffic을 키우는 방향을 보여 줍니다. 정확한 회계 장부가 아니라, 어느 항이 어디서 불어나는지 잡는 지도라고 생각하면 됩니다.
@@ -91,7 +91,7 @@ $$
 **교수자:** 네 가지를 분리해서 보는 편이 좋습니다.
 
 - 더 긴 문맥: 오래전 지시, 긴 문서 근거, 저장소 전역 참조를 유지하기 쉽다. 대신 prefill에서는 더 긴 입력 전체를 처리해야 하고, decode에서는 더 긴 KV를 매 토큰 읽는다.
-- 더 많은 head 또는 더 넓은 head: 서로 다른 관계를 병렬로 볼 여지가 생긴다. 코드 참조, 장거리 의존성, 포맷 규칙 같은 패턴을 분리해 잡는 데 유리할 수 있다. 대신 projection 크기와 attention 상태가 함께 커진다.
+- 더 많은 head 또는 더 넓은 head: 서로 다른 관계를 병렬로 볼 여지가 생긴다. 코드 참조, 장거리 의존성, 포맷 규칙 같은 패턴을 분리해 잡는 데 유리할 수 있다. 다만 hidden size가 고정된 경우 head 수만 늘리고 head dimension을 줄이면 projection 크기가 그대로일 수 있다. KV 저장 비용은 query head 수가 아니라 KV head 수와 표현 크기로 따로 계산한다.
 - 더 큰 hidden/FFN: 더 풍부한 중간 표현과 더 강한 변환 능력을 준다. 애매한 요구를 정리하거나 복합 규칙을 합성하는 품질이 좋아질 수 있다. 대신 prefill의 projection/FFN FLOPs가 크게 늘고, 가중치 읽기 비용도 무거워진다.
 - 더 자주 과거를 참조하는 사용 방식: 말하기 튜터나 긴 상담 세션처럼 최근뿐 아니라 몇 분 전 피드백까지 계속 꺼내 쓰면 일관성은 좋아질 수 있다. 하지만 decode에서는 토큰당 cache read가 더 자주 길게 발생한다.
 
@@ -179,8 +179,10 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Attention Is All You Need | Google Research / arXiv | 2017-06-12 | [https://arxiv.org/abs/1706.03762](https://arxiv.org/abs/1706.03762) | self-attention, multi-head 구조, projection과 autoregressive 추론의 기본 구조를 설명하는 기준 출처 |
 | [S2] | Roofline: an insightful visual performance model for multicore architectures | Communications of the ACM | 2009-04-01 | [https://dl.acm.org/doi/10.1145/1498765.1498785](https://dl.acm.org/doi/10.1145/1498765.1498785) | prefill/decode를 compute 압박과 bandwidth 압박으로 나눠 읽는 성능 모델의 기준 출처 |
-| [S3] | vLLM Documentation | vLLM project | 2026-01-07 | [https://docs.vllm.ai/en/latest/](https://docs.vllm.ai/en/latest/) | prefix caching, paged attention, batching 같은 serving 기능을 추론 경로와 연결하기 위한 기준선 |
-| [S4] | AWS Neuron release notes 2.26.0 | AWS Neuron | 2026-03-08 (accessed) | [https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.1/release-notes/2.26.0/](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.1/release-notes/2.26.0/) | 2026년에도 추론 런타임과 배포 경로가 계속 업데이트되는 현재형 영역임을 보여 주는 최신성 보조 근거 |
+| [S3] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | prefix caching, paged attention, batching 같은 serving 기능을 추론 경로와 연결하기 위한 기준선 |
+| [S4] | AWS Neuron SDK 2.34.1 release notes | AWS Neuron | 2026-12-17 | https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html | 2026년에도 추론 런타임과 배포 경로가 계속 업데이트되는 현재형 영역임을 보여 주는 최신성 보조 근거 |
+| [S5] | AI Model Co-Design: Hardware-Friendly LLM Design | NVIDIA Technical Blog | 2026-12-20 (accessed) | https://developer.nvidia.com/blog/ai-model-co-design-hardware-friendly-llm-design/ | LLM linear layer의 arithmetic intensity, GEMM shape, hardware mapping |
+| [S6] | Hybrid KV Cache Manager | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/hybrid_kv_cache_manager/ | attention 종류별 KV 할당·재사용의 설계 |

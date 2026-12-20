@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   local_images: 2
-source_count: 18
+source_count: 27
 ---
 
 # Vendor Case Studies and Comparison
@@ -50,7 +50,7 @@ flowchart TD
 
 ![Vendor first-action comparison matrix](./assets/img-01.svg)
 
-이 그림은 벤더를 성능이 아니라 `문서가 먼저 시키는 action`, `그 다음 object`, `관측 hook`으로 정렬한다. Qualcomm이 두 줄로 분리된 이유도 중요하다. 같은 Qualcomm 문맥 안에서도 `precompiled_qnn_onnx`와 `qnn_context_binary`는 artifact 계약이 다르기 때문에, "Qualcomm compile"이라고 한 덩어리로 적으면 실제 배포 차이를 놓치게 된다. Intel row의 `compile_model(..., "NPU")`, Windows ML row의 shared ORT/version table, Google TPU row의 VM/topology/queued resource도 같은 비교축에서 읽어야 한다. [I1] [S2] [S3] [S5] [S9] [S11] [S12]
+이 그림은 벤더를 성능이 아니라 `문서가 먼저 시키는 action`, `그 다음 object`, `관측 hook`으로 정렬한다. Qualcomm이 두 줄로 분리된 이유도 중요하다. 같은 Qualcomm 문맥 안에서도 QNN context를 포함한 ONNX 모델과 외부 context binary는 artifact 계약이 다르기 때문에, "Qualcomm compile"이라고 한 덩어리로 적으면 실제 배포 차이를 놓치게 된다. Intel row의 `compile_model(..., "NPU")`, Windows ML row의 shared ORT/version table, Google TPU row의 VM/topology/queued resource도 같은 비교축에서 읽어야 한다. [I1] [S2] [S3] [S5] [S9] [S11] [S12]
 
 ### Part 2. 벤더별로 무엇이 공통이고 무엇이 vendor-specific인가
 **학습자:** 그럼 비교표도 "누가 더 범용적인가"보다 "어떤 object를 만들고 무엇을 먼저 점검하는가" 중심이어야겠네요. [S2] [S5] [S8] [S12]
@@ -161,22 +161,31 @@ flowchart LR
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Qualcomm AI Hub overview | Qualcomm AI Hub | 2026-03-08 (accessed) | https://app.aihub.qualcomm.com/docs/index.html | Qualcomm의 optimize/profile/deploy 흐름과 observability 연결을 설명할 때 사용 |
-| [S2] | Compile examples | Qualcomm AI Hub | 2026-03-08 (accessed) | https://app.aihub.qualcomm.com/docs/hub/compile_examples.html | named-device compile, precompiled package, QNN context binary 계약을 설명할 때 사용 |
-| [S3] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html | QNN EP, load logs, Qualcomm runtime 연결을 설명할 때 사용 |
-| [S4] | Hybrid On-Device GenAI workflow | AMD Ryzen AI docs | 2026-03-08 (accessed) | https://ryzenai.docs.amd.com/en/1.6/hybrid_oga.html | Hybrid OGA folder, bundle, benchmark 흐름을 AMD 사례로 설명할 때 사용 |
-| [S5] | NPU device | OpenVINO | 2026-03-08 (accessed) | https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | Intel OpenVINO NPU의 compiled model, cache, plugin properties를 설명할 때 사용 |
+| [S2] | Compile jobs | Qualcomm AI Hub | 2026-12-20 (accessed) | https://workbench.aihub.qualcomm.com/docs/hub/compile_examples.html | named-device compile, precompiled package, QNN context binary 계약을 설명할 때 사용 |
+| [S3] | QNN Execution Provider (legacy integration) | ONNX Runtime | 2026-12-20 (accessed) | https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider | QNN EP, load logs, Qualcomm runtime 연결을 설명할 때 사용 |
+| [S4] | ONNX Runtime GenAI (OGA) Flow | AMD Ryzen AI | 2026-12-20 (accessed) | https://ryzenai.docs.amd.com/en/main/hybrid_oga.html | Hybrid OGA folder, bundle, benchmark 흐름을 AMD 사례로 설명할 때 사용 |
+| [S5] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | Intel OpenVINO NPU의 compiled model, cache, plugin properties를 설명할 때 사용 |
 | [S6] | Intel NPU Acceleration Library | Intel | 2026-03-08 (accessed) | https://intel.github.io/intel-npu-acceleration-library/ | Intel NPU 활용 맥락을 보강할 때 사용 |
 | [S7] | Core ML Overview | Apple Developer | 2026-03-08 (accessed) | https://developer.apple.com/machine-learning/core-ml/ | Apple Core ML의 app integration과 observability 맥락을 설명할 때 사용 |
 | [S8] | Windows ML overview | Microsoft Learn | 2026-03-08 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview | Windows ML의 bootstrapper, shared runtime, hardware detect 문맥을 설명할 때 사용 |
-| [S9] | ONNX Runtime versions shipped in Windows ML | Microsoft Learn | 2026-02-14 | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/onnx-versions | Windows ML의 shipped ORT version coupling 실패 모드를 설명할 때 사용 |
-| [S10] | Cloud TPU inference | Google Cloud | 2025-09-04 | https://cloud.google.com/tpu/docs/v5e-inference | TPU inference serving 경로와 TPU VM 문맥을 설명할 때 사용 |
+| [S9] | ONNX Runtime versions shipped in Windows ML | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/onnx-versions | Windows ML의 shipped ORT version coupling 실패 모드를 설명할 때 사용 |
+| [S10] | Run inference on Cloud TPU | Google Cloud | 2026-12-20 (accessed) | https://docs.cloud.google.com/tpu/docs/tpu-inference | TPU inference serving 경로와 TPU VM 문맥을 설명할 때 사용 |
 | [S11] | TPU v5e | Google Cloud | 2025-12-30 | https://cloud.google.com/tpu/docs/v5e | TPU topology와 single-host serving 조건을 설명할 때 사용 |
 | [S12] | TPU collection scheduling for inference workloads | Google Cloud | 2025-11-01 (accessed) | https://cloud.google.com/tpu/docs/collection-scheduling | queued resource collection과 scheduling state를 설명할 때 사용 |
 | [S13] | Monitor with tpu-info CLI | Google Cloud | 2026-02-01 (accessed) | https://docs.cloud.google.com/tpu/docs/tpu-info-cli | TPU observability와 `tpu-info` hook를 설명할 때 사용 |
-| [S14] | HailoRT | Hailo GitHub | 2026-03-08 (accessed) | https://github.com/hailo-ai/hailort | Hailo runtime library, CLI, driver, Python API를 설명할 때 사용 |
+| [S14] | HailoRT | Hailo | 2026-12-20 (accessed) | https://github.com/hailo-ai/hailort | Hailo runtime library, CLI, driver, Python API를 설명할 때 사용 |
 | [S15] | hailo-apps | Hailo GitHub | 2026-03-08 (accessed) | https://github.com/hailo-ai/hailo-apps | Hailo pipeline entry point와 app path를 설명할 때 사용 |
 | [S16] | Tenstorrent documentation | Tenstorrent | 2026-03-08 (accessed) | https://docs.tenstorrent.com/index.html | Tenstorrent 스택의 공통 문맥과 공개 문서 관점을 설명할 때 사용 |
 | [S17] | Tenstorrent tools | Tenstorrent | 2026-02-20 (accessed) | https://docs.tenstorrent.com/tools/index.html | `tt-smi`, TT-NN Visualizer 등 observability 도구를 설명할 때 사용 |
-| [S18] | TT-Forge | Tenstorrent | 2026-02-15 (accessed) | https://docs.tenstorrent.com/forge/index.html | TT-Forge와 TT-MLIR lowering을 vendor-specific compile path 사례로 설명할 때 사용 |
+| [S18] | Model Bring-Up Guide | Tenstorrent | 2026-12-20 (accessed) | https://docs.tenstorrent.com/tt-forge/model-bring-up-guide.html | TT-Forge와 TT-MLIR lowering을 vendor-specific compile path 사례로 설명할 때 사용 |
+| [S19] | Qualcomm AI Hub release notes | Qualcomm AI Hub | 2026-12-20 (accessed) | https://workbench.aihub.qualcomm.com/docs/hub/release_notes.html | QNN target runtime 옵션 deprecation 및 plugin 전환 |
+| [S20] | qai_hub.submit_compile_and_link_jobs | Qualcomm AI Hub | 2026-12-20 (accessed) | https://workbench.aihub.qualcomm.com/docs/hub/generated/qai_hub.submit_compile_and_link_jobs.html | 다중 graph QNN context 생성과 embed_in_onnx 옵션 |
+| [S21] | ONNX Runtime QNN plugin | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/README.md | QNN 2.x 배포와 하드웨어·플랫폼 지원 |
+| [S22] | OpenVINO GenAI on NPU | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html | LLM 전용 NPU pipeline과 cache |
+| [S23] | Windows ML execution providers | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-ie/windows/ai/new-windows-ml/supported-execution-providers | catalog EP, Windows 및 driver 조건 |
+| [S24] | MLComputeUnits | Apple Developer | 2026-12-20 (accessed) | https://developer.apple.com/documentation/coreml/mlcomputeunits?changes=l_3 | 허용 compute unit의 선택과 OS 실행 배치 |
+| [S25] | MLState | Apple Developer | 2026-12-20 (accessed) | https://developer.apple.com/documentation/CoreML/MLState?changes=_5 | stateful prediction의 상태 소유와 동시 실행 제약 |
+| [S26] | Monitor TPU VMs | Google Cloud | 2026-12-20 (accessed) | https://docs.cloud.google.com/tpu/docs/monitor-tpu | Cloud TPU 호스트·장치 metrics와 운영 관측 |
+| [S27] | Building with Tenstorrent Software | Tenstorrent | 2026-12-20 (accessed) | https://docs.tenstorrent.com/getting-started/tt-software-stack.html | TT-Forge, TT-NN, TT-Metalium의 역할 |

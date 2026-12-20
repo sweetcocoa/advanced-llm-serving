@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 4
+source_count: 6
 ---
 
 # Prefill vs Decode
@@ -161,8 +161,10 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Efficient Memory Management for Large Language Model Serving with PagedAttention | vLLM authors / arXiv | 2023-09-11 | [https://arxiv.org/abs/2309.06180](https://arxiv.org/abs/2309.06180) | serving 효율을 메모리 관리와 KV cache 관점에서 설명하는 기본 자료 |
-| [S2] | vLLM Documentation | vLLM project | 2026-01-07 | [https://docs.vllm.ai/en/latest/](https://docs.vllm.ai/en/latest/) | batching, scheduler, cache 관리가 실제 serving 엔진 기능으로 어떻게 연결되는지 확인하는 자료 |
-| [S3] | KV Cache Reuse | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html](https://nvidia.github.io/TensorRT-LLM/advanced/kv-cache-reuse.html) | 반복 prefix 재사용이 `prefill` 비용 절감과 연결되는 이유를 설명하는 자료 |
-| [S4] | Disaggregated Serving | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html](https://nvidia.github.io/TensorRT-LLM/1.2.0rc6/features/disagg-serving.html) | `prefill`과 `decode`를 별도 자원 정책으로 다루는 분리형 serving 배경을 설명하는 자료 |
+| [S2] | Architecture Overview | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/design/arch_overview/ | batching, scheduler, cache 관리가 실제 serving 엔진 기능으로 어떻게 연결되는지 확인하는 자료 |
+| [S3] | KV Cache System | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html | 반복 prefix 재사용이 `prefill` 비용 절감과 연결되는 이유를 설명하는 자료 |
+| [S4] | Disaggregated Serving (1.4.0rc7) | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/1.4.0rc7/features/disagg-serving.html | `prefill`과 `decode`를 별도 자원 정책으로 다루는 분리형 serving 배경을 설명하는 자료 |
+| [S5] | Optimization and Tuning | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/configuration/optimization/ | chunked prefill의 토큰 예산 조정과 병렬화, preemption |
+| [S6] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | 분리형 prefill의 SLO 목표, 상태 및 KV connector |

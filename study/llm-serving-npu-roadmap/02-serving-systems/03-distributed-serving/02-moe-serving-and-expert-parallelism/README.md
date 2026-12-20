@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 1
   local_images: 2
-source_count: 4
+source_count: 5
 ---
 
 # MoE Serving and Expert Parallelism
@@ -142,8 +142,9 @@ $$
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | [S1] | Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer | Google Research / arXiv | 2017-01-23 | https://arxiv.org/abs/1701.06538 | expert routing과 load imbalance가 실행 경로에 주는 조건 |
 | [S2] | GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding | Google Research / arXiv | 2020-06-29 | https://arxiv.org/abs/2006.16668 | top-2 dispatch, capacity, sharding과 분산 실행 경로 |
 | [S3] | Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity | Google Research / JMLR | 2022-01-01 | https://arxiv.org/abs/2101.03961 | top-1과 capacity/overflow가 runtime에 넘기는 조건 |
-| [S4] | Expert Parallel Deployment | vLLM project | 2026-03-08 (accessed) | https://docs.vllm.ai/en/v0.14.1/serving/expert_parallel_deployment/ | expert parallel 배포, EPLB와 balancedness 설정 |
+| [S4] | Expert Parallel Deployment | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/ | expert parallel 배포, EPLB와 balancedness 설정 |
+| [S5] | Context Parallelism Architecture | vLLM project | 2026-12-19 | https://docs.vllm.ai/en/latest/design/context_parallel/ | PCP의 분할·KV gather와 DCP의 shard·LSE merge 설계 |

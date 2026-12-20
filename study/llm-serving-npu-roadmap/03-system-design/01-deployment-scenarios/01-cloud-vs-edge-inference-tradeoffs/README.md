@@ -6,7 +6,7 @@ visuals:
   formulas: 2
   mermaid: 2
   external_images: 2
-source_count: 6
+source_count: 10
 ---
 
 # Cloud vs Edge Inference Tradeoffs
@@ -164,10 +164,14 @@ flowchart TD
 
 ## 출처
 | 번호 | 제목 | 발행 주체 | 날짜 | URL | 사용 이유 |
-| --- | --- | --- | --- | --- | --- |
-| [S1] | Disaggregated Prefill V1 | vLLM project | 2026-03-08 (accessed) | [https://docs.vllm.ai/en/latest/features/disagg_prefill.html](https://docs.vllm.ai/en/latest/features/disagg_prefill.html) | 긴 문맥 요청에서 prefill과 decode를 분리해 클라우드 자원 배치를 다르게 가져가는 흐름을 설명하기 위해 사용 |
-| [S2] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-03-08 (accessed) | [https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html](https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/features/speculative-decoding.html) | 클라우드에서 체감 지연을 줄이는 대표 최적화 사례로 사용 |
-| [S3] | QNN Execution Provider | ONNX Runtime | 2026-03-08 (accessed) | [https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html) | edge 경로에서 NPU offload와 fallback을 포함한 실행 provider 구조를 설명하기 위해 사용 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [S1] | Disaggregated Prefilling (experimental) | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/features/disagg_prefill/ | 긴 문맥 요청에서 prefill과 decode를 분리해 클라우드 자원 배치를 다르게 가져가는 흐름을 설명하기 위해 사용 |
+| [S2] | Speculative Decoding | NVIDIA TensorRT-LLM | 2026-12-20 (accessed) | https://nvidia.github.io/TensorRT-LLM/features/speculative-decoding | 클라우드에서 체감 지연을 줄이는 대표 최적화 사례로 사용 |
+| [S3] | QNN Execution Provider (plugin 2.x) | Qualcomm / ONNX Runtime QNN | 2026-12-20 (accessed) | https://github.com/onnxruntime/onnxruntime-qnn/blob/main/docs/execution_providers/QNN-ExecutionProvider.md | edge 경로에서 NPU offload와 fallback을 포함한 실행 provider 구조를 설명하기 위해 사용 |
 | [S4] | Windows ML overview | Microsoft Learn | 2026-03-08 (accessed) | [https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview) | Copilot+ PC 시대의 on-device AI 실행 문맥과 private inference 요구를 연결하기 위해 사용 |
-| [S5] | Hybrid On-Device GenAI workflow | AMD Ryzen AI docs | 2026-03-08 (accessed) | [https://ryzenai.docs.amd.com/en/1.6/hybrid_oga.html](https://ryzenai.docs.amd.com/en/1.6/hybrid_oga.html) | hybrid execution이 실제 제품 설계 패턴이라는 점을 설명하기 위해 사용 |
-| [S6] | NPU device | OpenVINO | 2026-03-08 (accessed) | [https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html) | Intel 계열 edge 배치에서 NPU target과 장치 제약을 설명하기 위해 사용 |
+| [S5] | ONNX Runtime GenAI (OGA) Flow | AMD Ryzen AI | 2026-12-20 (accessed) | https://ryzenai.docs.amd.com/en/main/hybrid_oga.html | hybrid execution이 실제 제품 설계 패턴이라는 점을 설명하기 위해 사용 |
+| [S6] | NPU Device | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html | Intel 계열 edge 배치에서 NPU target과 장치 제약을 설명하기 위해 사용 |
+| [S7] | Context Parallel Deployment | vLLM project | 2026-12-20 (accessed) | https://docs.vllm.ai/en/latest/serving/context_parallel_deployment/ | PCP·DCP GPU 구성, 호환 모델과 배포 옵션 |
+| [S8] | Install Windows ML execution providers | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/windows/ai/new-windows-ml/initialize-execution-providers | catalog 설치, 등록, session device 선택의 구분 |
+| [S9] | Bring your own EPs to Windows ML | Microsoft Learn | 2026-12-20 (accessed) | https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/bring-your-own-eps?tabs=csharp | offline 및 EP 버전 고정 시 앱 번들링 |
+| [S10] | OpenVINO GenAI on NPU | OpenVINO | 2026-12-20 (accessed) | https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html | LLM 전용 NPU pipeline과 cache |

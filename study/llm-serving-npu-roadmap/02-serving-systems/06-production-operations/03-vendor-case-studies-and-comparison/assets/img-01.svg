@@ -42,7 +42,7 @@
   <text class="label" x="54" y="226">Qualcomm</text>
   <text class="small" x="54" y="246">precompiled</text>
   <text class="small" x="54" y="264">QNN ONNX</text>
-  <text class="body" x="222" y="222"><tspan x="222" dy="0">submit a named-device compile job</tspan><tspan x="222" dy="20">for precompiled_qnn_onnx</tspan></text>
+  <text class="body" x="222" y="222"><tspan x="222" dy="0">compile/link for target device</tspan><tspan x="222" dy="20">with embed_in_onnx=True</tspan></text>
   <text class="body" x="732" y="222"><tspan x="732" dy="0">device-targeted precompiled</tspan><tspan x="732" dy="20">QNN ONNX package</tspan></text>
   <text class="body" x="1192" y="222"><tspan x="1192" dy="0">AI Hub profile stage and</tspan><tspan x="1192" dy="20">ORT QNN EP load logs</tspan></text>
 
@@ -51,7 +51,7 @@
   <text class="label" x="54" y="334">Qualcomm</text>
   <text class="small" x="54" y="354">QNN context</text>
   <text class="small" x="54" y="372">binary</text>
-  <text class="body" x="222" y="330"><tspan x="222" dy="0">submit a named-device compile job</tspan><tspan x="222" dy="20">for qnn_context_binary</tspan></text>
+  <text class="body" x="222" y="330"><tspan x="222" dy="0">compile/link for target device</tspan><tspan x="222" dy="20">for QNN context binary</tspan></text>
   <text class="body" x="732" y="330"><tspan x="732" dy="0">serialized QNN context</tspan><tspan x="732" dy="20">binary for backend load</tspan></text>
   <text class="body" x="1192" y="330"><tspan x="1192" dy="0">AI Hub compile/profile and</tspan><tspan x="1192" dy="20">context load logging</tspan></text>
 
